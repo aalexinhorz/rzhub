@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import { EQUIPO_RZHUB } from '../lib/equipoRzhub'
+import { ESCUDOS_CLUBS } from '../lib/escudos'
 import { createRoot } from 'react-dom/client'
 import { Link } from 'react-router-dom'
 import html2canvas from 'html2canvas'
@@ -13,7 +14,7 @@ import usePlayers from '../hooks/usePlayers'
 import Footer from '../components/Footer'
 import './Porra.css'
 
-const ESCUDOS = {
+const ESCUDOS_PORRA = {
   'Gimnàstic de Tarragona': '/escudos/Gimnastic_de_Tarragona_logo.svg',
   'Antequera CF': '/escudos/spain_antequera.football-logos.cc.svg',
   'Juventud de Torremolinos CF': '/escudos/spain_juventud-torremolinos.football-logos.cc.svg',
@@ -35,6 +36,9 @@ const ESCUDOS = {
   'UE Sant Andreu': '/escudos/ue-sant-andreu-vector-logo.webp',
   'CD Tudelano': '/escudos/CD_Tudelano_logo.svg',
 }
+
+// Los de la porra mandan; si falta uno (p. ej. un rival de Copa), el mapa común.
+const ESCUDOS = new Proxy(ESCUDOS_PORRA, { get: (t, k) => t[k] || ESCUDOS_CLUBS[k] })
 
 const ESCUDO_ZARAGOZA = '/escudos/Real_Zaragoza_logo (3).svg'
 // A petición expresa: no aparecen como opción en el selector de
