@@ -5,6 +5,7 @@ import Footer from '../components/Footer'
 import OpinionAficion from '../components/OpinionAficion'
 import CampoAlineacion from '../components/CampoAlineacion'
 import useAuth, { supabase } from '../hooks/useAuth'
+import usePlayers from '../hooks/usePlayers'
 import { calcularVentana } from '../hooks/usePartidos'
 import { ESCUDO_ZARAGOZA, useEscudo } from '../lib/escudos'
 import { formations } from '../lib/formations'
@@ -534,24 +535,97 @@ function TabRival({ p, rival, historial, escudoRival }) {
   )
 }
 
+// Igual que en /porra: no salen como goleadores.
+const EXCLUIDOS_GOLEADORES = ['Jorge Franco', 'Berrar', 'Marcos Manolache']
+
+// Formulario de la porra dentro del Vestuario: marcador y goleadores
+// (hasta tantos como goles del Real Zaragoza). Guarda en porra_predicciones
+// igual que /porra.
+function FormPorra({ p, inicial, user, zaragozaLocal, onGuardado, onCancelar }) {
+  const { players } = usePlayers()
+  const jugadores = players.filter(j => j.isZaragoza && !EXCLUIDOS_GOLEADORES.includes(j.name))
+  const [f, setF] = useState({ z: inicial?.goles_zaragoza ?? 0, r: inicial?.goles_rival ?? 0, goleadores: inicial?.goleadores || [] })
+  const [estado, setEstado] = useState({ guardando: false, error: '' })
+  const escudoRival = useEscudo(p.rival)
+  const cambiarGoles = (campo, paso) => setF(x => {
+    const v = Math.max(0, Math.min(15, x[campo] + paso))
+    return { ...x, [campo]: v, goleadores: campo === 'z' ? x.goleadores.slice(0, v) : x.goleadores }
+  })
+  const alternar = nombre => setF(x => (x.goleadores.includes(nombre)
+    ? { ...x, goleadores: x.goleadores.filter(n => n !== nombre) }
+    : x.goleadores.length < x.z ? { ...x, goleadores: [...x.goleadores, nombre] } : x))
+
+  const guardar = async () => {
+    setEstado({ guardando: true, error: '' })
+    const payload = { user_id: user.id, partido_id: p.id, goles_zaragoza: f.z, goles_rival: f.r, goleadores: f.goleadores.slice(0, f.z) }
+    const { error } = inicial?.id
+      ? await supabase.from('porra_predicciones').update(payload).eq('id', inicial.id)
+      : await supabase.from('porra_predicciones').insert(payload)
+    if (error) { setEstado({ guardando: false, error: 'No se ha podido guardar. Inténtalo otra vez.' }); return }
+    setEstado({ guardando: false, error: '' })
+    onGuardado()
+  }
+
+  const stepper = (campo, etiqueta, escudo) => (
+    <div className="mc-porra__equipo">
+      {escudo ? <img className="mc-porra__escudo" src={escudo} alt="" onError={e => { e.target.style.visibility = 'hidden' }} /> : <span className="mc-porra__escudo" />}
+      <span className="mc-porra__nombre">{etiqueta}</span>
+      <div className="mc-porra__stepper">
+        <button type="button" onClick={() => cambiarGoles(campo, -1)} aria-label={`Un gol menos ${etiqueta}`}>−</button>
+        <strong>{f[campo]}</strong>
+        <button type="button" onClick={() => cambiarGoles(campo, 1)} aria-label={`Un gol más ${etiqueta}`}>+</button>
+      </div>
+    </div>
+  )
+  const zar = stepper('z', 'Real Zaragoza', ESCUDO_ZARAGOZA), riv = stepper('r', p.rival, escudoRival)
+
+  return (
+    <div className="mc-card__cuerpo mc-porra">
+      <div className="mc-porra__marcador">{zaragozaLocal ? <>{zar}{riv}</> : <>{riv}{zar}</>}</div>
+      <p className="mc-card__texto mc-porra__ayuda">
+        {f.z === 0 ? 'Goleadores (opcional, +3 pts): pon algún gol del Real Zaragoza para elegirlos.' : `Goleadores (opcional, +3 pts): elige hasta ${f.z} (${f.goleadores.length}/${f.z})`}
+      </p>
+      {f.z > 0 && (
+        <div className="mc-porra__goleadores">
+          {jugadores.map(j => {
+            const sel = f.goleadores.includes(j.name)
+            return (
+              <button type="button" key={j.id} className={`mc-porra__jugador${sel ? ' is-sel' : ''}`} disabled={!sel && f.goleadores.length >= f.z} onClick={() => alternar(j.name)}>
+                {j.shortName || j.name}
+              </button>
+            )
+          })}
+        </div>
+      )}
+      {estado.error && <p className="mc-card__texto mc-porra__error">{estado.error}</p>}
+      <button type="button" className="mc-boton mc-boton--bloque" onClick={guardar} disabled={estado.guardando}>{estado.guardando ? 'Guardando…' : inicial ? 'Guardar cambios' : 'Guardar pronóstico'}</button>
+      {onCancelar && <button type="button" className="mc-porra__cancelar" onClick={onCancelar}>Cancelar</button>}
+    </div>
+  )
+}
+
 function TuPronostico({ p, user, signInWithGoogle }) {
   const [pred, setPred] = useState({ clave: null, valor: undefined })
+  const [editando, setEditando] = useState(false)
+  const [recarga, setRecarga] = useState(0)
   const clave = user ? `${p.id}:${user.id}` : null
 
   useEffect(() => {
     if (!user) return
     let activo = true
-    supabase.from('porra_predicciones').select('goles_zaragoza, goles_rival, goleadores, puntos')
+    supabase.from('porra_predicciones').select('id, goles_zaragoza, goles_rival, goleadores, puntos')
       .eq('partido_id', p.id).eq('user_id', user.id).maybeSingle()
       .then(({ data }) => { if (activo) setPred({ clave: `${p.id}:${user.id}`, valor: data || null }) })
     return () => { activo = false }
-  }, [p.id, user])
+  }, [p.id, user, recarga])
 
   const miPred = pred.clave === clave ? pred.valor : undefined
   const { zaragozaLocal } = nombresPartido(p)
   const enOrden = (z, r) => (zaragozaLocal ? `${z}-${r}` : `${r}-${z}`)
   const real = p.finalizado ? enOrden(p.goles_zaragoza, p.goles_rival) : null
   const empezado = new Date(p.kickoff) < new Date()
+  const sePuede = !empezado && p.abierto && !p.finalizado
+  const guardado = () => { setEditando(false); setRecarga(n => n + 1) }
 
   return (
     <div className="mc-card">
@@ -566,10 +640,11 @@ function TuPronostico({ p, user, signInWithGoogle }) {
         </div>
       ) : miPred === undefined ? (
         <p className="mc-card__texto">Cargando…</p>
+      ) : sePuede && (!miPred || editando) ? (
+        <FormPorra p={p} inicial={miPred} user={user} zaragozaLocal={zaragozaLocal} onGuardado={guardado} onCancelar={miPred ? () => setEditando(false) : null} />
       ) : !miPred ? (
         <div className="mc-card__cuerpo">
-          <p className="mc-card__texto">{empezado ? 'No hiciste pronóstico en este partido.' : 'Aún no has hecho tu pronóstico.'}</p>
-          {!empezado && p.abierto && <Link to="/porra" className="mc-boton mc-boton--bloque">Pronosticar →</Link>}
+          <p className="mc-card__texto">{empezado ? 'No hiciste pronóstico en este partido.' : 'La porra de este partido aún no está abierta.'}</p>
         </div>
       ) : (
         <div className="mc-card__cuerpo">
@@ -580,6 +655,7 @@ function TuPronostico({ p, user, signInWithGoogle }) {
           </div>
           {miPred.goleadores?.length > 0 && <p className="mc-card__texto">⚽ {miPred.goleadores.join(', ')}</p>}
           {p.finalizado && <p className="mc-card__puntos">Puntos obtenidos: <strong>+{miPred.puntos ?? 0}</strong></p>}
+          {sePuede && <button type="button" className="mc-boton mc-boton--bloque" onClick={() => setEditando(true)}>Cambiar pronóstico</button>}
         </div>
       )}
     </div>
