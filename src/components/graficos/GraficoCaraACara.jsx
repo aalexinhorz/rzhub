@@ -8,8 +8,10 @@ import { CampoFoto } from './comunes'
 
 // Plantilla "Cara a cara": últimos resultados contra un rival, sacados del
 // historial de la web (rivales_enfrentamientos + la temporada en curso).
-const INICIAL = { rivalId: '', cuantos: 12, sede: 'todos', zaragozaDerecha: false, titulo: 'Cara a cara', subtitulo: '', credito: '', ajusteFoto: { zoom: 1, dx: 0, dy: 0 } }
+const INICIAL = { rivalId: '', cuantos: 12, sede: 'todos', competicion: 'todas', zaragozaDerecha: false, titulo: 'Cara a cara', subtitulo: '', credito: '', ajusteFoto: { zoom: 1, dx: 0, dy: 0 } }
 const SEDES = { todos: '', local: ' en casa', visitante: ' a domicilio' }
+const COMPETICIONES = { todas: '', liga: ' en liga', copa: ' en Copa' }
+const esCopa = p => /copa/i.test(p.competicion || '')
 
 export default function GraficoCaraACara({ logo, fuentesListas }) {
   const canvasRef = useRef(null)
@@ -39,11 +41,14 @@ export default function GraficoCaraACara({ logo, fuentesListas }) {
   }, [rival?.id, rival?.nombre]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const todos = useMemo(() => (historial.id === datos.rivalId ? historial.partidos : []), [historial, datos.rivalId])
-  const partidos = useMemo(() => todos.filter(p => datos.sede === 'todos' || p.sede === datos.sede).slice(0, datos.cuantos), [todos, datos.sede, datos.cuantos])
+  const partidos = useMemo(() => todos
+    .filter(p => datos.sede === 'todos' || p.sede === datos.sede)
+    .filter(p => !datos.competicion || datos.competicion === 'todas' || (datos.competicion === 'copa') === esCopa(p))
+    .slice(0, datos.cuantos), [todos, datos.sede, datos.competicion, datos.cuantos])
   const zona = useMemo(() => zonaFoto(partidos.length), [partidos.length])
   const { foto, elegirFoto, handlers, retoque } = useFotoArrastrable(zona, datos.ajusteFoto, setAjuste)
   const enfrentamiento = datos.zaragozaDerecha ? `${rival?.nombre} – Real Zaragoza` : `Real Zaragoza – ${rival?.nombre}`
-  const subtitulo = datos.subtitulo || (rival ? `Últimos ${partidos.length} ${enfrentamiento}${SEDES[datos.sede]}` : '')
+  const subtitulo = datos.subtitulo || (rival ? `Últimos ${partidos.length} ${enfrentamiento}${SEDES[datos.sede]}${COMPETICIONES[datos.competicion] || ''}` : '')
   const recursos = useMemo(() => ({ foto, logo, escudoZaragoza: escudos.zaragoza, escudoRival: escudos.otro, logosCompeticion }), [foto, logo, escudos, logosCompeticion])
 
   useEffect(() => {
@@ -80,6 +85,14 @@ export default function GraficoCaraACara({ logo, fuentesListas }) {
                 <option value="todos">Todos</option>
                 <option value="local">Solo en casa</option>
                 <option value="visitante">Solo fuera</option>
+              </select>
+            </label>
+            <label className="graficos-campo">
+              Competición
+              <select value={datos.competicion || 'todas'} onChange={e => cambiar({ competicion: e.target.value })}>
+                <option value="todas">Liga y Copa</option>
+                <option value="liga">Solo liga</option>
+                <option value="copa">Solo Copa</option>
               </select>
             </label>
             <label className="graficos-campo">

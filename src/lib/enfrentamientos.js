@@ -25,14 +25,14 @@ export async function cargarEnfrentamientosTemporada(nombreRival, historicos) {
       .select('id, jornada, fecha, equipo_local, equipo_visitante, goles_local, goles_visitante')
       .or('equipo_local.eq.Real Zaragoza,equipo_visitante.eq.Real Zaragoza')
       .not('goles_local', 'is', null),
-    supabase.from('porra_partidos').select('fecha, goleadores').eq('rival', nombreRival).not('goleadores', 'is', null),
+    supabase.from('porra_partidos').select('id, fecha, sede, competicion, goles_zaragoza, goles_rival, goleadores, finalizado').eq('rival', nombreRival),
   ])
 
   const delRival = (liga || []).filter(f =>
     sinComillas(f.equipo_local) === sinComillas(nombreRival) || sinComillas(f.equipo_visitante) === sinComillas(nombreRival)
   )
   const fechasConDatoManual = new Set(historicos.map(h => h.fecha))
-  const goleadoresPorFecha = new Map((porra || []).map(p => [p.fecha, p.goleadores]))
+  const goleadoresPorFecha = new Map((porra || []).filter(p => p.goleadores).map(p => [p.fecha, p.goleadores]))
 
   const derivados = delRival
     .filter(f => !fechasConDatoManual.has(f.fecha))
@@ -52,7 +52,22 @@ export async function cargarEnfrentamientosTemporada(nombreRival, historicos) {
       }
     })
 
-  return [...historicos, ...derivados].sort((a, b) => new Date(b.fecha) - new Date(a.fecha))
+  // Copa de esta temporada: sale de la porra (liga_calendario solo tiene liga).
+  const copa = (porra || [])
+    .filter(p => p.competicion?.startsWith('Copa') && p.finalizado && p.goles_zaragoza != null && !fechasConDatoManual.has(p.fecha))
+    .map(p => ({
+      id: `porra_${p.id}`,
+      fecha: p.fecha,
+      competicion: 'Copa del Rey',
+      jornada: p.competicion.split('·')[1]?.trim() || null,
+      sede: p.sede,
+      goles_zaragoza: p.goles_zaragoza,
+      goles_rival: p.goles_rival,
+      goleadores_zaragoza: p.goleadores?.length ? p.goleadores.join(', ') : null,
+      goleadores_rival: null,
+    }))
+
+  return [...historicos, ...derivados, ...copa].sort((a, b) => new Date(b.fecha) - new Date(a.fecha))
 }
 
 // Todos los enfrentamientos con un rival (de rivales.id), del más reciente
