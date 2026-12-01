@@ -8,6 +8,11 @@ import './Registro.css'
 // /registro, /entrar y /nueva-contrasena (la del enlace del correo de
 // "he olvidado mi contraseña"). Después de entrar vuelve a ?volver=<ruta>.
 
+// De momento el registro es solo con Google (decisión del 1/12/2026). El de
+// correo (y entrar con correo / recuperar contraseña) está hecho: poner
+// true para volver a enseñarlo.
+const REGISTRO_CON_CORREO = false
+
 const VENTAJAS = [
   ['🏆', 'La Porra', 'Pronostica cada partido y pelea por la camiseta oficial del Real Zaragoza.'],
   ['⭐', 'Las notas', 'Puntúa a los jugadores después de cada partido y elige al jugador del mes.'],
@@ -62,6 +67,15 @@ function FormRegistro({ volver, onHecho }) {
     onHecho(r.sesion ? null : 'Te hemos mandado un correo para confirmar la cuenta.')
   }
 
+  if (!REGISTRO_CON_CORREO) {
+    return (
+      <div className="registro-form">
+        <Google volver={volver} texto="Registrarme con Google" />
+        <p className="registro-legal">Al registrarte aceptas los <Link to="/terminos">términos</Link> y la <Link to="/privacidad">política de privacidad</Link>.</p>
+      </div>
+    )
+  }
+
   return (
     <form className="registro-form" onSubmit={enviar}>
       <Google volver={volver} texto="Registrarme con Google" />
@@ -89,6 +103,8 @@ function FormEntrar({ volver }) {
     if (r.error) { setEstado({ cargando: false, error: r.error, aviso: '' }); return }
     setEstado({ cargando: false, error: '', aviso: olvido ? 'Si hay una cuenta con ese correo, te llegará un enlace para poner una contraseña nueva. Mira también en spam.' : '' })
   }
+
+  if (!REGISTRO_CON_CORREO) return <div className="registro-form"><Google volver={volver} texto="Entrar con Google" /></div>
 
   return (
     <form className="registro-form" onSubmit={enviar}>
