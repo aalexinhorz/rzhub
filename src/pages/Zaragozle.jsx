@@ -3,6 +3,7 @@ import SEO, { SITE_URL } from '../components/SEO'
 import Footer from '../components/Footer'
 import usePlayers from '../hooks/usePlayers'
 import { fechaHoyMadrid, numeroPuzzle, calcularRacha } from '../lib/zaragozleRacha'
+import { InvitacionRegistro } from '../components/SoloRegistrados'
 import './Zaragozle.css'
 
 
@@ -295,6 +296,7 @@ export default function Zaragozle() {
                 {copiado ? '✓ ¡Copiado!' : '📋 Compartir resultado'}
               </button>
               <RachaZaragozle fecha={fecha} />
+              <InvitacionRegistro titulo="¿Te ha gustado?" texto="Créate una cuenta gratis: haz la Porra de cada partido y pon notas a los jugadores." />
               <p className="zaragozle-resultado__vuelve">Vuelve mañana para una nueva palabra y no pierdas la racha.</p>
             </div>
           )}

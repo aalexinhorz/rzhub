@@ -14,6 +14,7 @@ const Lineup = lazy(() => import('./pages/Lineup'))
 const Tierlist = lazy(() => import('./pages/Tierlist'))
 const Comunidad = lazy(() => import('./pages/Comunidad'))
 const Perfil = lazy(() => import('./pages/Perfil'))
+const Registro = lazy(() => import('./pages/Registro'))
 const OnTour = lazy(() => import('./pages/OnTour'))
 const Noticias = lazy(() => import('./pages/Noticias'))
 const NoticiaDetalle = lazy(() => import('./pages/NoticiaDetalle'))
@@ -74,6 +75,9 @@ export default function App() {
           <Route path="/comunidad" element={<Comunidad />} />
           <Route path="/perfil" element={<Perfil />} />
           <Route path="/noticias" element={<Noticias />} />
+          <Route path="/registro" element={<Registro />} />
+          <Route path="/entrar" element={<Registro />} />
+          <Route path="/nueva-contrasena" element={<Registro />} />
           <Route path="/noticias/:slug" element={<NoticiaDetalle />} />
           <Route path="/redaccion" element={<Redaccion />} />
           <Route path="/redaccion-fotos" element={<RedaccionFotos />} />

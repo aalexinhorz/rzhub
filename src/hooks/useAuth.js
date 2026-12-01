@@ -42,7 +42,7 @@ export default function useAuth() {
         id: authUser.id,
         name: authUser.user_metadata?.full_name || authUser.user_metadata?.name || null,
         avatar_url: authUser.user_metadata?.avatar_url || authUser.user_metadata?.picture || null,
-        username: authUser.email ? authUser.email.split('@')[0] : null,
+        username: authUser.user_metadata?.username || (authUser.email ? authUser.email.split('@')[0] : null),
       }
       await supabase.from('profiles').insert(nuevoPerfil)
       setProfile(nuevoPerfil)
@@ -54,10 +54,11 @@ export default function useAuth() {
     if (user) await fetchProfile(user)
   }
 
-  async function signInWithGoogle() {
+  // Google vuelve a la página desde la que se fue a /registro (o a la actual).
+  async function signInWithGoogle(volver) {
     await supabase.auth.signInWithOAuth({
       provider: 'google',
-      options: { redirectTo: window.location.href }
+      options: { redirectTo: volver ? window.location.origin + volver : window.location.href }
     })
   }
 

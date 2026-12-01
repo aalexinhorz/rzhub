@@ -1,5 +1,6 @@
 import { useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import SoloRegistrados from '../components/SoloRegistrados'
 import SEO, { SITE_URL } from '../components/SEO'
 import Footer from '../components/Footer'
 import PizarraCampo from '../components/PizarraCampo'
@@ -239,6 +240,7 @@ export default function Pizarra() {
 
   return (
     <div className="pizarra-page">
+      <SoloRegistrados icono="📋" titulo="La Pizarra es para registrados" texto="Crea tu cuenta gratis en un momento y monta tus jugadas con la plantilla del Real Zaragoza, anímalas y descárgalas como imagen o vídeo." />
       <SEO
         title="La Pizarra Táctica del Real Zaragoza | RZ Hub"
         description="Pizarra táctica del Real Zaragoza gratis: coloca a los jugadores de la plantilla, mueve el balón, anima la jugada y descárgala como imagen o vídeo."

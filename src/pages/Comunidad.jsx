@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import SEO, { SITE_URL } from '../components/SEO'
+import SoloRegistrados from '../components/SoloRegistrados'
 import { supabase } from '../hooks/useAuth'
 import useAuth from '../hooks/useAuth'
 import { formations } from '../lib/formations'
@@ -196,6 +197,7 @@ export default function Comunidad() {
 
   return (
     <div style={{ minHeight: 'calc(100vh - 60px)', background: '#060D1A', padding: '24px' }}>
+      <SoloRegistrados icono="👥" titulo="La comunidad es para registrados" texto="Crea tu cuenta gratis y mira las alineaciones y tier lists de otros zaragocistas y comparte las tuyas." />
       <SEO
         title="Comunidad zaragocista: alineaciones y tier lists | RZ Hub"
         description="Descubre las alineaciones y tier lists creadas por otros aficionados del Real Zaragoza. Comparte las tuyas con la comunidad zaragocista."

@@ -47,7 +47,7 @@ const NAV_GROUPS = [
 export default function Navbar() {
   const location = useLocation()
   const navigate = useNavigate()
-  const { user, profile, signInWithGoogle, signOut } = useAuth()
+  const { user, profile, signOut } = useAuth()
   const [menuOpen, setMenuOpen] = useState(false)
   const [mobileMounted, setMobileMounted] = useState(false)
   const [mobilePanelOpen, setMobilePanelOpen] = useState(false)
@@ -237,10 +237,10 @@ export default function Navbar() {
                 </div>
               ) : (
                 <>
-                  <button onClick={() => navigate('/contacto')} className="header__login">
-                    Contáctanos
+                  <button onClick={() => navigate(`/entrar?volver=${encodeURIComponent(location.pathname)}`)} className="header__login">
+                    Entrar
                   </button>
-                  <button onClick={signInWithGoogle} className="header__register">
+                  <button onClick={() => navigate(`/registro?volver=${encodeURIComponent(location.pathname)}`)} className="header__register">
                     Regístrate gratis →
                   </button>
                 </>
@@ -291,7 +291,7 @@ export default function Navbar() {
           transition: 'opacity 0.22s cubic-bezier(0.4, 0, 0.2, 1), transform 0.22s cubic-bezier(0.4, 0, 0.2, 1)',
         }}>
           <button
-            onClick={() => { closeMobileMenu(); if (user) navigate('/perfil'); else signInWithGoogle() }}
+            onClick={() => { closeMobileMenu(); if (user) navigate('/perfil'); else navigate(`/registro?volver=${encodeURIComponent(location.pathname)}`) }}
             style={{
               display: 'flex', alignItems: 'center', gap: 'var(--space-3)',
               width: '100%', background: 'rgba(255,255,255,0.06)', border: 'none',

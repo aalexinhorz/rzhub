@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
+import SoloRegistrados from '../components/SoloRegistrados'
 import SEO, { SITE_URL } from '../components/SEO'
 import Footer from '../components/Footer'
 import useAuth, { supabase } from '../hooks/useAuth'
@@ -240,6 +241,7 @@ export default function AdivinaResultado() {
 
   return (
     <div className="adivina-page">
+      <SoloRegistrados icono="🎮" titulo="Los juegos son para registrados" texto="Crea tu cuenta gratis y pon a prueba tu memoria zaragocista: acierta marcadores históricos y compite en el ranking." />
       <SEO
         title="Adivina el Resultado | Real Zaragoza | RZ Hub"
         description="Pon a prueba tu memoria zaragocista: acierta el marcador exacto de partidos reales del Real Zaragoza desde la temporada 2009-10."
