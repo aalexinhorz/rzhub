@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { contextoGrafico, ESCALA, slug } from '../../lib/graficosComun'
-import { ANCHO, ALTO, dibujarGraficoPorra, zonaFoto } from '../../lib/graficoPorra'
+import { contextoGrafico, descargarVarios, ESCALA, slug } from '../../lib/graficosComun'
+import { ANCHO, ALTO, ALTO_STORIES, dibujarGraficoPorra, dibujarPorraStories, zonaFotoStories, zonaFoto } from '../../lib/graficoPorra'
 import { etiquetaPartido, useImagenesPartido, useProximosPartidos } from '../../lib/graficosPartidos'
 import { leerLocal, useFotoArrastrable, useGuardarLocal } from '../../lib/graficosHooks'
 import AccionesGrafico from './AccionesGrafico'
@@ -8,7 +8,7 @@ import { CampoFoto } from './comunes'
 
 // Plantilla "La Porra": anuncia la porra del próximo partido con sus escudos.
 const TEXTO_PORRA = 'Pronostica el resultado y los goleadores del Real Zaragoza y **gana una camiseta a final de temporada**'
-const INICIAL = { partidoId: '', titulo: 'La Porra', texto: TEXTO_PORRA, enlace: 'rzhub.es/porra', fotoIzquierda: false, credito: '', ajusteFoto: { zoom: 1, dx: 0, dy: 0 } }
+const INICIAL = { partidoId: '', titulo: 'La Porra', texto: TEXTO_PORRA, enlace: 'rzhub.es/porra', fotoIzquierda: false, formato: 'post', credito: '', ajusteFoto: { zoom: 1, dx: 0, dy: 0 } }
 
 export default function GraficoPorra({ logo, fuentesListas }) {
   const canvasRef = useRef(null)
@@ -16,7 +16,8 @@ export default function GraficoPorra({ logo, fuentesListas }) {
   useGuardarLocal('redaccion_grafico_porra', datos)
   const cambiar = c => setDatos(d => ({ ...d, ...c }))
   const setAjuste = ajusteFoto => cambiar({ ajusteFoto })
-  const zona = useMemo(() => zonaFoto(datos.fotoIzquierda), [datos.fotoIzquierda])
+  const stories = datos.formato === 'stories'
+  const zona = useMemo(() => (stories ? zonaFotoStories(datos.fotoIzquierda) : zonaFoto(datos.fotoIzquierda)), [stories, datos.fotoIzquierda])
   const { foto, elegirFoto, handlers, retoque } = useFotoArrastrable(zona, datos.ajusteFoto, setAjuste)
   const partidos = useProximosPartidos()
   const partido = partidos.find(p => p.id === datos.partidoId) || partidos[0] || null
@@ -25,16 +26,39 @@ export default function GraficoPorra({ logo, fuentesListas }) {
 
   useEffect(() => {
     const c = canvasRef.current
-    if (c) dibujarGraficoPorra(contextoGrafico(c), { ...datos, zaragozaLocal: partido ? partido.zaragozaLocal : true }, recursos)
-  }, [datos, partido, recursos, fuentesListas])
+    if (c) (stories ? dibujarPorraStories : dibujarGraficoPorra)(contextoGrafico(c), { ...datos, zaragozaLocal: partido ? partido.zaragozaLocal : true }, recursos)
+  }, [datos, stories, partido, recursos, fuentesListas])
+
+  // Post y stories a la vez (cada una con su encuadre de foto por defecto).
+  const base = `rzhub-porra-${slug(partido ? `${partido.local} ${partido.visitante}` : '')}`
+  const descargarAmbas = () => {
+    const d = { ...datos, zaragozaLocal: partido ? partido.zaragozaLocal : true }
+    const canvases = [[dibujarGraficoPorra, ALTO], [dibujarPorraStories, ALTO_STORIES]].map(([fn, alto]) => {
+      const c = document.createElement('canvas')
+      c.width = ANCHO * ESCALA
+      c.height = alto * ESCALA
+      fn(contextoGrafico(c), d, recursos)
+      return c
+    })
+    descargarVarios(canvases, [`${base}.jpg`, `${base}-stories.jpg`])
+  }
 
   return (
     <div className="graficos-cuerpo">
       <div className="graficos-vista">
-        <canvas ref={canvasRef} width={ANCHO * ESCALA} height={ALTO * ESCALA} className="graficos-canvas" {...handlers} />
-        <AccionesGrafico canvasRef={canvasRef} nombreArchivo={`rzhub-porra-${slug(partido ? `${partido.local} ${partido.visitante}` : '')}.jpg`} />
+        <canvas ref={canvasRef} width={ANCHO * ESCALA} height={(stories ? ALTO_STORIES : ALTO) * ESCALA} className={`graficos-canvas${stories ? ' graficos-canvas--stories' : ''}`} {...handlers} />
+        <AccionesGrafico canvasRef={canvasRef} nombreArchivo={`${base}${stories ? '-stories' : ''}.jpg`} />
+        <button type="button" className="rz-btn rz-btn--ghost graficos-ambas" onClick={descargarAmbas}>⬇ Descargar las dos (post + stories)</button>
       </div>
       <form className="graficos-form" onSubmit={e => e.preventDefault()}>
+        <fieldset>
+          <legend>Formato</legend>
+          <div className="graficos-fila">
+            <label className="graficos-check"><input type="radio" name="porra-formato" checked={!stories} onChange={() => cambiar({ formato: 'post' })} /> Post (1080×1350)</label>
+            <label className="graficos-check"><input type="radio" name="porra-formato" checked={stories} onChange={() => cambiar({ formato: 'stories' })} /> Stories (1080×1920)</label>
+          </div>
+          {stories && <p className="graficos-nota">El mismo diseño en vertical, con hueco para el sticker de enlace: Buffer lo pone justo debajo de «Toca el enlace».</p>}
+        </fieldset>
         <fieldset>
           <legend>Partido</legend>
           <label className="graficos-campo">

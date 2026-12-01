@@ -55,33 +55,37 @@ function formatMes(dateStr) {
   return texto.charAt(0).toUpperCase() + texto.slice(1)
 }
 
-function useMvpDelMes() {
-  const [mvp, setMvp] = useState(null)
-  const [loading, setLoading] = useState(true)
-
-  useEffect(() => {
-    let activo = true
-    supabase.rpc('mvp_del_mes').then(({ data }) => {
-      if (activo) { setMvp(data?.[0] || null); setLoading(false) }
-    })
-    return () => { activo = false }
-  }, [])
-
-  return { mvp, loading }
+// Qué mes enseñar: en los últimos 5 días del mes, el que está acabando
+// (antes hay pocos partidos votados y cambiaría de cara sin significar
+// nada); en los 10 primeros días, el mes anterior ya cerrado. El resto del
+// mes no sale.
+function mesAMostrar(hoy = new Date()) {
+  const ultimoDia = new Date(hoy.getFullYear(), hoy.getMonth() + 1, 0).getDate()
+  const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-01`
+  if (hoy.getDate() >= ultimoDia - 4) return iso(hoy)
+  if (hoy.getDate() <= 10) return iso(new Date(hoy.getFullYear(), hoy.getMonth() - 1, 1))
+  return null
 }
 
-// Se enseña solo en los últimos días del mes: mientras va de mitad
-// hacia el principio todavía hay pocos partidos votados y el "MVP del
-// mes" cambiaría de cara varias veces sin que signifique nada todavía.
-function esFinalDeMes() {
-  const hoy = new Date()
-  const ultimoDia = new Date(hoy.getFullYear(), hoy.getMonth() + 1, 0).getDate()
-  return hoy.getDate() >= ultimoDia - 4
+function useMvpDelMes(mes) {
+  const [estado, setEstado] = useState({ mes: null, mvp: null })
+
+  useEffect(() => {
+    if (!mes) return
+    let activo = true
+    supabase.rpc('mvp_del_mes', { p_mes: mes }).then(({ data }) => {
+      if (activo) setEstado({ mes, mvp: data?.[0] || null })
+    })
+    return () => { activo = false }
+  }, [mes])
+
+  return estado.mes === mes ? estado.mvp : null
 }
 
 function MvpDelMes() {
-  const { mvp, loading } = useMvpDelMes()
-  if (loading || !mvp || !esFinalDeMes()) return null
+  const mes = mesAMostrar()
+  const mvp = useMvpDelMes(mes)
+  if (!mvp) return null
 
   return (
     <div className="notas-mvp">
@@ -89,11 +93,11 @@ function MvpDelMes() {
         <img src={mvp.photo} alt="" />
       </div>
       <div className="notas-mvp__info">
-        <p className="rz-eyebrow rz-eyebrow--yellow notas-mvp__eyebrow">MVP de {formatMes(mvp.mes)}</p>
+        <p className="rz-eyebrow rz-eyebrow--yellow notas-mvp__eyebrow">Jugador de {formatMes(mvp.mes).split(' ')[0].toLowerCase()}</p>
         <p className="notas-mvp__nombre">{mvp.nombre}</p>
         <p className="notas-mvp__detalle">Elegido por la afición de RZ Hub · {mvp.num_votos} votos en {mvp.partidos_votados} partidos</p>
       </div>
-      <div className="notas-mvp__nota">{mvp.media}</div>
+      <div className="notas-mvp__nota">{formatoNota(mvp.media)}</div>
     </div>
   )
 }
