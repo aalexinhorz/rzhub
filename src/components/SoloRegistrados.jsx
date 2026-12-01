@@ -10,13 +10,16 @@ function useRutaRegistro(modo = 'registro') {
   return `/${modo}?volver=${encodeURIComponent(pathname + search)}`
 }
 
+// En línea: el minificador de CSS se comía el backdrop-filter sin prefijo.
+const DESENFOQUE = { backdropFilter: 'blur(8px)', WebkitBackdropFilter: 'blur(8px)' }
+
 export default function SoloRegistrados({ icono = '🔒', titulo, texto }) {
   const { user, loading } = useAuth()
   const registro = useRutaRegistro()
   const entrar = useRutaRegistro('entrar')
   if (loading || user) return null
   return (
-    <div className="muro" role="dialog" aria-modal="true" aria-label={titulo}>
+    <div className="muro" style={DESENFOQUE} role="dialog" aria-modal="true" aria-label={titulo}>
       <div className="muro__tarjeta">
         <span className="muro__icono" aria-hidden="true">{icono}</span>
         <h2>{titulo}</h2>
