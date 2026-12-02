@@ -75,3 +75,24 @@ a { color: inherit; text-decoration: none; }
 }
 
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border-width: 0; }
+
+/* Botón principal amarillo con degradado "vivo" (Guardar pronóstico, Saca tu
+   predicción): el mismo que el botón de la portada (.hero-cta). Clase doble
+   para ganar a los estilos de cada página. */
+.boton-dorado.boton-dorado {
+  background: linear-gradient(155deg, #ffc800 0%, #ffd740 50%, #ffc800 100%);
+  color: #111111;
+  font-family: 'Archivo', sans-serif;
+  font-weight: 700;
+  border: none;
+  box-shadow: 0 10px 30px rgba(255, 200, 0, 0.35);
+  transition: filter 180ms ease, transform 180ms ease, box-shadow 180ms ease;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .boton-dorado.boton-dorado {
+    background-size: 300% 100%;
+    animation: boton-dorado-flow 9s linear infinite alternate;
+  }
+}
+@keyframes boton-dorado-flow { from { background-position: 0% 50%; } to { background-position: 100% 50%; } }
+.boton-dorado.boton-dorado:hover:not(:disabled) { filter: brightness(1.12); box-shadow: 0 14px 36px rgba(255, 200, 0, 0.45); }

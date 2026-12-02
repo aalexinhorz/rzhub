@@ -105,8 +105,8 @@ export function dibujarGraficoRival(g, datos, recursos) {
       const y = yLista + 22 + i * 138
       // Pastilla: JORNADA 14 | 22 NOV
       const ligero = 'JORNADA '
-      const fecha = new Date(`${p.fecha}T12:00:00`).toLocaleDateString('es-ES', { day: 'numeric', month: 'short' }).replace('.', '')
-      const negrita = `${p.jornada ?? ''} | ${fecha}`.toUpperCase()
+      const fecha = p.fecha ? new Date(`${p.fecha}T12:00:00`).toLocaleDateString('es-ES', { day: 'numeric', month: 'short' }).replace('.', '') : ''
+      const negrita = (fecha ? `${p.jornada ?? ''} | ${fecha}` : `${p.jornada ?? ''}`).toUpperCase()
       g.font = `400 13px ${TEXTO}`
       const w1 = g.measureText(ligero).width
       g.font = `700 13px ${TEXTO}`

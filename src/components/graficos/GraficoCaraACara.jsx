@@ -11,6 +11,7 @@ import { CampoFoto } from './comunes'
 const INICIAL = { rivalId: '', cuantos: 12, sede: 'todos', competicion: 'todas', zaragozaDerecha: false, titulo: 'Cara a cara', subtitulo: '', credito: '', ajusteFoto: { zoom: 1, dx: 0, dy: 0 } }
 const SEDES = { todos: '', local: ' en casa', visitante: ' a domicilio' }
 const COMPETICIONES = { todas: '', liga: ' en liga', copa: ' en Copa' }
+const esRivalCopa = r => /copa/i.test(r.competicion || '')
 const esCopa = p => /copa/i.test(p.competicion || '')
 
 export default function GraficoCaraACara({ logo, fuentesListas }) {
@@ -69,7 +70,16 @@ export default function GraficoCaraACara({ logo, fuentesListas }) {
             Rival
             <select value={datos.rivalId} onChange={e => cambiar({ rivalId: e.target.value })}>
               <option value="">Elige un rival…</option>
-              {rivales.map(r => <option key={r.id} value={r.id}>{r.nombre}</option>)}
+              {datos.competicion !== 'liga' && (
+                <optgroup label="Copa del Rey">
+                  {rivales.filter(esRivalCopa).map(r => <option key={r.id} value={r.id}>{r.nombre}</option>)}
+                </optgroup>
+              )}
+              {datos.competicion !== 'copa' && (
+                <optgroup label="Liga">
+                  {rivales.filter(r => !esRivalCopa(r)).map(r => <option key={r.id} value={r.id}>{r.nombre}</option>)}
+                </optgroup>
+              )}
             </select>
           </label>
           <div className="graficos-fila">

@@ -13,7 +13,7 @@ export function useProximosPartidos() {
   const [partidos, setPartidos] = useState([])
   useEffect(() => {
     Promise.all([
-      supabase.from('porra_partidos').select('id, rival, sede, jornada, competicion, kickoff')
+      supabase.from('porra_partidos').select('id, rival, sede, jornada, competicion, kickoff, tv, hora_confirmada')
         .gt('kickoff', new Date(Date.now() - DURACION_PARTIDO_MS).toISOString())
         .order('kickoff', { ascending: true }).limit(12),
       supabase.from('rivales').select('nombre, estadio'),

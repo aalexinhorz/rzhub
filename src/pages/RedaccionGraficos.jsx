@@ -21,6 +21,7 @@ import GraficoPorra from '../components/graficos/GraficoPorra'
 import GraficoPartido from '../components/graficos/GraficoPartido'
 import GraficoOnTour from '../components/graficos/GraficoOnTour'
 import GraficoHorario from '../components/graficos/GraficoHorario'
+import GraficoDondeVer from '../components/graficos/GraficoDondeVer'
 import GraficoPortada from '../components/graficos/GraficoPortada'
 import GraficoFinde from '../components/graficos/GraficoFinde'
 import GraficoHerramienta from '../components/graficos/GraficoHerramienta'
@@ -53,6 +54,7 @@ const PLANTILLAS = [
   { id: 'resultado', seccion: 'partido', label: 'Final de partido', boton: 'resultado', desc: 'El marcador y los goleadores de un partido jugado, sobre una foto.', ayuda: 'Elige un partido jugado y se rellena solo (equipos, marcador, goleadores del Real Zaragoza, competición). Sube la foto y arrástrala.' },
   { id: 'notas-partido', seccion: 'partido', label: 'Las notas', boton: 'notas', desc: 'Para abrir la votación de las notas de un partido.', ayuda: 'Para abrir las notas de un partido jugado: el marcador y los escudos salen solos (la caja del rival coge el color de su escudo). Sube la foto y arrástrala.' },
   { id: 'horario', seccion: 'partido', label: 'Horario', boton: 'horario', desc: 'Día y hora confirmados del próximo partido, en casa o fuera.', ayuda: 'Horario confirmado del partido: día y hora en grande. Sale solo la versión en casa (estadio y lema) o fuera (km y ruta desde Zaragoza). Sube una foto y arrástrala.' },
+  { id: 'donde-ver', seccion: 'partido', label: 'Dónde verlo', boton: 'dónde verlo', desc: 'Día, hora y los canales donde se ve el próximo partido.', ayuda: 'El partido con su día y hora y, en grande, los canales donde se ve (salen solos de la televisión guardada en «Partidos y horarios»). Sin foto: todo gráfico.' },
   { id: 'partido', seccion: 'partido', label: 'Partido', boton: 'partido', desc: 'El lema entre los dos escudos con los datos del próximo partido.', ayuda: 'El lema entre los dos escudos con los datos del próximo partido. Sube una foto ancha (p. ej. un jugador de cada equipo) y arrástrala.' },
   { id: 'rival', seccion: 'partido', label: 'El rival', boton: 'rival', desc: 'La ficha del próximo rival y sus últimos partidos.', ayuda: 'Sale el rival del próximo partido con el texto de su ficha y sus últimos 5 partidos de liga. Sube una foto y arrástrala para encuadrarla.' },
   { id: 'previa', seccion: 'partido', label: 'Previa del rival', boton: 'previa', desc: 'Posición, puntos, racha, goleadores y bajas del rival.', ayuda: 'Sale el rival del próximo partido con su posición, puntos, goles y racha. Elige sus goleadores, bajas y el jugador a seguir.' },
@@ -83,7 +85,7 @@ const PLANTILLAS = [
   { id: 'novedad', seccion: 'redes', label: 'Novedad web', boton: 'novedad', desc: 'Una mejora de la web con su captura real.', ayuda: 'Una mejora de la web por imagen: elígela de "Mejoras en la web" y la captura real se pone sola (si está guardada). Descárgala.' },
 ]
 const EDITORES = {
-  'resultado': GraficoResultado, 'notas-partido': GraficoNotasPartido, 'horario': GraficoHorario, 'partido': GraficoPartido,
+  'resultado': GraficoResultado, 'notas-partido': GraficoNotasPartido, 'horario': GraficoHorario, 'donde-ver': GraficoDondeVer, 'partido': GraficoPartido,
   'rival': GraficoRival, 'previa': GraficoPrevia, 'porra': GraficoPorra, 'mi-prediccion': GraficoMiPrediccion, 'ganadores-porra': GraficoGanadoresPorra,
   'on-tour': GraficoOnTour, 'cara-a-cara': GraficoCaraACara, 'rival-copa': GraficoRivalCopa, 'convocatoria': GraficoConvocatoria,
   'finde': GraficoFinde, 'clasificacion': GraficoClasificacion, 'superordenador': GraficoSuperordenador, 'calendario': GraficoCalendario, 'estadisticas': GraficoEstadisticas,

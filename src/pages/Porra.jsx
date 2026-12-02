@@ -12,6 +12,7 @@ import { supabase } from '../hooks/useAuth'
 import useAuth from '../hooks/useAuth'
 import usePlayers from '../hooks/usePlayers'
 import Footer from '../components/Footer'
+import SacaTuPrediccion from '../components/SacaTuPrediccion'
 import './Porra.css'
 
 const ESCUDOS_PORRA = {
@@ -1236,7 +1237,7 @@ export default function Porra() {
                   )}
 
                   <button
-                    className={`porra-cta${guardado ? ' porra-cta--saved' : ''}`}
+                    className={`porra-cta${guardado ? ' porra-cta--saved' : ' boton-dorado'}`}
                     onClick={guardarPrediccion}
                     disabled={guardando}
                   >
@@ -1280,6 +1281,7 @@ export default function Porra() {
                   tarjeta es visible sin haber pronosticado todavía. */}
               {user && (
                 <>
+                  {pred && !partidoActivo?.finalizado && <SacaTuPrediccion partidoId={partidoActivo.id} className="porra-saca-pred" />}
                   <div className="porra-share">
                     <button className="porra-share__btn porra-share__btn--x" onClick={handleCompartirX}>
                       𝕏 Compartir

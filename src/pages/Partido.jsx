@@ -15,6 +15,7 @@ import {
   ESTADIO_ZARAGOZA, eventoPartido, slugPartido, nombresPartido, competicionCorta, marcadorPartido, seoPartido, seoProximoPartido, resumenPartido, temporadaDe,
 } from '../lib/partidoSeo'
 import { preguntasProximoPartido } from '../lib/seoPaginas'
+import SacaTuPrediccion from '../components/SacaTuPrediccion'
 import './Partido.css'
 
 const FOTO_DEFECTO = 'https://gqslryreaiqmvnyyhwzf.supabase.co/storage/v1/object/public/photoplayers/fallback-dark.png'
@@ -598,7 +599,7 @@ function FormPorra({ p, inicial, user, zaragozaLocal, onGuardado, onCancelar }) 
         </div>
       )}
       {estado.error && <p className="mc-card__texto mc-porra__error">{estado.error}</p>}
-      <button type="button" className="mc-boton mc-boton--bloque" onClick={guardar} disabled={estado.guardando}>{estado.guardando ? 'Guardando…' : inicial ? 'Guardar cambios' : 'Guardar pronóstico'}</button>
+      <button type="button" className="mc-boton mc-boton--bloque boton-dorado" onClick={guardar} disabled={estado.guardando}>{estado.guardando ? 'Guardando…' : inicial ? 'Guardar cambios' : 'Guardar pronóstico'}</button>
       {onCancelar && <button type="button" className="mc-porra__cancelar" onClick={onCancelar}>Cancelar</button>}
     </div>
   )
@@ -655,6 +656,7 @@ function TuPronostico({ p, user, signInWithGoogle }) {
           </div>
           {miPred.goleadores?.length > 0 && <p className="mc-card__texto">⚽ {miPred.goleadores.join(', ')}</p>}
           {p.finalizado && <p className="mc-card__puntos">Puntos obtenidos: <strong>+{miPred.puntos ?? 0}</strong></p>}
+          {!p.finalizado && <SacaTuPrediccion partidoId={p.id} />}
           {sePuede && <button type="button" className="mc-boton mc-boton--bloque" onClick={() => setEditando(true)}>Cambiar pronóstico</button>}
         </div>
       )}

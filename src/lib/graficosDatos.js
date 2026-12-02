@@ -7,10 +7,10 @@ import { ESCUDO_ZARAGOZA, getEscudo } from './escudos'
 export const ID_ZARAGOZA = 'real-zaragoza'
 
 export async function cargarEquiposGraficos() {
-  const { data } = await supabase.from('rivales').select('id, nombre').order('nombre')
+  const { data } = await supabase.from('rivales').select('id, nombre, competicion').order('nombre')
   return [
     { id: ID_ZARAGOZA, nombre: 'Real Zaragoza', escudo: ESCUDO_ZARAGOZA },
-    ...(data || []).map(r => ({ id: r.id, nombre: r.nombre, escudo: getEscudo(r.nombre) })),
+    ...(data || []).map(r => ({ id: r.id, nombre: r.nombre, competicion: r.competicion, escudo: getEscudo(r.nombre) })),
   ]
 }
 

@@ -37,33 +37,39 @@ export default function GraficoRival({ logo, fuentesListas }) {
   const rivales = useEquiposGraficos().filter(e => e.id !== 'real-zaragoza')
   const rival = rivales.find(r => r.id === datos.rivalId) || null
   const [historias, setHistorias] = useState({})
+  const [manuales, setManuales] = useState(null)
   const [historial, setHistorial] = useState({ id: null, partidos: [] })
   const [escudos, setEscudos] = useState({})
 
   // Historias de los rivales y, si no hay rival elegido, el del próximo partido.
   useEffect(() => {
-    Promise.all([cargarProximoYUltimo(), supabase.from('rivales').select('id, nombre, historia')]).then(([{ proximo }, { data }]) => {
+    Promise.all([cargarProximoYUltimo(), supabase.from('rivales').select('id, nombre, historia, ultimos_partidos')]).then(([{ proximo }, { data }]) => {
       setHistorias(Object.fromEntries((data || []).map(r => [r.id, r.historia || ''])))
+      setManuales(Object.fromEntries((data || []).map(r => [r.id, r.ultimos_partidos || []])))
+      // Al abrir, el rival del próximo partido (aunque la otra vez se dejara otro).
       const r = proximo && (data || []).find(x => x.nombre === proximo.rival)
-      if (r) setDatos(d => (d.rivalId ? d : { ...d, rivalId: r.id }))
+      if (r) setDatos(d => (d.rivalId === r.id ? d : { ...d, rivalId: r.id, historia: '' }))
     })
   }, [])
 
   useEffect(() => {
-    if (!rival) return
+    if (!rival || !manuales) return
     let activo = true
     supabase.from('liga_calendario')
       .select('fecha, jornada, equipo_local, equipo_visitante, goles_local, goles_visitante')
       .not('goles_local', 'is', null)
       .order('fecha', { ascending: false })
       .then(async ({ data }) => {
-        const partidos = (data || [])
+        const deLiga = (data || [])
           .filter(f => mismoEquipo(f.equipo_local, rival.nombre) || mismoEquipo(f.equipo_visitante, rival.nombre))
           .slice(0, 5)
           .map(f => ({
             fecha: f.fecha, jornada: f.jornada, local: f.equipo_local, visitante: f.equipo_visitante,
             goles_local: f.goles_local, goles_visitante: f.goles_visitante, rivalEnCasa: mismoEquipo(f.equipo_local, rival.nombre),
           }))
+        // Rivales de otra categoría (Copa): los puestos a mano en rivales.ultimos_partidos.
+        const partidos = deLiga.length ? deLiga : (manuales[rival.id] || []).slice(0, 5)
+          .map(p => ({ ...p, rivalEnCasa: mismoEquipo(p.local, rival.nombre) }))
         const equipos = [...new Set([rival.nombre, ...partidos.flatMap(p => [p.local, p.visitante])])]
         const imgs = await Promise.all(equipos.map(e => cargarImagen(encodeURI(escudoDe(e) || escudoDe(sinComillas(e)) || '')).catch(() => null)))
         if (!activo) return
@@ -71,7 +77,7 @@ export default function GraficoRival({ logo, fuentesListas }) {
         setEscudos(Object.fromEntries(equipos.map((e, i) => [e, imgs[i]])))
       })
     return () => { activo = false }
-  }, [rival?.id, rival?.nombre]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [rival?.id, rival?.nombre, manuales]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const partidos = useMemo(() => (historial.id === datos.rivalId ? historial.partidos.slice(0, 5) : []), [historial, datos.rivalId])
   const historia = datos.historia || historias[datos.rivalId] || ''
@@ -96,7 +102,12 @@ export default function GraficoRival({ logo, fuentesListas }) {
             Rival
             <select value={datos.rivalId} onChange={e => cambiar({ rivalId: e.target.value, historia: '' })}>
               <option value="">Elige un rival…</option>
-              {rivales.map(r => <option key={r.id} value={r.id}>{r.nombre}</option>)}
+              <optgroup label="Copa del Rey">
+                {rivales.filter(r => /copa/i.test(r.competicion || '')).map(r => <option key={r.id} value={r.id}>{r.nombre}</option>)}
+              </optgroup>
+              <optgroup label="Liga">
+                {rivales.filter(r => !/copa/i.test(r.competicion || '')).map(r => <option key={r.id} value={r.id}>{r.nombre}</option>)}
+              </optgroup>
             </select>
           </label>
           <label className="graficos-campo">Antetítulo<input value={datos.antetitulo} onChange={e => cambiar({ antetitulo: e.target.value })} /></label>

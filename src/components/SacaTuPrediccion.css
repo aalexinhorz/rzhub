@@ -1,0 +1,17 @@
+.saca-pred__abrir {
+  display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%;
+  padding: 13px 16px; border-radius: 10px; border: none; cursor: pointer;
+  background: #ffc800; color: #03101f; font: inherit; font-weight: 800; font-size: 15px;
+}
+.saca-pred__abrir:hover { background: #ffd633; }
+
+.saca-pred { position: fixed; inset: 0; z-index: 10000; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(3,16,31,0.85); }
+.saca-pred__caja { position: relative; width: min(440px, 100%); max-height: 100%; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding: 16px; border-radius: 16px; background: #0a1730; border: 1px solid rgba(255,255,255,0.1); }
+.saca-pred__cerrar { position: absolute; top: 8px; right: 8px; z-index: 1; width: 34px; height: 34px; border-radius: 50%; border: none; background: rgba(3,16,31,0.7); color: #fff; font-size: 16px; cursor: pointer; }
+.saca-pred__lienzo { width: 100%; height: auto; aspect-ratio: 4 / 5; border-radius: 10px; background: #002261; }
+.saca-pred__lienzo.es-cargando { opacity: 0.4; }
+.saca-pred__acciones { display: flex; gap: 10px; }
+.saca-pred__boton { flex: 1; padding: 13px; border-radius: 10px; border: none; background: #ffc800; color: #03101f; font: inherit; font-weight: 800; font-size: 15px; cursor: pointer; }
+.saca-pred__boton--ghost { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,0.3); }
+.saca-pred__boton:disabled { opacity: 0.5; cursor: default; }
+.saca-pred__nota { margin: 0; color: #a9bcdc; font-size: 13px; text-align: center; }
