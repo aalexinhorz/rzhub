@@ -672,7 +672,7 @@ function Ganadores({ ganadores }) {
       <ol className="mc-ganadores">
         {ganadores.map(g => (
           <li key={g.user_id}>
-            <span className="mc-ganadores__nombre">{g.perfil?.name || g.perfil?.username || 'Usuario'}</span>
+            <span className="mc-ganadores__nombre">{g.perfil?.username ? `@${g.perfil.username}` : g.perfil?.name || 'Usuario'}</span>
             <span className="mc-ganadores__pts">{g.puntos} pts</span>
           </li>
         ))}

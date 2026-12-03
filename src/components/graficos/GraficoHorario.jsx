@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { contextoGrafico, ESCALA, slug } from '../../lib/graficosComun'
-import { ANCHO, ALTO, ZONA_FOTO, dibujarGraficoHorario } from '../../lib/graficoHorario'
+import { contextoGrafico, descargarVarios, ESCALA, slug } from '../../lib/graficosComun'
+import { ANCHO, ALTO, ALTO_STORIES, ZONA_FOTO, ZONA_FOTO_STORIES, dibujarGraficoHorario, dibujarHorarioStories } from '../../lib/graficoHorario'
 import { horasCoche } from '../../lib/graficoOnTour'
 import { desplazamientoDe } from '../../lib/desplazamientos'
 import { etiquetaPartido, useImagenesPartido, useProximosPartidos } from '../../lib/graficosPartidos'
@@ -14,7 +14,7 @@ import { CampoFoto } from './comunes'
 // del partido elegido; los campos vacíos usan el texto automático.
 const INICIAL = {
   partidoId: '', version: 'auto', titulo: 'Horario confirmado', fecha: '', hora: '', estadio: '', ciudad: '',
-  lema: '¡A llenar el Ibercaja!', credito: '', ajusteFoto: { zoom: 1, dx: 0, dy: 0 },
+  lema: '¡A llenar el Ibercaja!', formato: 'post', avisoEnlace: 'Todo el calendario aquí', credito: '', ajusteFoto: { zoom: 1, dx: 0, dy: 0 },
 }
 
 export default function GraficoHorario({ logo }) { // al cargar las fuentes cambia la prop fuentesListas y se vuelve a dibujar
@@ -23,7 +23,8 @@ export default function GraficoHorario({ logo }) { // al cargar las fuentes camb
   useGuardarLocal('redaccion_grafico_horario', datos)
   const cambiar = c => setDatos(d => ({ ...d, ...c }))
   const setAjuste = ajusteFoto => cambiar({ ajusteFoto })
-  const { foto, elegirFoto, handlers, retoque } = useFotoArrastrable(ZONA_FOTO, datos.ajusteFoto, setAjuste)
+  const stories = datos.formato === 'stories'
+  const { foto, elegirFoto, handlers, retoque } = useFotoArrastrable(stories ? ZONA_FOTO_STORIES : ZONA_FOTO, datos.ajusteFoto, setAjuste)
   const partidos = useProximosPartidos()
   const partido = partidos.find(p => p.id === datos.partidoId) || partidos[0] || null
   const imgs = useImagenesPartido(partido?.local, partido?.visitante, partido?.competicion)
@@ -45,16 +46,29 @@ export default function GraficoHorario({ logo }) { // al cargar las fuentes camb
     estadio: datos.estadio || auto.estadio, ciudad: datos.ciudad || auto.ciudad,
   }
 
+  const datosDibujo = {
+    ...datos, ...final, enCasa,
+    local: partido?.local || '', visitante: partido?.visitante || '',
+    competicion: partido ? `${partido.ronda} · ${partido.competicion}` : '',
+    km: destino?.km || '', horas: destino && !destino.nota ? horasCoche(destino.km) : '',
+  }
   useEffect(() => {
     const c = canvasRef.current
     if (!c) return
-    dibujarGraficoHorario(contextoGrafico(c), {
-      ...datos, ...final, enCasa,
-      local: partido?.local || '', visitante: partido?.visitante || '',
-      competicion: partido ? `${partido.ronda} · ${partido.competicion}` : '',
-      km: destino?.km || '', horas: destino && !destino.nota ? horasCoche(destino.km) : '',
-    }, recursos)
+    ;(stories ? dibujarHorarioStories : dibujarGraficoHorario)(contextoGrafico(c), datosDibujo, recursos)
   }) // tras cada render: los textos automáticos se calculan en cada uno y dibujar es barato
+
+  const base = `rzhub-horario-${slug(partido ? `${partido.local} ${partido.visitante}` : '')}`
+  const descargarAmbas = () => {
+    const canvases = [[dibujarGraficoHorario, ALTO], [dibujarHorarioStories, ALTO_STORIES]].map(([fn, alto]) => {
+      const c = document.createElement('canvas')
+      c.width = ANCHO * ESCALA
+      c.height = alto * ESCALA
+      fn(contextoGrafico(c), datosDibujo, recursos)
+      return c
+    })
+    descargarVarios(canvases, [`${base}.jpg`, `${base}-stories.jpg`])
+  }
 
   const campo = (clave, etiqueta) => (
     <label className="graficos-campo">{etiqueta}<input value={datos[clave]} placeholder={auto[clave]} onChange={e => cambiar({ [clave]: e.target.value })} /></label>
@@ -63,10 +77,24 @@ export default function GraficoHorario({ logo }) { // al cargar las fuentes camb
   return (
     <div className="graficos-cuerpo">
       <div className="graficos-vista">
-        <canvas ref={canvasRef} width={ANCHO * ESCALA} height={ALTO * ESCALA} className="graficos-canvas" {...handlers} />
-        <AccionesGrafico canvasRef={canvasRef} nombreArchivo={`rzhub-horario-${slug(partido ? `${partido.local} ${partido.visitante}` : '')}.jpg`} />
+        <canvas ref={canvasRef} width={ANCHO * ESCALA} height={(stories ? ALTO_STORIES : ALTO) * ESCALA} className={`graficos-canvas${stories ? ' graficos-canvas--stories' : ''}`} {...handlers} />
+        <AccionesGrafico canvasRef={canvasRef} nombreArchivo={`${base}${stories ? '-stories' : ''}.jpg`} />
+        <button type="button" className="rz-btn rz-btn--ghost graficos-ambas" onClick={descargarAmbas}>⬇ Descargar las dos (post + stories)</button>
       </div>
       <form className="graficos-form" onSubmit={e => e.preventDefault()}>
+        <fieldset>
+          <legend>Formato</legend>
+          <div className="graficos-fila">
+            <label className="graficos-check"><input type="radio" name="horario-formato" checked={!stories} onChange={() => cambiar({ formato: 'post' })} /> Post (1080×1350)</label>
+            <label className="graficos-check"><input type="radio" name="horario-formato" checked={stories} onChange={() => cambiar({ formato: 'stories' })} /> Stories (1080×1920)</label>
+          </div>
+          {stories && (
+            <>
+              <p className="graficos-nota">El mismo diseño en vertical, con hueco para el sticker de enlace: Buffer lo pone justo debajo del aviso. Enlaza rzhub.es/calendario (ahí pueden ver todos los partidos y añadirlos a su calendario).</p>
+              <label className="graficos-campo">Aviso encima del enlace<input value={datos.avisoEnlace ?? ''} onChange={e => cambiar({ avisoEnlace: e.target.value })} placeholder="Todo el calendario aquí" /></label>
+            </>
+          )}
+        </fieldset>
         <fieldset>
           <legend>Partido</legend>
           <label className="graficos-campo">

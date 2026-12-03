@@ -3,11 +3,19 @@
 // perfil, @usuario, su pronóstico y los puntos. Si nadie acertó el
 // resultado exacto, en vez de la lista sale cuántos acertaron el ganador.
 
+import { ALTO_STORIES, Y_STICKER, avisoEnlace } from './graficoPorra'
 import { ajustar, fondoAzul, hayImagen, imagen, logoRz, texto, AMARILLO, AZUL, AZUL_OSCURO, TITULOS, TEXTO } from './graficosTexto'
 
 export const ANCHO = 1080
 export const ALTO = 1350
 const M = 64
+
+export { ALTO_STORIES }
+// Alturas de cada formato. Stories: el mismo diseño en vertical, libres las
+// ~200 px de arriba y ~250 de abajo que tapa Instagram, y el hueco del
+// sticker de enlace (Buffer lo centra en Y_STICKER) entre la lista y el pie.
+const POST = { alto: ALTO, logo: 56, jornada: 104, titulo: 330, tamTitulo: 200, yP: 530, yFin: 1190, cta: 1228 }
+const STORIES = { alto: ALTO_STORIES, logo: 196, jornada: 244, titulo: 420, tamTitulo: 160, yP: 590, yFin: 1110, cta: Y_STICKER + 110 }
 
 function recortar(g, t, ancho) {
   if (g.measureText(t).width <= ancho) return t
@@ -58,7 +66,11 @@ function pastillaPuntos(g, puntos, xDcha, cy, alto) {
  * }
  * recursos: { logo, escudoLocal, escudoVisitante, avatares: [img por ganador] }
  */
-export function dibujarGanadoresPorra(g, datos, recursos) {
+export function dibujarGanadoresPorra(g, datos, recursos) { dibujar(g, datos, recursos, POST) }
+export function dibujarGanadoresPorraStories(g, datos, recursos) { dibujar(g, datos, recursos, STORIES) }
+
+function dibujar(g, datos, recursos, L) {
+  const ALTO = L.alto
   g.imageSmoothingEnabled = true
   g.imageSmoothingQuality = 'high'
   g.save()
@@ -71,14 +83,14 @@ export function dibujarGanadoresPorra(g, datos, recursos) {
   g.fillRect(0, 0, ANCHO, ALTO)
 
   // Cabecera.
-  logoRz(g, recursos.logo, M, 56, 180)
-  if (datos.jornada) texto(g, datos.jornada.toUpperCase(), ANCHO - M, 104, `800 24px ${TEXTO}`, 'rgba(255,255,255,0.75)', 'right', '1.5px')
-  texto(g, 'GANADORES', M - 4, 330, `700 200px ${TITULOS}`, '#ffffff', 'left', '1px')
-  const t2 = ajustar(g, 'DE LA PORRA', n => `700 ${n}px ${TITULOS}`, 200, ANCHO - 2 * M, 100)
-  texto(g, 'DE LA PORRA', M - 4, 330 + t2 * 0.84, `700 ${t2}px ${TITULOS}`, AMARILLO, 'left', '1px')
+  logoRz(g, recursos.logo, M, L.logo, 180)
+  if (datos.jornada) texto(g, datos.jornada.toUpperCase(), ANCHO - M, L.jornada, `800 24px ${TEXTO}`, 'rgba(255,255,255,0.75)', 'right', '1.5px')
+  texto(g, 'GANADORES', M - 4, L.titulo, `700 ${L.tamTitulo}px ${TITULOS}`, '#ffffff', 'left', '1px')
+  const t2 = ajustar(g, 'DE LA PORRA', n => `700 ${n}px ${TITULOS}`, L.tamTitulo, ANCHO - 2 * M, 100)
+  texto(g, 'DE LA PORRA', M - 4, L.titulo + t2 * 0.84, `700 ${t2}px ${TITULOS}`, AMARILLO, 'left', '1px')
 
   // Partido: escudos y marcador.
-  const yP = 530
+  const yP = L.yP
   const hP = 128
   g.fillStyle = 'rgba(1,25,71,0.75)'
   g.beginPath()
@@ -105,7 +117,7 @@ export function dibujarGanadoresPorra(g, datos, recursos) {
   // Ganadores.
   const ganadores = datos.ganadores || []
   const y0 = yP + hP + 40
-  const yFin = 1190
+  const yFin = L.yFin
   if (ganadores.length) {
     const dos = ganadores.length > 5
     const cols = dos ? 2 : 1
@@ -156,14 +168,16 @@ export function dibujarGanadoresPorra(g, datos, recursos) {
     texto(g, sub, ANCHO / 2, cy + 170, `600 32px ${TEXTO}`, '#ffffff', 'center')
   }
 
+  if (L === STORIES) avisoEnlace(g, (datos.avisoEnlace || 'Haz la próxima porra aquí').toUpperCase())
+
   // Pie: llamada a la siguiente porra.
   const cta = datos.cta || '¿Te atreves con la próxima? rzhub.es/porra'
   const tc = ajustar(g, cta, n => `800 ${n}px ${TEXTO}`, 28, ANCHO - 2 * M - 80, 16)
   const wc = g.measureText(cta).width + 70
   g.fillStyle = AZUL
   g.beginPath()
-  g.roundRect((ANCHO - wc) / 2, 1228, wc, 70, 35)
+  g.roundRect((ANCHO - wc) / 2, L.cta, wc, 70, 35)
   g.fill()
-  texto(g, cta, ANCHO / 2, 1228 + 35 + tc * 0.36, `800 ${tc}px ${TEXTO}`, '#ffffff', 'center')
+  texto(g, cta, ANCHO / 2, L.cta + 35 + tc * 0.36, `800 ${tc}px ${TEXTO}`, '#ffffff', 'center')
   g.restore()
 }

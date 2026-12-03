@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { supabase } from '../../hooks/useAuth'
-import { cargarImagen, contextoGrafico, ESCALA, slug, urlParaCanvas } from '../../lib/graficosComun'
-import { ANCHO, ALTO, dibujarGanadoresPorra } from '../../lib/graficoGanadoresPorra'
+import { cargarImagen, contextoGrafico, descargarVarios, ESCALA, slug, urlParaCanvas } from '../../lib/graficosComun'
+import { ANCHO, ALTO, ALTO_STORIES, dibujarGanadoresPorra, dibujarGanadoresPorraStories } from '../../lib/graficoGanadoresPorra'
 import { useImagenesPartido } from '../../lib/graficosPartidos'
 import { leerLocal, useGuardarLocal } from '../../lib/graficosHooks'
 import { nombresPartido } from '../../lib/partidoSeo'
@@ -10,7 +10,7 @@ import AccionesGrafico from './AccionesGrafico'
 // Plantilla "Ganadores de la Porra": eliges una jornada ya cerrada y salen
 // los que más puntos sacaron (con su foto, @usuario y pronóstico). Si nadie
 // acertó el resultado exacto, sale cuántos acertaron el ganador.
-const INICIAL = { partidoId: '', cta: '¿Te atreves con la próxima? rzhub.es/porra', ocultos: [] }
+const INICIAL = { partidoId: '', cta: '¿Te atreves con la próxima? rzhub.es/porra', ocultos: [], formato: 'post', avisoEnlace: 'Haz la próxima porra aquí' }
 
 const apellido = n => {
   const p = (n || '').trim().split(/\s+/)
@@ -83,23 +83,52 @@ export default function GraficoGanadoresPorra({ logo, fuentesListas }) {
     })),
     acertantesSigno,
     cta: datos.cta,
+    avisoEnlace: datos.avisoEnlace,
   } : null
   const recursos = useMemo(() => ({ logo, avatares, ...imgs }), [logo, avatares, imgs])
 
+  const stories = datos.formato === 'stories'
   useEffect(() => {
     const c = canvasRef.current
-    if (c && dibujo) dibujarGanadoresPorra(contextoGrafico(c), dibujo, recursos)
+    if (c && dibujo) (stories ? dibujarGanadoresPorraStories : dibujarGanadoresPorra)(contextoGrafico(c), dibujo, recursos)
   })
+
+  const base = `rzhub-ganadores-porra-${slug(partido?.rival || '')}`
+  const descargarAmbas = () => {
+    if (!dibujo) return
+    const canvases = [[dibujarGanadoresPorra, ALTO], [dibujarGanadoresPorraStories, ALTO_STORIES]].map(([fn, alto]) => {
+      const c = document.createElement('canvas')
+      c.width = ANCHO * ESCALA
+      c.height = alto * ESCALA
+      fn(contextoGrafico(c), dibujo, recursos)
+      return c
+    })
+    descargarVarios(canvases, [`${base}.jpg`, `${base}-stories.jpg`])
+  }
 
   const alternar = id => cambiar({ ocultos: (datos.ocultos || []).includes(id) ? datos.ocultos.filter(x => x !== id) : [...(datos.ocultos || []), id] })
 
   return (
     <div className="graficos-cuerpo">
       <div className="graficos-vista">
-        <canvas ref={canvasRef} width={ANCHO * ESCALA} height={ALTO * ESCALA} className="graficos-canvas" data-fuentes={fuentesListas ? 1 : 0} />
-        <AccionesGrafico canvasRef={canvasRef} nombreArchivo={`rzhub-ganadores-porra-${slug(partido?.rival || '')}.jpg`} />
+        <canvas ref={canvasRef} width={ANCHO * ESCALA} height={(stories ? ALTO_STORIES : ALTO) * ESCALA} className={`graficos-canvas${stories ? ' graficos-canvas--stories' : ''}`} data-fuentes={fuentesListas ? 1 : 0} />
+        <AccionesGrafico canvasRef={canvasRef} nombreArchivo={`${base}${stories ? '-stories' : ''}.jpg`} />
+        <button type="button" className="rz-btn rz-btn--ghost graficos-ambas" onClick={descargarAmbas}>⬇ Descargar las dos (post + stories)</button>
       </div>
       <form className="graficos-form" onSubmit={e => e.preventDefault()}>
+        <fieldset>
+          <legend>Formato</legend>
+          <div className="graficos-fila">
+            <label className="graficos-check"><input type="radio" name="ganadores-formato" checked={!stories} onChange={() => cambiar({ formato: 'post' })} /> Post (1080×1350)</label>
+            <label className="graficos-check"><input type="radio" name="ganadores-formato" checked={stories} onChange={() => cambiar({ formato: 'stories' })} /> Stories (1080×1920)</label>
+          </div>
+          {stories && (
+            <>
+              <p className="graficos-nota">El mismo diseño en vertical, con hueco para el sticker de enlace: Buffer lo pone justo debajo del aviso. Enlaza rzhub.es/porra.</p>
+              <label className="graficos-campo">Aviso encima del enlace<input value={datos.avisoEnlace ?? ''} onChange={e => cambiar({ avisoEnlace: e.target.value })} placeholder="Haz la próxima porra aquí" /></label>
+            </>
+          )}
+        </fieldset>
         <fieldset>
           <legend>Jornada</legend>
           <label className="graficos-campo">

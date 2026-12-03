@@ -13,6 +13,10 @@ import useAuth from '../hooks/useAuth'
 import usePlayers from '../hooks/usePlayers'
 import Footer from '../components/Footer'
 import SacaTuPrediccion from '../components/SacaTuPrediccion'
+
+// En las listas sale el @usuario que cada uno eligió (como en los gráficos);
+// el nombre completo solo si aún no tiene usuario.
+const nombreUsuario = p => (p?.username ? `@${p.username}` : p?.name || 'Usuario')
 import './Porra.css'
 
 const ESCUDOS_PORRA = {
@@ -1383,7 +1387,7 @@ export default function Porra() {
                     <p className="porra-team__eyebrow">Equipo RZ HUB</p>
                     {EQUIPO_RZHUB.map(uid => {
                       const perfil = equipoPerfiles[uid]
-                      const nombre = perfil?.name || perfil?.username || '…'
+                      const nombre = perfil ? nombreUsuario(perfil) : '…'
                       const r = equipoPreds[uid]
                       const marcador = r ? (esLocal ? [r.goles_zaragoza, r.goles_rival] : [r.goles_rival, r.goles_zaragoza]) : null
                       const goleadores = Array.isArray(r?.goleadores) ? r.goleadores.filter(Boolean) : []
@@ -1396,7 +1400,7 @@ export default function Porra() {
                               {perfil?.avatar_url ? (
                                 <img className="porra-eq__avatar" src={perfil.avatar_url} alt="" />
                               ) : (
-                                <span className="porra-eq__avatar">{inicialesDe(nombre)}</span>
+                                <span className="porra-eq__avatar">{inicialesDe(nombre.replace(/^@/, ''))}</span>
                               )}
                               <span className="porra-eq__name">{nombre}</span>
                             </div>
@@ -1450,7 +1454,7 @@ export default function Porra() {
 
                   {rankingVisible.map((entry, i) => {
                     const pos = offsetVisible + i
-                    const nombre = entry.profiles?.name || entry.profiles?.username || 'Usuario'
+                    const nombre = nombreUsuario(entry.profiles)
                     const esYo = user?.id === entry.user_id
                     return (
                       <div key={entry.user_id} className={`porra-ranking__row${esYo ? ' is-me' : ''}`}>
@@ -1461,7 +1465,7 @@ export default function Porra() {
                           {entry.profiles?.avatar_url ? (
                             <img className="porra-ranking__avatar" src={entry.profiles.avatar_url} alt="" />
                           ) : (
-                            <span className="porra-ranking__avatar">{inicialesDe(nombre)}</span>
+                            <span className="porra-ranking__avatar">{inicialesDe(nombre.replace(/^@/, ''))}</span>
                           )}
                           <span className="porra-ranking__name">{esYo ? `${nombre} · Tú` : nombre}</span>
                         </div>
@@ -1577,7 +1581,7 @@ export default function Porra() {
                 <p className="porra-ranking__empty">Aún no hay puntuaciones.</p>
               ) : (
                 ranking.map((entry, i) => {
-                  const nombre = entry.profiles?.name || entry.profiles?.username || 'Usuario'
+                  const nombre = nombreUsuario(entry.profiles)
                   const esYo = user?.id === entry.user_id
                   return (
                     <div key={entry.user_id} className={`porra-ranking__row${esYo ? ' is-me' : ''}`}>
@@ -1588,7 +1592,7 @@ export default function Porra() {
                         {entry.profiles?.avatar_url ? (
                           <img className="porra-ranking__avatar" src={entry.profiles.avatar_url} alt="" />
                         ) : (
-                          <span className="porra-ranking__avatar">{inicialesDe(nombre)}</span>
+                          <span className="porra-ranking__avatar">{inicialesDe(nombre.replace(/^@/, ''))}</span>
                         )}
                         <span className="porra-ranking__name">{esYo ? `${nombre} · Tú` : nombre}</span>
                       </div>
