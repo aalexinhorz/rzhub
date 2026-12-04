@@ -140,6 +140,19 @@ export const ESCUDOS_CLUBS = {
   'Sint-Truidense':            '/escudos/STVV.webp',
   'Sint-Truidense VV':         '/escudos/STVV.webp',
   'Sint-Truiden':              '/escudos/STVV.webp',
+  // Rivales posibles de la Copa 2026-27 (escudos de TheSportsDB, en /escudos/copa).
+  'Villarreal':                '/escudos/copa/villarreal.png',
+  'Villarreal CF':             '/escudos/copa/villarreal.png',
+  'CD Tenerife':               '/escudos/copa/tenerife.png',
+  'Tenerife':                  '/escudos/copa/tenerife.png',
+  'Zamora CF':                 '/escudos/copa/zamora.png',
+  'Zamora':                    '/escudos/copa/zamora.png',
+  'CF Reus':                   '/escudos/copa/reus.png',
+  'Reus':                      '/escudos/copa/reus.png',
+  'Arosa SC':                  '/escudos/copa/arosa.png',
+  'Arosa':                     '/escudos/copa/arosa.png',
+  'Real Ávila':                '/escudos/copa/real-avila.png',
+  'Real Avila':                '/escudos/copa/real-avila.png',
 }
 
 const _tsdbCache = {}

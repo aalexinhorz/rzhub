@@ -26,6 +26,7 @@ import GraficoPortada from '../components/graficos/GraficoPortada'
 import GraficoFinde from '../components/graficos/GraficoFinde'
 import GraficoHerramienta from '../components/graficos/GraficoHerramienta'
 import GraficoRivalCopa from '../components/graficos/GraficoRivalCopa'
+import GraficoSorteoCopa from '../components/graficos/GraficoSorteoCopa'
 import GraficoNotasPartido from '../components/graficos/GraficoNotasPartido'
 import GraficoMiPrediccion from '../components/graficos/GraficoMiPrediccion'
 import GraficoGanadoresPorra from '../components/graficos/GraficoGanadoresPorra'
@@ -64,6 +65,7 @@ const PLANTILLAS = [
   { id: 'on-tour', seccion: 'partido', label: 'On Tour', boton: 'desplazamiento', desc: 'Ciudad, estadio, km y mapa del próximo partido fuera.', ayuda: 'Para los desplazamientos: ciudad, estadio, km y mapa salen solos del partido fuera de casa. Sube una foto del estadio.' },
   { id: 'cara-a-cara', seccion: 'partido', label: 'Cara a cara', boton: 'cara a cara', desc: 'Los últimos resultados contra un rival, del historial de la web.', ayuda: 'Elige el rival: los últimos resultados salen solos del historial de la web. La foto va abajo.' },
   { id: 'rival-copa', seccion: 'partido', label: 'Rival en Copa', boton: 'rival de Copa', desc: 'El rival de la siguiente eliminatoria de Copa del Rey.', ayuda: 'El rival de la siguiente eliminatoria de Copa. Si el partido ya está en la web se rellena solo; si no, escribe el rival y sube su escudo. La foto va a la derecha.' },
+  { id: 'sorteo-copa', seccion: 'partido', label: 'Sorteo de Copa', boton: 'sorteo', desc: 'Anuncia el simulador del sorteo de Copa: ¿contra quién nos toca?', ayuda: 'Para dar bombo al simulador de rzhub.es/sorteo-copa: el Real Zaragoza contra una interrogación, los posibles rivales y el botón para simular.' },
   { id: 'convocatoria', seccion: 'partido', label: 'Convocatoria', boton: 'convocatoria', desc: 'Los convocados con sus tarjetas, ordenados por posición.', ayuda: 'Marca los convocados: salen sus tarjetas del Lineup ordenadas por posición. Puedes subir una foto (p. ej. el entrenador).' },
   { id: 'finde', seccion: 'partido', label: 'Fin de semana', boton: 'fin de semana', desc: 'Los partidos del primer equipo, filial, juvenil y femenino.', ayuda: 'Los partidos de los próximos días del primer equipo, el filial, el juvenil y el femenino en un solo gráfico, sin foto. Salen solos; desmarca los que no quieras.' },
   { id: 'clasificacion', seccion: 'datos', label: 'Clasificación', boton: 'clasificación', desc: 'La tabla del grupo tras la jornada que elijas.', ayuda: 'La tabla sale sola con los resultados de la web. Elige la jornada y descárgalo.' },
@@ -87,7 +89,7 @@ const PLANTILLAS = [
 const EDITORES = {
   'resultado': GraficoResultado, 'notas-partido': GraficoNotasPartido, 'horario': GraficoHorario, 'donde-ver': GraficoDondeVer, 'partido': GraficoPartido,
   'rival': GraficoRival, 'previa': GraficoPrevia, 'porra': GraficoPorra, 'mi-prediccion': GraficoMiPrediccion, 'ganadores-porra': GraficoGanadoresPorra,
-  'on-tour': GraficoOnTour, 'cara-a-cara': GraficoCaraACara, 'rival-copa': GraficoRivalCopa, 'convocatoria': GraficoConvocatoria,
+  'on-tour': GraficoOnTour, 'cara-a-cara': GraficoCaraACara, 'rival-copa': GraficoRivalCopa, 'sorteo-copa': GraficoSorteoCopa, 'convocatoria': GraficoConvocatoria,
   'finde': GraficoFinde, 'clasificacion': GraficoClasificacion, 'superordenador': GraficoSuperordenador, 'calendario': GraficoCalendario, 'estadisticas': GraficoEstadisticas,
   'barras': GraficoBarras, 'ranking-equipos': GraficoRankingEquipos, 'ranking-jugadores': GraficoRankingJugadores, 'versus': GraficoVersus,
   'por-partido': GraficoPorPartido, 'dato': GraficoDato, 'jugador': GraficoJugador, 'noticia': GraficoNoticia,

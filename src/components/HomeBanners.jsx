@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import PreviaBanner from './PreviaBanner'
 import PostPartidoBanner from './PostPartidoBanner'
 import ComunicadoBanner from './ComunicadoBanner'
+import SorteoCopaBanner from './SorteoCopaBanner'
 import { cargarProximoYUltimo, enVisperaOPartido } from '../lib/partidoActual'
 
 const REFRESCO_MS = 60_000
@@ -19,6 +20,10 @@ const COMUNICADO = {
   hasta: '2026-11-05T00:00:00+01:00',
 }
 const comunicadoVigente = (ahora = Date.now()) => !!COMUNICADO && ahora < new Date(COMUNICADO.hasta).getTime()
+
+// Simulador del sorteo de Copa: manda sobre el post partido hasta el sorteo oficial.
+const SORTEO_COPA_HASTA = '2026-12-04T13:00:00+01:00'
+const sorteoVigente = (ahora = Date.now()) => ahora < new Date(SORTEO_COPA_HASTA).getTime()
 
 const mismoPartido = (a, b) => (a?.kickoff ?? null) === (b?.kickoff ?? null)
 
@@ -55,6 +60,7 @@ export default function HomeBanners() {
     const desde = ultimo && !mismoPartido(ultimo, proximo) ? ultimo.kickoff : null
     return <PreviaBanner proximo={proximo} desde={desde} />
   }
+  if (sorteoVigente()) return <SorteoCopaBanner />
   if (comunicadoVigente()) return <ComunicadoBanner comunicado={COMUNICADO} />
   if (ultimo) return <PostPartidoBanner ultimo={ultimo} />
   return null

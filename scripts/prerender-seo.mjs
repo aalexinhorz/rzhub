@@ -244,6 +244,13 @@ async function rutasDinamicas() {
     const jornada = jornadaJugada(liga)
     rutas.push({ path: '/clasificacion', ...seoClasificacion(tabla, jornada), contenido: htmlClasificacion(tabla, jornada), lastmod: HOY, changefreq: 'daily', priority: '0.9' })
   }
+  // Simulador del sorteo de dieciseisavos de la Copa del Rey 2026-27.
+  rutas.push({
+    path: '/sorteo-copa', title: 'Simulador del sorteo de la Copa del Rey: posibles rivales del Real Zaragoza | RZ Hub',
+    description: 'Simula el sorteo de dieciseisavos de la Copa del Rey 2026-27: los 32 equipos, las reglas de la RFEF y la probabilidad de cada rival del Real Zaragoza.',
+    keywords: 'sorteo Copa del Rey, simulador sorteo Copa, dieciseisavos Copa del Rey, rival Real Zaragoza Copa',
+    lastmod: HOY, changefreq: 'daily', priority: '0.8',
+  })
   // Predicción: título con el % de ascenso directo del Real Zaragoza.
   if (prediccion[0]) {
     rutas.push({

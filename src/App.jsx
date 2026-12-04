@@ -44,6 +44,7 @@ const Clasificacion = lazy(() => import('./pages/Clasificacion'))
 const Cantera = lazy(() => import('./pages/Cantera'))
 const Prediccion = lazy(() => import('./pages/Prediccion'))
 const Zaragozle = lazy(() => import('./pages/Zaragozle'))
+const SorteoCopa = lazy(() => import('./pages/SorteoCopa'))
 const Pizarra = lazy(() => import('./pages/Pizarra'))
 const GuiaAlcala = lazy(() => import('./pages/GuiaAlcala'))
 const Entrenadores = lazy(() => import('./pages/Entrenadores'))
@@ -115,6 +116,7 @@ export default function App() {
           <Route path="/cantera/:equipo" element={<Cantera />} />
           <Route path="/prediccion" element={<Prediccion />} />
           <Route path="/zaragozle" element={<Zaragozle />} />
+          <Route path="/sorteo-copa" element={<SorteoCopa />} />
           <Route path="/pizarra" element={<Pizarra />} />
           <Route path="/guia-alcala" element={<GuiaAlcala />} />
           <Route path="/entrenadores" element={<Entrenadores />} />
