@@ -241,6 +241,14 @@ LOCATION:Alfredo Di Stéfano
 END:VEVENT
 
 BEGIN:VEVENT
+UID:rz-copa3-2026@rzhub.es
+SUMMARY:Real Zaragoza vs FC Barcelona (Copa del Rey)
+DTSTART;VALUE=DATE:20261217
+DTEND;VALUE=DATE:20261218
+DESCRIPTION:3ª Eliminatoria - Copa del Rey 2026/2027
+END:VEVENT
+
+BEGIN:VEVENT
 UID:rz-j17-2026@rzhub.es
 SUMMARY:Real Zaragoza vs Hercules de Alicante CF (J17)
 DTSTART;TZID=Europe/Madrid:20261219T163000
