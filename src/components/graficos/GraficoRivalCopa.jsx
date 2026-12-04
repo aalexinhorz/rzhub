@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { cargarImagen, contextoGrafico, ESCALA, escudoDe, slug } from '../../lib/graficosComun'
+import { cargarImagen, contextoGrafico, ESCALA, escudoDe, slug, urlParaCanvas } from '../../lib/graficosComun'
+import { fetchEscudoFallback } from '../../lib/escudos'
 import { ANCHO, ALTO, ZONA_FOTO, dibujarGraficoRivalCopa } from '../../lib/graficoRivalCopa'
 import { useProximosPartidos } from '../../lib/graficosPartidos'
 import { leerLocal, useEquiposGraficos, useFotoArrastrable, useGuardarLocal } from '../../lib/graficosHooks'
@@ -38,7 +39,10 @@ export default function GraficoRivalCopa({ logo }) { // al cargar las fuentes ca
     let activo = true
     const eq = equipos.find(e => e.nombre === nombreRival)
     const src = escudoDe(nombreRival) || eq?.escudo
-    cargarImagen(src ? encodeURI(src) : '').then(img => { if (activo) setEscudoWeb({ nombre: nombreRival, img }) })
+    // Si no lo tenemos en la web, el de TheSportsDB (la misma API que usa Mercado).
+    const cargar = src ? cargarImagen(encodeURI(src))
+      : fetchEscudoFallback(nombreRival).then(url => (url ? cargarImagen(urlParaCanvas(url), { cors: true }) : null))
+    cargar.then(img => { if (activo) setEscudoWeb({ nombre: nombreRival, img }) })
     return () => { activo = false }
   }, [nombreRival, equipos])
   const escudo = escudoManual || (escudoWeb.nombre === nombreRival ? escudoWeb.img : null)
