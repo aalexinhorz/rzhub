@@ -188,7 +188,7 @@ function campoDesdeLineup(lineup) {
   }
   return Object.fromEntries(Object.entries(lineup.slots || {}).filter(([, j]) => j).map(([hueco, j]) => [
     hueco,
-    { ...aCarta(j), suplentes: (lineup.subs?.[hueco] || []).filter(Boolean).map(aCarta) },
+    { ...aCarta(j), suplentes: [].concat(lineup.subs?.[hueco] || []).filter(Boolean).map(aCarta) },
   ]))
 }
 
