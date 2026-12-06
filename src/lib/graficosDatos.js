@@ -21,7 +21,7 @@ const corto = nombre => {
 
 export async function cargarJugadoresGraficos(equipoId) {
   if (equipoId === ID_ZARAGOZA) {
-    const { data } = await supabase.from('players').select('id, name, short_name, photo, position, number').eq('is_zaragoza', true).order('name')
+    const { data } = await supabase.from('players').select('id, name, short_name, photo, position, number').or('is_zaragoza.eq.true,is_cantera.eq.true').order('name')
     return (data || []).filter(p => p.photo && !p.photo.includes('fallback'))
       .map(p => ({ id: `z${p.id}`, nombre: p.name, corto: p.short_name || corto(p.name), foto: p.photo, posicion: p.position, dorsal: p.number }))
   }
