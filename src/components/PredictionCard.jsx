@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import './PredictionCard.css'
 
 const HORA_MS = 3600 * 1000
@@ -21,8 +22,8 @@ function formatearCuentaAtras(ms) {
  * presentacional: toda la información llega por props, sin datos
  * hardcodeados ni fetch propio.
  *
- * state: 'open' (se puede jugar) | 'closed' (porra cerrada, CTA
- * deshabilitado). El estado post-partido ("Ya puedes puntuar") es un
+ * state: 'open' (se puede jugar) | 'closed' (porra cerrada, el CTA
+ * lleva a /porra). El estado post-partido ("Ya puedes puntuar") es un
  * componente distinto — este nunca intenta representarlo.
  */
 export default function PredictionCard({
@@ -35,6 +36,7 @@ export default function PredictionCard({
   onPlay,
 }) {
   // La porra cierra al empezar el partido: cuenta atrás viva, refresco cada 30 s.
+  const navigate = useNavigate()
   const [ahora, setAhora] = useState(() => Date.now())
   useEffect(() => {
     const id = setInterval(() => setAhora(Date.now()), 30000)
@@ -120,11 +122,10 @@ export default function PredictionCard({
 
       <button
         type="button"
-        className="hero-cta"
-        disabled={isClosed}
-        onClick={isClosed ? undefined : onPlay}
+        className={`hero-cta${isClosed ? ' hero-cta--cerrada' : ''}`}
+        onClick={isClosed ? () => navigate('/porra') : onPlay}
       >
-        {isClosed ? 'Porra cerrada' : 'Jugar ahora →'}
+        {isClosed ? 'Porra cerrada · Ver la porra →' : 'Jugar ahora →'}
       </button>
     </div>
   )

@@ -310,6 +310,19 @@
   animation: none;
 }
 
+/* Porra cerrada: sigue siendo clicable (lleva a /porra) pero como botón secundario. */
+.hero-cta.hero-cta--cerrada {
+  background: transparent;
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  box-shadow: none;
+  animation: none;
+}
+.hero-cta.hero-cta--cerrada:hover {
+  background: rgba(255, 255, 255, 0.08);
+  box-shadow: none;
+}
+
 /* -------- Responsive -------- */
 @media (max-width: 1200px) {
   .hero__title { font-size: 72px; }
