@@ -12,6 +12,19 @@ import App from './App.jsx'
 // quitan para que no queden duplicadas.
 document.querySelectorAll('[data-seo-static]').forEach(el => el.remove())
 
+// Tras un despliegue, una pestaña abierta con la versión anterior pide al
+// cambiar de página archivos (Porra, Vestuario Blanquillo…) que ya no
+// existen y la página se queda en blanco hasta recargar a mano. Si pasa,
+// recarga sola una vez (como mucho cada 30 s, para no entrar en bucle).
+window.addEventListener('vite:preloadError', e => {
+  let ultima = 0
+  try { ultima = Number(sessionStorage.getItem('rzhub_recarga_version')) || 0 } catch { /* sin almacenamiento */ }
+  if (Date.now() - ultima < 30000) return
+  try { sessionStorage.setItem('rzhub_recarga_version', String(Date.now())) } catch { /* sin almacenamiento */ }
+  e.preventDefault()
+  window.location.reload()
+})
+
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <HelmetProvider>
