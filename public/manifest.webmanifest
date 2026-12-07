@@ -1,0 +1,14 @@
+{
+  "name": "RZ Hub",
+  "short_name": "RZ Hub",
+  "description": "La web de la afición del Real Zaragoza",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#03101f",
+  "theme_color": "#0D4491",
+  "lang": "es",
+  "icons": [
+    { "src": "/icono-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icono-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

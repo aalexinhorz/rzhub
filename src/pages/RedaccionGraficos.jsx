@@ -33,9 +33,11 @@ import GraficoGanadoresPorra from '../components/graficos/GraficoGanadoresPorra'
 import GraficoPorPartido from '../components/graficos/GraficoPorPartido'
 import GraficoCarrusel from '../components/graficos/GraficoCarrusel'
 import GraficoDato from '../components/graficos/GraficoDato'
+import GraficoComparativa from '../components/graficos/GraficoComparativa'
 import GraficoConvocatoria from '../components/graficos/GraficoConvocatoria'
 import GraficoJugador from '../components/graficos/GraficoJugador'
 import GestionPartidos from '../components/graficos/GestionPartidos'
+import EnviarAvisoPush from '../components/graficos/EnviarAvisoPush'
 import { cargarFuentes } from '../lib/graficoStats'
 import { cargarImagen } from '../lib/graficosComun'
 import './RedaccionGraficos.css'
@@ -78,6 +80,7 @@ const PLANTILLAS = [
   { id: 'versus', seccion: 'datos', label: 'Versus', boton: 'versus', desc: 'Dos jugadores frente a frente con sus estadísticas.', ayuda: 'Dos jugadores frente a frente con sus estadísticas. Sube una foto para la derecha y arrástrala.' },
   { id: 'por-partido', seccion: 'datos', label: 'Por partido', boton: 'por partido', desc: 'Un valor por partido (minutos, goles, notas) con el escudo del rival.', ayuda: 'Hasta 8 filas con el escudo del rival y un valor grande (minutos, goles, notas…). Los minutos de un jugador se rellenan solos con las alineaciones guardadas. La foto va a la izquierda.' },
   { id: 'dato', seccion: 'datos', label: 'El dato', boton: 'dato', desc: 'Un número enorme con su explicación y una foto.', ayuda: 'Un número enorme con su etiqueta y una explicación (lo que va entre **asteriscos** sale en negrita). La foto va a la izquierda.' },
+  { id: 'comparativa', seccion: 'datos', label: 'Comparativa', boton: 'comparativa', desc: 'Dos cifras enfrentadas con escudos o jugadores y una foto.', ayuda: 'Compara dos cifras: jugador contra jugador, temporada contra temporada, en casa contra fuera… Cada lado lleva su color, una pastilla y una línea; en el centro puedes poner escudos o jugadores. La foto va abajo.' },
   { id: 'jugador', seccion: 'datos', label: 'Foto de jugador', boton: 'jugador', desc: 'Foto a toda página con la tarjeta y el nombre del jugador.', ayuda: 'Foto a toda página con la tarjeta del jugador, su nombre en grande y una pastilla (la temporada u otro texto).' },
   { id: 'noticia', seccion: 'redes', label: 'Noticia', boton: 'noticia', desc: 'Titular sobre una foto, o una noticia de la web.', ayuda: 'Sube la foto (o rellénalo con una noticia de la web), escribe el titular y descárgalo. Arrastra la foto para encuadrarla.' },
   { id: 'mercado', seccion: 'redes', label: 'Fichaje / salida', boton: 'fichaje', desc: 'Anuncia una llegada o una salida con los dos clubes.', ayuda: 'Para anunciar fichajes y salidas. Elige si llega o se va, los dos clubes y la operación, escribe el nombre y sube la foto (arrástrala para encuadrarla).' },
@@ -92,7 +95,7 @@ const EDITORES = {
   'on-tour': GraficoOnTour, 'cara-a-cara': GraficoCaraACara, 'rival-copa': GraficoRivalCopa, 'sorteo-copa': GraficoSorteoCopa, 'convocatoria': GraficoConvocatoria,
   'finde': GraficoFinde, 'clasificacion': GraficoClasificacion, 'superordenador': GraficoSuperordenador, 'calendario': GraficoCalendario, 'estadisticas': GraficoEstadisticas,
   'barras': GraficoBarras, 'ranking-equipos': GraficoRankingEquipos, 'ranking-jugadores': GraficoRankingJugadores, 'versus': GraficoVersus,
-  'por-partido': GraficoPorPartido, 'dato': GraficoDato, 'jugador': GraficoJugador, 'noticia': GraficoNoticia,
+  'por-partido': GraficoPorPartido, 'dato': GraficoDato, 'comparativa': GraficoComparativa, 'jugador': GraficoJugador, 'noticia': GraficoNoticia,
   'mercado': GraficoMercado, 'portada': GraficoPortada, 'carrusel': GraficoCarrusel, 'herramienta': GraficoHerramienta,
   'novedad': GraficoNovedad,
 }
@@ -145,6 +148,7 @@ export default function RedaccionGraficos() {
             <p>Añade partidos (por ejemplo, de Copa) y cambia el día y la hora cuando se confirmen. Se guarda en la porra y el calendario de la web se actualiza solo.</p>
           </div>
           <GestionPartidos />
+          <EnviarAvisoPush />
         </>
       ) : !actual ? (
         <div className="graficos-galeria">

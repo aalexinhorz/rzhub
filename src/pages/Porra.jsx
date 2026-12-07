@@ -12,6 +12,7 @@ import { supabase } from '../hooks/useAuth'
 import useAuth from '../hooks/useAuth'
 import usePlayers from '../hooks/usePlayers'
 import Footer from '../components/Footer'
+import ActivarAvisos from '../components/ActivarAvisos'
 import SacaTuPrediccion from '../components/SacaTuPrediccion'
 
 // En las listas sale el @usuario que cada uno eligió (como en los gráficos);
@@ -1680,6 +1681,8 @@ export default function Porra() {
           </div>
         </div>
       )}
+
+      <div className="avisos-contenedor"><ActivarAvisos /></div>
 
       <Footer />
     </div>

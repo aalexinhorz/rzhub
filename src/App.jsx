@@ -45,6 +45,7 @@ const Cantera = lazy(() => import('./pages/Cantera'))
 const Prediccion = lazy(() => import('./pages/Prediccion'))
 const Zaragozle = lazy(() => import('./pages/Zaragozle'))
 const SorteoCopa = lazy(() => import('./pages/SorteoCopa'))
+const Avisos = lazy(() => import('./pages/Avisos'))
 const Pizarra = lazy(() => import('./pages/Pizarra'))
 const GuiaAlcala = lazy(() => import('./pages/GuiaAlcala'))
 const Entrenadores = lazy(() => import('./pages/Entrenadores'))
@@ -75,10 +76,10 @@ export default function App() {
           <Route path="/tierlist" element={<Tierlist />} />
           <Route path="/comunidad" element={<Comunidad />} />
           <Route path="/perfil" element={<Perfil />} />
-          <Route path="/noticias" element={<Noticias />} />
           <Route path="/registro" element={<Registro />} />
           <Route path="/entrar" element={<Registro />} />
           <Route path="/nueva-contrasena" element={<Registro />} />
+          <Route path="/noticias" element={<Noticias />} />
           <Route path="/noticias/:slug" element={<NoticiaDetalle />} />
           <Route path="/redaccion" element={<Redaccion />} />
           <Route path="/redaccion-fotos" element={<RedaccionFotos />} />
@@ -117,6 +118,7 @@ export default function App() {
           <Route path="/prediccion" element={<Prediccion />} />
           <Route path="/zaragozle" element={<Zaragozle />} />
           <Route path="/sorteo-copa" element={<SorteoCopa />} />
+          <Route path="/avisos" element={<Avisos />} />
           <Route path="/pizarra" element={<Pizarra />} />
           <Route path="/guia-alcala" element={<GuiaAlcala />} />
           <Route path="/entrenadores" element={<Entrenadores />} />

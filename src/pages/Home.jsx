@@ -14,6 +14,7 @@ import EditorialSection from '../components/EditorialSection'
 import CalendarSection from '../components/CalendarSection'
 import DevlogSection from '../components/DevlogSection'
 import Footer from '../components/Footer'
+import ActivarAvisos from '../components/ActivarAvisos'
 
 const STAT_ICON_PROPS = { width: 32, height: 32, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.5, strokeLinecap: 'round', strokeLinejoin: 'round' }
 
@@ -149,6 +150,9 @@ export default function Home() {
 
       {/* ── VESTUARIO BLANQUILLO: partido que toca, cambia solo con las fechas ─── */}
       <MatchCenterStrip />
+
+      {/* ── AVISOS PUSH: porra, previa y notas ─── */}
+      <div className="avisos-contenedor"><ActivarAvisos /></div>
 
       {/* ── HERO ─────────────────────────────────────────────── */}
       <HeroSection />

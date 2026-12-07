@@ -1,0 +1,19 @@
+.avisos { background: linear-gradient(120deg, #0b2a6b, #0a1730); border: 1px solid rgba(255, 200, 0, 0.35); border-radius: 14px; padding: 14px 16px; color: #ffffff; }
+.avisos__cabecera { display: flex; align-items: center; gap: 12px; }
+.avisos__icono { font-size: 26px; line-height: 1; }
+.avisos__texto { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+.avisos__texto b { font-size: 15px; }
+.avisos__texto span { color: #a9bcdc; font-size: 13px; line-height: 1.4; }
+.avisos__boton { border: 0; border-radius: 999px; padding: 10px 18px; font-size: 14px; color: #03101f; cursor: pointer; white-space: nowrap; }
+.avisos__boton--ghost { background: transparent; color: #ffffff; border: 1px solid rgba(255, 255, 255, 0.3); font-weight: 700; }
+.avisos__boton:disabled { opacity: 0.6; cursor: wait; }
+.avisos__panel { margin-top: 12px; display: flex; flex-direction: column; gap: 8px; }
+.avisos__tema { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 10px; background: rgba(255, 255, 255, 0.05); cursor: pointer; }
+.avisos__tema input { width: 18px; height: 18px; accent-color: #ffc800; }
+.avisos__tema span { display: flex; flex-direction: column; font-size: 14px; }
+.avisos__tema small { color: #a9bcdc; font-size: 12px; }
+.avisos__acciones { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+.avisos__nota, .avisos__mensaje { margin: 10px 0 0; color: #d6e0f2; font-size: 13px; line-height: 1.5; }
+.avisos__mensaje { color: #ffc800; }
+.avisos-contenedor { max-width: 880px; margin: 20px auto; padding: 0 16px; }
+.avisos--en-notas { margin-bottom: 20px; }

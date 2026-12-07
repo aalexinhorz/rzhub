@@ -2,6 +2,7 @@ import { useState, useRef, useEffect } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import useAuth from '../hooks/useAuth'
 import useLiveStream from '../hooks/useLiveStream'
+import CampanaAvisos, { AvisoPushEmergente } from './CampanaAvisos'
 import './Navbar.css'
 
 // Agrupado por intención (jugar/crear · consultar el equipo · comunidad),
@@ -197,6 +198,7 @@ export default function Navbar() {
             </nav>
 
             <div className="header__actions">
+              <CampanaAvisos />
               {user ? (
                 <div className="header__user" ref={userMenuRef}>
                   <button onClick={() => setUserMenuOpen(o => !o)} className="header__user-btn">
@@ -246,6 +248,8 @@ export default function Navbar() {
                 </>
               )}
             </div>
+
+            <CampanaAvisos className="campana-avisos--movil" />
 
             <button onClick={toggleMobileMenu} className="header__menu-btn" aria-label={menuOpen ? 'Cerrar menú' : 'Abrir menú'}>
               {/* Barras HTML en vez de <line> de SVG: el transform-origin de un elemento
@@ -424,6 +428,7 @@ export default function Navbar() {
           </div>
         </div>
       )}
+      <AvisoPushEmergente />
     </>
   )
 }

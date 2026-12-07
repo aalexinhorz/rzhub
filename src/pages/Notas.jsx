@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import SEO, { SITE_URL } from '../components/SEO'
 import Footer from '../components/Footer'
+import ActivarAvisos from '../components/ActivarAvisos'
 import PorraCTA from '../components/PorraCTA'
 import usePartidos from '../hooks/usePartidos'
 import { supabase } from '../hooks/useAuth'
@@ -158,6 +159,8 @@ export default function Notas() {
       <div className="notas-page__body">
         <div className="notas-page__container">
           <MvpDelMes />
+
+          <ActivarAvisos className="avisos--en-notas" />
 
           {loading ? (
             <p className="notas-page__state">Cargando partidos…</p>

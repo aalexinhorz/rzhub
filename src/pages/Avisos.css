@@ -1,0 +1,21 @@
+.avisos-page { min-height: 100vh; background: #03101f; color: #ffffff; }
+.avisos-page__contenedor { max-width: 760px; margin: 0 auto; padding: 40px 16px 56px; display: flex; flex-direction: column; gap: 22px; }
+.avisos-page__eyebrow { margin: 0; color: #ffc800; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+.avisos-page__titulo { margin: 14px 0 0; font-family: 'Humane', sans-serif; font-weight: 700; text-transform: uppercase; font-size: clamp(56px, 12vw, 104px); line-height: 0.88; }
+.avisos-page__titulo span { color: #ffc800; }
+.avisos-page__intro { margin: 12px 0 0; color: #a9bcdc; font-size: 16px; line-height: 1.55; }
+.avisos-page__tarjeta { padding: 18px; }
+.avisos-page__bloque { background: #0a1730; border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 14px; padding: 18px 16px; }
+.avisos-page__bloque h2 { margin: 0 0 14px; font-size: 13px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #ffc800; }
+.avisos-page__que { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.avisos-page__que li { display: flex; gap: 12px; align-items: flex-start; }
+.avisos-page__que li > span { font-size: 24px; line-height: 1.2; }
+.avisos-page__que b { font-size: 15px; }
+.avisos-page__que p { margin: 2px 0 0; color: #d6e0f2; font-size: 14px; line-height: 1.5; }
+.avisos-page__pasos { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+.avisos-page__pasos h3 { margin: 0 0 8px; font-size: 15px; }
+.avisos-page__pasos ol { margin: 0; padding-left: 20px; color: #d6e0f2; font-size: 14px; line-height: 1.6; }
+.avisos-page__nota { margin: 8px 0 0; color: #7e93bf; font-size: 12px; line-height: 1.5; }
+.avisos-page__faq { margin: 0; display: flex; flex-direction: column; gap: 14px; }
+.avisos-page__faq dt { font-weight: 700; font-size: 15px; }
+.avisos-page__faq dd { margin: 4px 0 0; color: #d6e0f2; font-size: 14px; line-height: 1.5; }

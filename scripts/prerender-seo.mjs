@@ -244,6 +244,13 @@ async function rutasDinamicas() {
     const jornada = jornadaJugada(liga)
     rutas.push({ path: '/clasificacion', ...seoClasificacion(tabla, jornada), contenido: htmlClasificacion(tabla, jornada), lastmod: HOY, changefreq: 'daily', priority: '0.9' })
   }
+  // Avisos (notificaciones push web).
+  rutas.push({
+    path: '/avisos', title: 'Avisos del Real Zaragoza en tu móvil, gratis y sin app | RZ Hub',
+    description: 'Activa las notificaciones de RZ Hub y recibe en tu móvil toda la actualidad del Real Zaragoza: la previa de cada partido, la porra antes del saque y las notas al acabar.',
+    keywords: 'notificaciones Real Zaragoza, avisos Real Zaragoza, alertas Real Zaragoza móvil, actualidad Real Zaragoza',
+    lastmod: HOY, changefreq: 'monthly', priority: '0.7',
+  })
   // Simulador del sorteo de dieciseisavos de la Copa del Rey 2026-27.
   rutas.push({
     path: '/sorteo-copa', title: 'Simulador del sorteo de la Copa del Rey: posibles rivales del Real Zaragoza | RZ Hub',
