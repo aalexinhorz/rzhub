@@ -12,7 +12,8 @@ const QUE = [
 ]
 const PREGUNTAS = [
   ['¿Tengo que descargar una app?', 'No. Los avisos llegan a través del navegador (Chrome, Safari, Edge, Firefox…) aunque tengas rzhub.es cerrada.'],
-  ['¿Es gratis?', 'Sí, totalmente gratis. Tampoco hace falta registrarse.'],
+  ['¿Es gratis?', 'Sí, totalmente gratis. Solo necesitas tu cuenta de RZ Hub, que también es gratis.'],
+  ['¿Por qué tengo que iniciar sesión?', 'Así los avisos van ligados a tu cuenta y podemos mandarte solo lo que te interesa.'],
   ['¿Cuántos avisos voy a recibir?', 'Pocos: como mucho dos o tres por partido, y solo de lo que tú elijas.'],
   ['¿Cómo los quito?', 'Vuelve a esta página, pulsa «Cambiar» y desmarca todo. También puedes bloquear las notificaciones de rzhub.es en los ajustes del navegador.'],
 ]
@@ -27,7 +28,7 @@ export default function Avisos() {
         <header className="avisos-page__cabecera">
           <p className="avisos-page__eyebrow">🔔 Avisos de RZ Hub</p>
           <h1 className="avisos-page__titulo">Toda la actualidad del <span>Real Zaragoza</span> en un clic</h1>
-          <p className="avisos-page__intro">Recibe en tu móvil la previa de cada partido, el recordatorio de la porra y las notas al acabar. Gratis, sin registrarte y sin descargar ninguna app.</p>
+          <p className="avisos-page__intro">Recibe en tu móvil la previa de cada partido, el recordatorio de la porra y las notas al acabar. Gratis y sin descargar ninguna app: solo necesitas tu cuenta de RZ Hub.</p>
         </header>
 
         <ActivarAvisos className="avisos-page__tarjeta" />
@@ -47,7 +48,7 @@ export default function Avisos() {
             <div>
               <h3>Android y ordenador</h3>
               <ol>
-                <li>Pulsa <b>«Activar»</b> arriba.</li>
+                <li>Inicia sesión con tu cuenta de RZ Hub y pulsa <b>«Activar»</b> arriba.</li>
                 <li>Elige qué avisos quieres y pulsa <b>«Guardar avisos»</b>.</li>
                 <li>Cuando el navegador te pregunte, dale a <b>«Permitir»</b>.</li>
               </ol>
@@ -57,7 +58,7 @@ export default function Avisos() {
               <ol>
                 <li>Abre rzhub.es en <b>Safari</b>.</li>
                 <li>Pulsa <b>Compartir</b> y luego <b>«Añadir a pantalla de inicio»</b>.</li>
-                <li>Abre RZ Hub desde ese icono, entra en esta página y pulsa <b>«Activar»</b>.</li>
+                <li>Abre RZ Hub desde ese icono, inicia sesión, entra en esta página y pulsa <b>«Activar»</b>.</li>
               </ol>
               <p className="avisos-page__nota">Apple solo permite avisos de webs añadidas a la pantalla de inicio (iOS 16.4 o posterior).</p>
             </div>

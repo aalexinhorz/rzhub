@@ -1,10 +1,15 @@
 import { useEffect, useState } from 'react'
+import { useLocation, useNavigate } from 'react-router-dom'
+import useAuth from '../hooks/useAuth'
 import { activarAvisos, desactivarAvisos, soporte, suscripcionActual, TEMAS, temasGuardados } from '../lib/avisosPush'
 import './ActivarAvisos.css'
 
 // Tarjeta "Activa los avisos": notificaciones push web de porra, previa y notas.
 // En iPhone solo funcionan con la web añadida a la pantalla de inicio.
 export default function ActivarAvisos({ className = '' }) {
+  const { user, loading } = useAuth()
+  const navigate = useNavigate()
+  const { pathname } = useLocation()
   const [estado, setEstado] = useState('cargando') // cargando | apagado | activo | ios-instalar | sin-soporte | bloqueado
   const [temas, setTemas] = useState(temasGuardados)
   const [abierto, setAbierto] = useState(false)
@@ -17,7 +22,9 @@ export default function ActivarAvisos({ className = '' }) {
     suscripcionActual().then(sub => setEstado(sub ? 'activo' : 'apagado')).catch(() => setEstado('apagado'))
   }, [])
 
-  if (estado === 'cargando' || estado === 'sin-soporte') return null
+  if (estado === 'cargando' || estado === 'sin-soporte' || loading) return null
+  // Hace falta cuenta para activarlos (los que ya los tienen pueden seguir cambiándolos).
+  const sinCuenta = !user && estado !== 'activo'
 
   const alternar = id => setTemas(t => (t.includes(id) ? t.filter(x => x !== id) : [...t, id]))
   const guardar = async () => {
@@ -38,9 +45,12 @@ export default function ActivarAvisos({ className = '' }) {
         <span className="avisos__icono" aria-hidden="true">🔔</span>
         <div className="avisos__texto">
           <b>{estado === 'activo' ? 'Tienes los avisos activados' : 'Activa los avisos'}</b>
-          <span>{estado === 'activo' ? 'Te llegan al móvil aunque tengas la web cerrada.' : 'Que no se te pase la porra, la previa ni las notas. Sin descargar nada.'}</span>
+          <span>{estado === 'activo' ? 'Te llegan al móvil aunque tengas la web cerrada.' : sinCuenta ? 'Inicia sesión con tu cuenta de RZ Hub (es gratis) para activarlos.' : 'Que no se te pase la porra, la previa ni las notas. Sin descargar nada.'}</span>
         </div>
-        {(estado === 'apagado' || estado === 'activo') && !abierto && (
+        {sinCuenta && estado === 'apagado' && (
+          <button type="button" className="avisos__boton boton-dorado" onClick={() => navigate(`/entrar?volver=${encodeURIComponent(pathname)}`)}>Entrar</button>
+        )}
+        {!sinCuenta && (estado === 'apagado' || estado === 'activo') && !abierto && (
           <button type="button" className={estado === 'activo' ? 'avisos__boton avisos__boton--ghost' : 'avisos__boton boton-dorado'} onClick={() => setAbierto(true)}>
             {estado === 'activo' ? 'Cambiar' : 'Activar'}
           </button>
