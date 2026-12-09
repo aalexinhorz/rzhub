@@ -28,9 +28,9 @@ export function enVisperaOPartido(proximo, ahora = Date.now()) {
 // Vestuario Blanquillo: el partido en juego; si no, el último jugado (con su
 // resultado) hasta que falten 96 h para el siguiente; luego, el siguiente.
 // Para dejar a mano un partido ya jugado en portada hasta una hora concreta,
-// aunque el siguiente ya esté dentro de su ventana. Ej.: Real Zaragoza - Burgos
-// de Copa (3/12/2026) hasta el sábado 5/12 a las 0:00 de Madrid.
-const MANTENER_ULTIMO = [{ kickoff: '2026-12-03T20:00:00Z', hasta: '2026-12-04T23:00:00Z' }]
+// aunque el siguiente ya esté dentro de su ventana. Ej.: Real Zaragoza - Águilas
+// (7/12/2026) hasta el miércoles 9/12 a las 0:00 de Madrid; luego, el Castilla.
+const MANTENER_ULTIMO = [{ kickoff: '2026-12-07T19:30:00Z', hasta: '2026-12-08T23:00:00Z' }]
 
 export function elegirPartidoActual({ proximo, ultimo }, ahora = Date.now()) {
   if (ultimo && MANTENER_ULTIMO.some(m => new Date(m.kickoff).getTime() === new Date(ultimo.kickoff).getTime() && ahora < Date.parse(m.hasta))) return ultimo

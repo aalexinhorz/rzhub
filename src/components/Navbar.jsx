@@ -16,6 +16,7 @@ const NAV_GROUPS = [
       { to: '/rivales', label: 'Rivales' },
       { to: '/calendario', label: 'Calendario' },
       { to: '/clasificacion', label: 'Clasificación' },
+      { to: '/microobjetivos', label: 'Microobjetivos' },
       { to: '/cantera/deportivo-aragon', label: 'Cantera y femenino' },
       { to: '/on-tour', label: 'On Tour' },
     ],

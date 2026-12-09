@@ -34,6 +34,7 @@ import GraficoPorPartido from '../components/graficos/GraficoPorPartido'
 import GraficoCarrusel from '../components/graficos/GraficoCarrusel'
 import GraficoDato from '../components/graficos/GraficoDato'
 import GraficoComparativa from '../components/graficos/GraficoComparativa'
+import GraficoMicroobjetivos from '../components/graficos/GraficoMicroobjetivos'
 import GraficoConvocatoria from '../components/graficos/GraficoConvocatoria'
 import GraficoJugador from '../components/graficos/GraficoJugador'
 import GestionPartidos from '../components/graficos/GestionPartidos'
@@ -71,6 +72,7 @@ const PLANTILLAS = [
   { id: 'convocatoria', seccion: 'partido', label: 'Convocatoria', boton: 'convocatoria', desc: 'Los convocados con sus tarjetas, ordenados por posición.', ayuda: 'Marca los convocados: salen sus tarjetas del Lineup ordenadas por posición. Puedes subir una foto (p. ej. el entrenador).' },
   { id: 'finde', seccion: 'partido', label: 'Fin de semana', boton: 'fin de semana', desc: 'Los partidos del primer equipo, filial, juvenil y femenino.', ayuda: 'Los partidos de los próximos días del primer equipo, el filial, el juvenil y el femenino en un solo gráfico, sin foto. Salen solos; desmarca los que no quieras.' },
   { id: 'clasificacion', seccion: 'datos', label: 'Clasificación', boton: 'clasificación', desc: 'La tabla del grupo tras la jornada que elijas.', ayuda: 'La tabla sale sola con los resultados de la web. Elige la jornada y descárgalo.' },
+  { id: 'microobjetivos', seccion: 'datos', label: 'Microobjetivos', boton: 'microobjetivos', desc: 'Los bloques de 4 partidos de Ibai con su meta y el colchón.', ayuda: 'Los 9 bloques, los puntos, la meta y el colchón salen solos de los resultados de liga. Abajo, lo que necesita el bloque en juego.' },
   { id: 'superordenador', seccion: 'datos', label: 'El Superordenador', boton: 'superordenador', desc: 'Las opciones de subir, play-off o descenso según nuestras simulaciones.', ayuda: 'Sale sola la última predicción de la web: % de subir directo, play-off y descenso, y la probabilidad de cada puesto. Elige el equipo (por defecto, el Real Zaragoza).' },
   { id: 'calendario', seccion: 'datos', label: 'Calendario', boton: 'calendario', desc: 'Los próximos partidos del Real Zaragoza en un calendario.', ayuda: 'Los partidos salen solos del calendario de la web. Elige un mes entero o desde qué día y cuántas semanas.' },
   { id: 'estadisticas', seccion: 'datos', label: 'Estadísticas', boton: 'estadísticas', desc: 'Ficha de números de un jugador sobre su foto.', ayuda: 'Sube la foto, rellena los datos y descárgalo. Arrastra la foto en la vista previa para encuadrarla.' },
@@ -95,7 +97,7 @@ const EDITORES = {
   'on-tour': GraficoOnTour, 'cara-a-cara': GraficoCaraACara, 'rival-copa': GraficoRivalCopa, 'sorteo-copa': GraficoSorteoCopa, 'convocatoria': GraficoConvocatoria,
   'finde': GraficoFinde, 'clasificacion': GraficoClasificacion, 'superordenador': GraficoSuperordenador, 'calendario': GraficoCalendario, 'estadisticas': GraficoEstadisticas,
   'barras': GraficoBarras, 'ranking-equipos': GraficoRankingEquipos, 'ranking-jugadores': GraficoRankingJugadores, 'versus': GraficoVersus,
-  'por-partido': GraficoPorPartido, 'dato': GraficoDato, 'comparativa': GraficoComparativa, 'jugador': GraficoJugador, 'noticia': GraficoNoticia,
+  'por-partido': GraficoPorPartido, 'dato': GraficoDato, 'comparativa': GraficoComparativa, 'microobjetivos': GraficoMicroobjetivos, 'jugador': GraficoJugador, 'noticia': GraficoNoticia,
   'mercado': GraficoMercado, 'portada': GraficoPortada, 'carrusel': GraficoCarrusel, 'herramienta': GraficoHerramienta,
   'novedad': GraficoNovedad,
 }

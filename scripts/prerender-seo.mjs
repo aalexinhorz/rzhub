@@ -244,6 +244,13 @@ async function rutasDinamicas() {
     const jornada = jornadaJugada(liga)
     rutas.push({ path: '/clasificacion', ...seoClasificacion(tabla, jornada), contenido: htmlClasificacion(tabla, jornada), lastmod: HOY, changefreq: 'daily', priority: '0.9' })
   }
+  // Microobjetivos de Ibai Gómez (bloques de 4 partidos).
+  rutas.push({
+    path: '/microobjetivos', title: 'Microobjetivos del Real Zaragoza: bloques de 4 partidos de Ibai Gómez | RZ Hub',
+    description: 'Sigue los microobjetivos de Ibai Gómez: la temporada del Real Zaragoza en bloques de 4 partidos con su meta de puntos, el colchón acumulado y un simulador.',
+    keywords: 'microobjetivos Ibai Gómez, bloques de 4 partidos Real Zaragoza, puntos Real Zaragoza, ascenso Real Zaragoza',
+    lastmod: HOY, changefreq: 'weekly', priority: '0.8',
+  })
   // Avisos (notificaciones push web).
   rutas.push({
     path: '/avisos', title: 'Avisos del Real Zaragoza en tu móvil, gratis y sin app | RZ Hub',

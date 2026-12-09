@@ -46,6 +46,7 @@ const Prediccion = lazy(() => import('./pages/Prediccion'))
 const Zaragozle = lazy(() => import('./pages/Zaragozle'))
 const SorteoCopa = lazy(() => import('./pages/SorteoCopa'))
 const Avisos = lazy(() => import('./pages/Avisos'))
+const Microobjetivos = lazy(() => import('./pages/Microobjetivos'))
 const Pizarra = lazy(() => import('./pages/Pizarra'))
 const GuiaAlcala = lazy(() => import('./pages/GuiaAlcala'))
 const Entrenadores = lazy(() => import('./pages/Entrenadores'))
@@ -119,6 +120,7 @@ export default function App() {
           <Route path="/zaragozle" element={<Zaragozle />} />
           <Route path="/sorteo-copa" element={<SorteoCopa />} />
           <Route path="/avisos" element={<Avisos />} />
+          <Route path="/microobjetivos" element={<Microobjetivos />} />
           <Route path="/pizarra" element={<Pizarra />} />
           <Route path="/guia-alcala" element={<GuiaAlcala />} />
           <Route path="/entrenadores" element={<Entrenadores />} />

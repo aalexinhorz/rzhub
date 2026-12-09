@@ -2,6 +2,9 @@
 // noticia: cada etiqueta (Mercado, Oficial, Rumor…) lleva el suyo.
 
 const ICONOS = {
+  // Partido en casa / fuera (microobjetivos).
+  casa: 'M3.5 11 12 4l8.5 7 M5.5 9.5V20h13V9.5 M10 20v-5.5h4V20',
+  avion: 'M10.5 13.5 3 11l1.5-1.5 9 .5 3.5-3.5a2 2 0 0 1 3 3L16.5 13l.5 9-1.5 1.5-2.5-7.5-3 3V21l-1.5 1-1.5-3.5L3.5 17l1-1.5h2.5Z',
   // Noticia: periódico.
   noticia: 'M4 5h12v14H6.5A2.5 2.5 0 0 1 4 16.5Z M16 9h4v8a2 2 0 0 1-4 0 M7.5 9h5 M7.5 12.5h5 M7.5 16h3',
   // Seguir: persona con un +.
