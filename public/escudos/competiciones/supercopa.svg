@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generator: Adobe Illustrator 16.0.0, SVG Export Plug-In . SVG Version: 6.00 Build 0)  -->
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg version="1.1"
+	 id="svg4243" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://web.resource.org/cc/" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:svg="http://www.w3.org/2000/svg" xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" inkscape:output_extension="org.inkscape.output.svg.inkscape" sodipodi:docname="Desenho.svg" sodipodi:docbase="D:\" inkscape:version="0.45.1" sodipodi:version="0.32"
+	 xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" width="385px" height="385px"
+	 viewBox="0 100 385 385" enable-background="new 0 100 385 385" xml:space="preserve">
+<sodipodi:namedview  id="base" showguides="true" bordercolor="#666666" borderopacity="1.0" inkscape:cy="192.91567" objecttolerance="10.0" inkscape:cx="209.95232" gridtolerance="10.0" guidetolerance="10.0" inkscape:zoom="1" pagecolor="#ffffff" inkscape:guide-bbox="true" inkscape:current-layer="svg4243" inkscape:window-y="-4" inkscape:window-x="-4" inkscape:window-width="1280" inkscape:pageshadow="2" inkscape:pageopacity="0.0" inkscape:window-height="973">
+	</sodipodi:namedview>
+<radialGradient id="path4272_1_" cx="68.925" cy="112.459" r="31.7842" gradientTransform="matrix(0 -0.9822 -0.6602 0 263.2475 364.908)" gradientUnits="userSpaceOnUse">
+	<stop  offset="0" style="stop-color:#F7F7F7"/>
+	<stop  offset="0.6429" style="stop-color:#A4A4A4"/>
+	<stop  offset="1" style="stop-color:#727272"/>
+</radialGradient>
+<path id="path4272" sodipodi:nodetypes="ccscc" fill="url(#path4272_1_)" d="M176.125,290.793c0,0,3.708,27.896-17.744,27.939
+	c-8.419,0.017,65.949,0.601,61.729,0.188c-23.221-2.266-18.5-27.938-18.5-27.938L176.125,290.793z"/>
+<linearGradient id="rect4284_1_" gradientUnits="userSpaceOnUse" x1="72.0125" y1="152.8755" x2="283.2538" y2="152.8755" gradientTransform="matrix(1 0 0 -1 8.3999 521.1602)">
+	<stop  offset="0" style="stop-color:#8E4E25"/>
+	<stop  offset="0.5" style="stop-color:#1D1007"/>
+	<stop  offset="1" style="stop-color:#8E4E25"/>
+</linearGradient>
+<path id="rect4284" sodipodi:nodetypes="ccccc" fill="url(#rect4284_1_)" d="M118.1,352.333h141.428l17.402,31.903l-175.559-0.378
+	L118.1,352.333z"/>
+<rect id="rect4287" x="101.402" y="383.781" fill="#450C03" fill-opacity="0.9882" width="175.458" height="68.79"/>
+<radialGradient id="path4266_1_" cx="124.3767" cy="356.4209" r="18.7287" gradientTransform="matrix(-1.4909 0 0 -2.4762 296.1696 1088.4484)" gradientUnits="userSpaceOnUse">
+	<stop  offset="0" style="stop-color:#F7F7F7"/>
+	<stop  offset="0.6429" style="stop-color:#A4A4A4"/>
+	<stop  offset="1" style="stop-color:#727272"/>
+</radialGradient>
+<path id="path4266" sodipodi:nodetypes="ccccc" fill="url(#path4266_1_)" d="M120.626,214.152l-18.877-14.158
+	c0,0-14.535-2.454-13.592,11.326c1.34,1.887,13.025,1.889,37.377,26.051C126.101,238.692,119.871,213.396,120.626,214.152z"/>
+<linearGradient id="path4260_1_" gradientUnits="userSpaceOnUse" x1="340.3479" y1="315.4268" x2="340.3479" y2="439.8925" gradientTransform="matrix(1 0 0 -1 -151.6001 561.1602)">
+	<stop  offset="0" style="stop-color:#6F6F6F"/>
+	<stop  offset="0.5" style="stop-color:#DADADA"/>
+	<stop  offset="1" style="stop-color:#2F2F2F"/>
+</linearGradient>
+<path id="path4260" sodipodi:nodetypes="ccccc" fill="url(#path4260_1_)" d="M106.094,121.472c0,0,29.607,23.686,25.166,85.862
+	c6.704,0.332,51.3,1.48,115.469,1.48c0.494-11.474-3.947-62.176,24.672-86.849C265.973,121.472,106.587,120.979,106.094,121.472z"/>
+<radialGradient id="path4439_1_" cx="264.6917" cy="356.4209" r="18.7287" gradientTransform="matrix(1.4909 0 0 -2.4762 -127.6866 1088.4484)" gradientUnits="userSpaceOnUse">
+	<stop  offset="0" style="stop-color:#F7F7F7"/>
+	<stop  offset="0.6429" style="stop-color:#A4A4A4"/>
+	<stop  offset="1" style="stop-color:#727272"/>
+</radialGradient>
+<path id="path4439" sodipodi:nodetypes="ccccc" fill="url(#path4439_1_)" d="M257.057,214.152l18.877-14.158
+	c0,0,14.537-2.454,13.592,11.326c-1.338,1.887-13.025,1.889-37.377,26.051C251.582,238.692,257.813,213.396,257.057,214.152z"/>
+<radialGradient id="path4262_1_" cx="152.509" cy="341.7754" r="69.166" gradientTransform="matrix(1.3684 0 0 -1.2716 -19.6231 653.8698)" gradientUnits="userSpaceOnUse">
+	<stop  offset="0" style="stop-color:#F7F7F7"/>
+	<stop  offset="0.6429" style="stop-color:#A4A4A4"/>
+	<stop  offset="1" style="stop-color:#727272"/>
+</radialGradient>
+<path id="path4262" sodipodi:nodetypes="cccccc" fill="url(#path4262_1_)" d="M131.26,205.854c0,0-6.24,0.883-10.855,9.375
+	c0,45.892,51.869,47.24,66.123,48.359c77.848-1.016,71.057-46.419,71.057-46.879c-2.18-6.807-10.855-11.35-10.855-11.35
+	L131.26,205.854z"/>
+<radialGradient id="path4268_1_" cx="203.0364" cy="289.3223" r="20.2822" gradientTransform="matrix(1.5666 0 0 -1.6493 -128.8094 754.7879)" gradientUnits="userSpaceOnUse">
+	<stop  offset="0" style="stop-color:#F7F7F7"/>
+	<stop  offset="0.6429" style="stop-color:#A4A4A4"/>
+	<stop  offset="1" style="stop-color:#727272"/>
+</radialGradient>
+<path id="path4268" sodipodi:nodetypes="cccc" fill="url(#path4268_1_)" d="M175.559,262.855c0,0-20.764,28.964,11.516,29.448
+	c38.508,1.617,15.855-29.071,15.855-29.071L175.559,262.855z"/>
+<linearGradient id="path4270_1_" gradientUnits="userSpaceOnUse" x1="215.3235" y1="285.1855" x2="265.8925" y2="285.1855" gradientTransform="matrix(1 0 0 -1 -51.6001 561.1602)">
+	<stop  offset="0" style="stop-color:#6A6A6A"/>
+	<stop  offset="0.5" style="stop-color:#EFEFEF"/>
+	<stop  offset="1" style="stop-color:#5F5F5F"/>
+</linearGradient>
+<path id="path4270" sodipodi:nodetypes="ccccc" fill="url(#path4270_1_)" d="M170.726,271.982c0,0-12.471,4.349-1.645,8.01
+	c6.883,0,40.421,0.21,40.421,0.21s11.311-3.55-1.855-8.408C194.391,271.794,169.971,271.605,170.726,271.982z"/>
+<linearGradient id="path4274_1_" gradientUnits="userSpaceOnUse" x1="157.3459" y1="223.1758" x2="200.4314" y2="223.1758" gradientTransform="matrix(1 0 0 -1 8.3999 561.1602)">
+	<stop  offset="0" style="stop-color:#676767"/>
+	<stop  offset="0.5" style="stop-color:#525252"/>
+	<stop  offset="1" style="stop-color:#5D5D5D"/>
+</linearGradient>
+<path id="path4274" sodipodi:nodetypes="ccccc" fill="url(#path4274_1_)" d="M158.003,318.921c0,0-27.749,16.801,0,37.377
+	c4.53,0.188,60.974,1.698,62.86-0.189c26.428-20.576-0.566-37.188-0.566-37.188H158.003z"/>
+<radialGradient id="path4276_1_" cx="186.1633" cy="177.3594" r="43.2124" gradientTransform="matrix(0.9519 0 0 -0.6384 12.0654 446.6153)" gradientUnits="userSpaceOnUse">
+	<stop  offset="0" style="stop-color:#F7F7F7"/>
+	<stop  offset="0.6429" style="stop-color:#A4A4A4"/>
+	<stop  offset="1" style="stop-color:#727272"/>
+</radialGradient>
+<path id="path4276" sodipodi:nodetypes="ccccc" fill="url(#path4276_1_)" d="M158.149,318.803c0,0-12.222,7.354-12.455,18.493
+	c17.378,8.995,64.211,8.949,86.68,0.74c0.678-10.852-12.006-19.212-12.006-19.212L158.149,318.803z"/>
+<radialGradient id="path4282_1_" cx="118.5984" cy="203.8687" r="8.7778" gradientTransform="matrix(1.1934 -0.0712 -0.0903 -1.5136 104.0649 673.2245)" gradientUnits="userSpaceOnUse">
+	<stop  offset="0" style="stop-color:#D7D7D7"/>
+	<stop  offset="0.6429" style="stop-color:#A4A4A4"/>
+	<stop  offset="1" style="stop-color:#727272"/>
+</radialGradient>
+<path id="path4282" sodipodi:type="arc" sodipodi:cx="143.1837" sodipodi:cy="473.71881" sodipodi:rx="8.7779064" sodipodi:ry="8.7779064" fill="url(#path4282_1_)" d="
+	M234.455,358.657c0,5.057-4.1,9.155-9.154,9.155c-5.057,0-9.156-4.099-9.156-9.155s4.1-9.155,9.156-9.155
+	C230.356,349.502,234.455,353.601,234.455,358.657z"/>
+<radialGradient id="path4289_1_" cx="62.5598" cy="97.2002" r="17.5827" gradientTransform="matrix(1.2791 0 0 -1.2909 13.3921 592.3084)" gradientUnits="userSpaceOnUse">
+	<stop  offset="0" style="stop-color:#D7D7D7"/>
+	<stop  offset="0.6429" style="stop-color:#A4A4A4"/>
+	<stop  offset="1" style="stop-color:#727272"/>
+</radialGradient>
+<path id="path4289" sodipodi:nodetypes="cscccccc" fill="url(#path4289_1_)" d="M100.05,436.903c0,0-2.831,16.046-2.643,16.801
+	s1.51,3.964,1.51,3.964s-14.347,2.266-12.081,9.438c2.536,3.563,11.515,3.587,13.78,1.888c10.76-10.57,21.143-17.366,21.143-17.366
+	s-1.888-0.566-3.397-2.077C109.3,436.148,100.616,436.525,100.05,436.903z"/>
+<radialGradient id="path4305_1_" cx="-100.988" cy="97.2002" r="17.5829" gradientTransform="matrix(-1.2791 0 0 -1.2909 155.3819 592.3084)" gradientUnits="userSpaceOnUse">
+	<stop  offset="0" style="stop-color:#D7D7D7"/>
+	<stop  offset="0.6429" style="stop-color:#A4A4A4"/>
+	<stop  offset="1" style="stop-color:#727272"/>
+</radialGradient>
+<path id="path4305" sodipodi:nodetypes="cscccccc" fill="url(#path4305_1_)" d="M277.924,436.903c0,0,2.832,16.046,2.643,16.801
+	c-0.188,0.755-1.51,3.964-1.51,3.964s14.348,2.266,12.082,9.438c-2.537,3.563-11.516,3.587-13.781,1.888
+	c-10.76-10.57-21.143-17.366-21.143-17.366s1.889-0.566,3.398-2.077C268.674,436.148,277.358,436.525,277.924,436.903z"/>
+<radialGradient id="path4327_1_" cx="118.5984" cy="203.8682" r="8.7783" gradientTransform="matrix(1.1934 -0.0712 -0.0903 -1.5136 30.8198 673.2245)" gradientUnits="userSpaceOnUse">
+	<stop  offset="0" style="stop-color:#D7D7D7"/>
+	<stop  offset="0.6429" style="stop-color:#A4A4A4"/>
+	<stop  offset="1" style="stop-color:#727272"/>
+</radialGradient>
+<path id="path4327" sodipodi:type="arc" sodipodi:cx="143.1837" sodipodi:cy="473.71881" sodipodi:rx="8.7779064" sodipodi:ry="8.7779064" fill="url(#path4327_1_)" d="
+	M161.211,358.657c0,5.057-4.099,9.155-9.155,9.155s-9.155-4.099-9.155-9.155s4.099-9.155,9.155-9.155
+	S161.211,353.601,161.211,358.657z"/>
+</svg>

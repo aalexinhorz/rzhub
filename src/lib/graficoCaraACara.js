@@ -50,6 +50,8 @@ export const LOGOS_COMPETICION = {
   'Copa del Rey': '/escudos/competiciones/copa-del-rey.svg',
   LaLiga: '/escudos/competiciones/laliga.svg',
   'LaLiga 2': '/escudos/competiciones/laliga-2.svg',
+  // Trofeo de la Supercopa (Wikimedia Commons, CC BY-SA 3.0).
+  'Supercopa de España': '/escudos/competiciones/supercopa.svg',
 }
 
 
