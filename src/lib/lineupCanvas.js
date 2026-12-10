@@ -214,9 +214,9 @@ export async function drawLineupCanvas({ slotsLayout, slots, subs, teamName, for
   const gap = 12
   // Escudo opcional (solo redacción) a la izquierda del nombre.
   const escudoImg = escudo ? await loadImage(encodeURI(escudo)) : null
-  const escudoH = 42
+  const escudoH = 50
   const escudoW = escudoImg ? escudoH * (escudoImg.naturalWidth || 1) / (escudoImg.naturalHeight || 1) : 0
-  if (escudoImg) ctx.drawImage(escudoImg, 16, 14, escudoW, escudoH)
+  if (escudoImg) ctx.drawImage(escudoImg, 16, 18, escudoW, escudoH)
   const margin = escudoImg ? 16 + escudoW + 10 : 16
   const sameLine = margin + nameW + gap + badgeW <= W - margin
 
