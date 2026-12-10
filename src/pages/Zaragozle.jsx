@@ -7,9 +7,9 @@ import { InvitacionRegistro } from '../components/SoloRegistrados'
 import './Zaragozle.css'
 
 
-// Solo jugadores con is_zaragoza=true (de momento nada de vocabulario
-// genérico de fútbol/afición). La palabra es el apellido/nombre corto
-// de cada uno, en mayúsculas y sin acentos; para los que tienen un
+// Jugadores del Real Zaragoza (con id de players, para la foto al acabar),
+// y desde el 11/12/2026 también leyendas y vocabulario zaragocista (con pista).
+// La palabra de un jugador va en mayúsculas y sin acentos; para los que tienen un
 // short_name "roto" en Supabase (con espacio, punto o igual al nombre
 // completo) se usa a mano una versión limpia de una sola palabra. El
 // id enlaza con la tabla players para poder enseñar su foto al acabar.
@@ -17,7 +17,9 @@ import './Zaragozle.css'
 // se adapta cada día al largo de esa palabra (no siempre son 5 letras,
 // a diferencia del Wordle original) — es el precio de tematizar solo
 // con la plantilla en vez de con vocabulario genérico.
-const PALABRAS = [
+// Lista hasta el 10/12/2026: no se toca, para que las partidas ya
+// jugadas sigan cuadrando con su palabra.
+const PALABRAS_ANTES = [
   { id: 39, palabra: 'ANARTZ' },
   { id: 56, palabra: 'ANDER' },
   { id: 17, palabra: 'BARRACHINA' },
@@ -51,6 +53,66 @@ const PALABRAS = [
   { id: 185, palabra: 'WESTERVELD' },
   { id: 175, palabra: 'ESCUDERO' },
   { id: 7, palabra: 'TACHI' },
+]
+
+const PALABRAS = [
+  { id: 39, palabra: 'ANARTZ' },
+  { id: 56, palabra: 'ANDER' },
+  { id: 17, palabra: 'BARRACHINA' },
+  { id: 34, palabra: 'CUENCA' },
+  { id: 197, palabra: 'DIEGO' },
+  { id: 85, palabra: 'MONZON' },
+  { id: 194, palabra: 'ESPIAU' },
+  { id: 83, palabra: 'FACCHIN' },
+  { id: 48, palabra: 'PINILLA' },
+  { id: 81, palabra: 'VADILLO' },
+  { id: 82, palabra: 'TOBAJAS' },
+  { id: 37, palabra: 'JARDI' },
+  { id: 433, palabra: 'DELGADO' },
+  { id: 72, palabra: 'GABILONDO' },
+  { id: 84, palabra: 'FRANCO' },
+  { id: 388, palabra: 'LAKEN' },
+  { id: 198, palabra: 'LALO' },
+  { id: 26, palabra: 'TERRER' },
+  { id: 463, palabra: 'SANGALLI' },
+  { id: 183, palabra: 'UREÑA' },
+  { id: 43, palabra: 'SANS' },
+  { id: 40, palabra: 'ADEMO' },
+  { id: 41, palabra: 'PEREIRA' },
+  { id: 38, palabra: 'DIEZ' },
+  { id: 435, palabra: 'IRANZO' },
+  { id: 25, palabra: 'SAIDU' },
+  { id: 18, palabra: 'RUBIO' },
+  { id: 185, palabra: 'WESTERVELD' },
+  { id: 175, palabra: 'ESCUDERO' },
+  { id: 7, palabra: 'TACHI' },
+  // Desde el 11/12/2026: leyendas (sin id, con texto al acabar) y
+  // vocabulario zaragocista.
+  { palabra: 'NAYIM', pista: 'Leyenda: el gol desde medio campo en París (1995)' },
+  { palabra: 'ESNAIDER', pista: 'Leyenda: Juan Eduardo Esnáider, Recopa de 1995' },
+  { palabra: 'POYET', pista: 'Leyenda: Gus Poyet, Recopa de 1995' },
+  { palabra: 'CEDRUN', pista: 'Leyenda: Andoni Cedrún, portero de la Recopa' },
+  { palabra: 'ARAGON', pista: 'Leyenda: Santiago Aragón, Recopa de 1995' },
+  { palabra: 'PARDEZA', pista: 'Leyenda: Miguel Pardeza, Recopa de 1995' },
+  { palabra: 'BELSUE', pista: 'Leyenda: Alberto Belsué, Recopa de 1995' },
+  { palabra: 'CANI', pista: 'Leyenda: Rubén Gracia «Cani»' },
+  { palabra: 'ZAPATER', pista: 'Leyenda: Alberto Zapater, capitán zaragozano' },
+  { palabra: 'MILITO', pista: 'Leyenda: Diego Milito, el Príncipe' },
+  { palabra: 'VILLA', pista: 'Leyenda: David Villa, del Real Zaragoza a campeón del mundo' },
+  { palabra: 'VIOLETA', pista: 'Leyenda: José Luis Violeta, el León de Torrero' },
+  { palabra: 'LAPETRA', pista: 'Leyenda: Carlos Lapetra, de los Magníficos' },
+  { palabra: 'MARCELINO', pista: 'Leyenda: Marcelino Martínez, de los Magníficos' },
+  { palabra: 'GALLETTI', pista: 'Leyenda: Luciano Galletti, final de Copa 2004' },
+  { palabra: 'MOVILLA', pista: 'Leyenda: José María Movilla' },
+  { palabra: 'AIMAR', pista: 'Leyenda: Pablo Aimar' },
+  { palabra: 'ROMAREDA', pista: 'El estadio del Real Zaragoza' },
+  { palabra: 'LEON', pista: 'El león del escudo del Real Zaragoza' },
+  { palabra: 'PILAR', pista: 'La Virgen del Pilar, patrona de Zaragoza' },
+  { palabra: 'CIERZO', pista: 'El viento de Zaragoza' },
+  { palabra: 'RECOPA', pista: 'París, 10 de mayo de 1995' },
+  { palabra: 'MAGNIFICOS', pista: 'La delantera de los años 60' },
+  { palabra: 'TORRERO', pista: 'El barrio y el antiguo campo del Real Zaragoza' },
+  { palabra: 'ASCENSO', pista: 'Lo que queremos todos' },
 ]
 
 const FILAS_TECLADO = [
@@ -122,14 +184,19 @@ export default function Zaragozle() {
   const puzzle = numeroPuzzle(fecha)
   const storageKey = `zaragozle_${fecha}`
 
-  const entradaDia = useMemo(() => PALABRAS[hashString(fecha) % PALABRAS.length], [fecha])
+  // Hasta el 10/12/2026 se usaba la lista original (33 palabras); así las
+  // partidas ya jugadas siguen cuadrando con su palabra.
+  const entradaDia = useMemo(() => {
+    const lista = fecha < '2026-12-11' ? PALABRAS_ANTES : PALABRAS
+    return lista[hashString(fecha) % lista.length]
+  }, [fecha])
   const objetivo = entradaDia.palabra
   const LARGO = objetivo.length
   // Una palabra larga (Westerveld, Barrachina...) merece algún intento
   // extra — el Wordle real siempre da 6 porque siempre son 5 letras,
   // pero aquí el largo varía según el jugador que toque ese día.
   const INTENTOS_MAX = Math.max(6, LARGO - 3)
-  const jugadorObjetivo = players.find(p => p.id === `db_${entradaDia.id}`) || null
+  const jugadorObjetivo = entradaDia.id ? players.find(p => p.id === `db_${entradaDia.id}`) || null : null
 
   const [intentos, setIntentos] = useState([]) // [{letras, resultado}]
   const [actual, setActual] = useState('')
@@ -286,6 +353,7 @@ export default function Zaragozle() {
                 {estadoPartida === 'ganado' ? '¡Lo has adivinado!' : 'Se acabaron los intentos'}
               </span>
               <span className="zaragozle-resultado__palabra">{objetivo}</span>
+              {entradaDia.pista && <span className="zaragozle-resultado__pista">{entradaDia.pista}</span>}
               {jugadorObjetivo && (
                 <div className="zaragozle-resultado__jugador">
                   <img src={jugadorObjetivo.photo} alt="" onError={e => { e.target.style.visibility = 'hidden' }} />
