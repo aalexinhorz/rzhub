@@ -8,7 +8,7 @@ import { CampoFoto } from './comunes'
 // Plantilla "Comparativa": dos cifras enfrentadas (jugador contra jugador,
 // temporada contra temporada, en casa contra fuera…) con escudos o tarjetas
 // de jugador en el centro y la foto abajo.
-const LADO = { numero: '', detalle: '', pastilla: '', linea: '', orden: 'pastilla', color: 'amarillo', imagen: 'ninguna', equipo: '', jugadorId: '' }
+const LADO = { numero: '', detalle: '', pastilla: '', linea: '', orden: 'pastilla', color: 'amarillo', imagen: 'ninguna', equipo: '', jugadorId: '', equipoJugador: 'real-zaragoza' }
 const INICIAL = {
   antetitulo: 'Datos en Primera Federación 2026/27',
   titulo: 'El Real Zaragoza en casa y fuera',
@@ -65,7 +65,7 @@ function CamposLado({ titulo, d, cambiar, equipos, jugadores }) {
         <select value={d.imagen} onChange={e => set({ imagen: e.target.value })}>
           <option value="ninguna">Ninguna</option>
           <option value="escudo">Escudo</option>
-          <option value="jugador">Jugador del Real Zaragoza</option>
+          <option value="jugador">Jugador</option>
         </select>
       </label>
       {d.imagen === 'escudo' && (
@@ -74,6 +74,14 @@ function CamposLado({ titulo, d, cambiar, equipos, jugadores }) {
           {d.equipo && !escudoDe(d.equipo) && <p className="graficos-nota graficos-nota--aviso">No tengo escudo de «{d.equipo}»: elige un nombre de la lista.</p>}
           <datalist id="comparativa-equipos">{equipos.map(e => <option key={e.id} value={e.nombre} />)}</datalist>
         </>
+      )}
+      {d.imagen === 'jugador' && (
+        <label className="graficos-campo">
+          Equipo del jugador
+          <select value={d.equipoJugador || 'real-zaragoza'} onChange={e => set({ equipoJugador: e.target.value, jugadorId: '' })}>
+            {equipos.map(e => <option key={e.id} value={e.id}>{e.nombre}</option>)}
+          </select>
+        </label>
       )}
       {d.imagen === 'jugador' && (
         <label className="graficos-campo">
@@ -96,9 +104,10 @@ export default function GraficoComparativa({ logo }) { // al cargar las fuentes 
   const setAjuste = ajusteFoto => cambiar({ ajusteFoto })
   const { foto, elegirFoto, handlers, retoque } = useFotoArrastrable(ZONA_FOTO, datos.ajusteFoto, setAjuste)
   const equipos = useEquiposGraficos()
-  const jugadores = useJugadores('real-zaragoza')
-  const izq = useImagenLado(datos.izq, jugadores)
-  const der = useImagenLado(datos.der, jugadores)
+  const jugadoresIzq = useJugadores(datos.izq.equipoJugador || 'real-zaragoza')
+  const jugadoresDer = useJugadores(datos.der.equipoJugador || 'real-zaragoza')
+  const izq = useImagenLado(datos.izq, jugadoresIzq)
+  const der = useImagenLado(datos.der, jugadoresDer)
   const recursos = useMemo(() => ({ foto, logo, izq, der }), [foto, logo, izq, der])
 
   useEffect(() => {
@@ -127,8 +136,8 @@ export default function GraficoComparativa({ logo }) { // al cargar las fuentes 
           {campo('nota', 'Nota al pie (opcional)', 'Datos de BeSoccer')}
           <button type="button" className="graficos-mini-boton" onClick={intercambiar}>⇄ Cambiar los lados</button>
         </fieldset>
-        <CamposLado titulo="Izquierda" d={datos.izq} cambiar={izq => cambiar({ izq })} equipos={equipos} jugadores={jugadores} />
-        <CamposLado titulo="Derecha" d={datos.der} cambiar={der => cambiar({ der })} equipos={equipos} jugadores={jugadores} />
+        <CamposLado titulo="Izquierda" d={datos.izq} cambiar={izq => cambiar({ izq })} equipos={equipos} jugadores={jugadoresIzq} />
+        <CamposLado titulo="Derecha" d={datos.der} cambiar={der => cambiar({ der })} equipos={equipos} jugadores={jugadoresDer} />
         <CampoFoto foto={foto} retoque={retoque} elegirFoto={elegirFoto} ajuste={datos.ajusteFoto} setAjuste={setAjuste} credito={datos.credito} onCredito={credito => cambiar({ credito })} />
       </form>
     </div>
