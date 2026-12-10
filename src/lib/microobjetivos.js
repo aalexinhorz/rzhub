@@ -1,6 +1,6 @@
 // Microobjetivos de Ibai Gómez: la liga (38 jornadas) en bloques de 4
-// partidos con una meta de puntos cada uno (7/12 en los tres primeros,
-// 8/12 desde el cuarto); las jornadas 37 y 38 quedan fuera, para el final.
+// partidos con una meta de 8 puntos de 12 cada uno (Ibai la cuenta así en
+// todos los bloques); las jornadas 37 y 38 quedan fuera, para el final.
 // Todo se calcula con los resultados del Real Zaragoza en liga_calendario y,
 // si se quiere, con resultados simulados para los partidos que faltan.
 
@@ -8,7 +8,7 @@ export const RZ = 'Real Zaragoza'
 export const TAM_BLOQUE = 4
 export const JORNADAS = 38
 export const BLOQUES = 9 // 9 × 4 = 36; la 37 y la 38, aparte
-export const metaDe = n => (n <= 3 ? 7 : 8) // n = número de bloque (1…9)
+export const metaDe = () => 8
 export const PUNTOS = { v: 3, e: 1, d: 0 }
 
 // Partido de liga_calendario → { jornada, fecha, rival, local, gf, gc, res }
@@ -64,7 +64,8 @@ export function resumen(partidos, simulados = {}) {
   const reales = partidos.filter(p => p.res)
   const puntos = reales.reduce((s, p) => s + PUNTOS[p.res], 0)
   const actual = bloques.find(b => !b.final && b.pendientes > 0) || null
-  const colchonReal = calcularBloques(partidos).filter(b => !b.final && b.pendientes === 0).reduce((s, b) => s + b.puntos - b.meta, 0)
+  // Como lo cuenta Ibai: bloques cerrados y también el que está en juego.
+  const colchonReal = calcularBloques(partidos).filter(b => !b.final && b.pendientes < b.partidos.length).reduce((s, b) => s + b.puntos - b.meta, 0)
   const totalConSim = partidos.reduce((s, p) => s + (p.res ? PUNTOS[p.res] : simulados[p.jornada] ? PUNTOS[simulados[p.jornada]] : 0), 0)
   const sinDecidir = partidos.filter(p => !p.res && !simulados[p.jornada]).length
   const ritmo = reales.length ? puntos / reales.length : 0

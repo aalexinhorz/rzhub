@@ -144,7 +144,7 @@ export default function Microobjetivos() {
         <header className="mo-cabecera">
           <p className="mo-eyebrow">Real Zaragoza · Temporada 2026/27</p>
           <h1 className="mo-titulo">Los <span>microobjetivos</span> de Ibai</h1>
-          <p className="mo-intro">Ibai Gómez divide la liga en bloques de 4 partidos con una meta de puntos en cada uno: <b>7 de 12</b> en los tres primeros y <b>8 de 12</b> desde el cuarto. Las dos últimas jornadas, aparte. Se actualiza sola con cada resultado.</p>
+          <p className="mo-intro">Ibai Gómez divide la liga en bloques de 4 partidos con una meta de <b>8 puntos de 12</b> en cada uno. Las dos últimas jornadas, aparte. Se actualiza sola con cada resultado.</p>
         </header>
 
         {!r ? <p className="mo-cargando">Cargando resultados…</p> : (
@@ -202,9 +202,9 @@ export default function Microobjetivos() {
               <h2 className="mo-tarjeta__titulo">Cómo funciona</h2>
               <ul className="mo-reglas">
                 <li>🧩 <b>Bloques de 4 partidos:</b> el rendimiento se mide cada cuatro jornadas, no solo a largo plazo.</li>
-                <li>📈 <b>De 7 a 8 puntos:</b> la meta empezó en 7 de 12 y subió a 8 de 12 por la evolución del juego, los resultados de los rivales y para ganar margen.</li>
+                <li>🎯 <b>8 de 12:</b> la meta de cada bloque.</li>
                 <li>🏁 <b>Final de temporada:</b> las jornadas 37 y 38 quedan fuera de los bloques.</li>
-                <li>💰 <b>Colchón:</b> lo que el equipo lleva por encima (o por debajo) de la meta en los bloques ya cerrados.</li>
+                <li>💰 <b>Colchón:</b> lo que el equipo lleva por encima (o por debajo) de la meta contando los bloques cerrados y el que está en juego.</li>
               </ul>
             </section>
           </>
