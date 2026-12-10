@@ -25,6 +25,11 @@ const comunicadoVigente = (ahora = Date.now()) => !!COMUNICADO && ahora < new Da
 const SORTEO_COPA_HASTA = '2026-12-04T14:00:00+01:00'
 const sorteoVigente = (ahora = Date.now()) => ahora < new Date(SORTEO_COPA_HASTA).getTime()
 
+// Partidos cuyo banner de post partido/notas se quita a mano antes de tiempo.
+const SIN_POST_PARTIDO = ['2026-12-07-aguilas']
+const fechaKickoff = k => k ? new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Madrid' }).format(new Date(k)) : ''
+const postPartidoQuitado = u => !!u?.kickoff && SIN_POST_PARTIDO.some(id => id.startsWith(fechaKickoff(u?.kickoff)))
+
 const mismoPartido = (a, b) => (a?.kickoff ?? null) === (b?.kickoff ?? null)
 
 // Banners de la home, sin tocar código partido a partido:
@@ -62,6 +67,6 @@ export default function HomeBanners() {
   }
   if (sorteoVigente()) return <SorteoCopaBanner />
   if (comunicadoVigente()) return <ComunicadoBanner comunicado={COMUNICADO} />
-  if (ultimo) return <PostPartidoBanner ultimo={ultimo} />
+  if (ultimo && !postPartidoQuitado(ultimo)) return <PostPartidoBanner ultimo={ultimo} />
   return null
 }
