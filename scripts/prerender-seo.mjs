@@ -16,6 +16,7 @@ import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { loadEnv } from 'vite'
 import { seoPorra, PORRA_OG_IMAGE } from '../src/lib/seoPorra.js'
+import { seoRival, balanceRival, fraseHistorial } from '../src/lib/rivalSeo.js'
 import { slugPartido, seoPartido, seoProximoPartido, eventoPartido } from '../src/lib/partidoSeo.js'
 import { proximoDeLista } from '../src/lib/reglasPartido.js'
 import { calcularClasificacion } from '../src/lib/clasificacion.js'
@@ -88,6 +89,23 @@ async function rpc(funcion) {
   })
   if (!res.ok) throw new Error(`rpc ${funcion}: HTTP ${res.status}`)
   return res.json()
+}
+
+// ---------- Fichas de rival: contenido estático ----------
+function htmlRival(r, enf, plant, h1) {
+  const b = balanceRival(enf)
+  const fila = m => {
+    const res = m.sede === 'local' ? `Real Zaragoza ${m.goles_zaragoza}-${m.goles_rival} ${r.nombre}` : `${r.nombre} ${m.goles_rival}-${m.goles_zaragoza} Real Zaragoza`
+    return `<li>${esc(m.fecha)} · ${esc(m.competicion || '')}${m.jornada ? ` (${esc(m.jornada)})` : ''}: ${esc(res)}${m.goleadores_zaragoza ? ` — goles del Real Zaragoza: ${esc(m.goleadores_zaragoza)}` : ''}</li>`
+  }
+  const porPos = {}
+  for (const j of plant) (porPos[j.posicion || 'Otros'] ||= []).push(j.nombre)
+  return `<main><h1>${esc(h1)}</h1>
+${r.historia ? `<p>${esc(r.historia)}</p>` : ''}
+${r.estadio || r.fundacion ? `<p>${r.estadio ? `Estadio: ${esc(r.estadio)}.` : ''} ${r.fundacion ? `Fundación: ${r.fundacion}.` : ''}</p>` : ''}
+${b.pj ? `<h2>Historial Real Zaragoza - ${esc(r.nombre)}</h2><p>${esc(fraseHistorial(r.nombre, enf))}</p><h3>Últimos enfrentamientos</h3><ul>${enf.slice(0, 20).map(fila).join('')}</ul>` : ''}
+${plant.length ? `<h2>Plantilla del ${esc(r.nombre)}</h2>${Object.entries(porPos).map(([pos, ns]) => `<h3>${esc(pos)}</h3><p>${ns.map(esc).join(', ')}</p>`).join('')}` : ''}
+<p><a href="/rivales">Todos los rivales del Real Zaragoza</a> · <a href="/calendario">Calendario</a> · <a href="/porra">La Porra</a></p></main>`
 }
 
 // ---------- Las Notas: contenido estático ----------
@@ -285,14 +303,26 @@ async function rutasDinamicas() {
     })
   }
 
+  const [enfTodos, plantTodas] = await Promise.all([
+    consulta('rivales_enfrentamientos', 'select=rival_id,fecha,competicion,jornada,sede,goles_zaragoza,goles_rival,goleadores_zaragoza&order=fecha.desc&limit=5000'),
+    consulta('rivales_plantilla', 'select=rival_id,nombre,posicion&limit=5000'),
+  ])
+  const rivalPorNombre = new Map(rivales.map(r => [r.nombre, r]))
+  const enfDe = nombre => { const r = rivalPorNombre.get(nombre); return r ? enfTodos.filter(m => m.rival_id === r.id) : [] }
   for (const p of calendario) {
     const seo = seoPartido(p, { prediccion: prediccionDe(p) })
+    const historial = fraseHistorial(p.rival, enfDe(p.rival))
+    const rivalFicha = rivalPorNombre.get(p.rival)
     const image = p.finalizado ? DEFAULT_OG_IMAGE : PORRA_OG_IMAGE
     rutas.push({
       path: `/partido/${slugPartido(p)}`,
       ...seo,
       image,
       jsonLd: [eventoPartido(p, { estadio: estadioRival.get(p.rival), description: seo.description, image })],
+      ...(historial && !p.finalizado ? {
+        keywords: `Real Zaragoza ${p.rival}, Real Zaragoza vs ${p.rival}, ${p.rival} Real Zaragoza, pronóstico Real Zaragoza ${p.rival}, historial Real Zaragoza ${p.rival}`,
+        contenido: `<main><h1>${esc(seo.title.split(' | ')[0])}</h1><p>${esc(seo.description)}</p><h2>Historial</h2><p>${esc(historial)}</p>${rivalFicha ? `<p><a href="/rival/${esc(rivalFicha.id)}">Ficha del ${esc(p.rival)}: historial completo y plantilla</a> · <a href="/porra">Haz tu pronóstico en la Porra</a></p>` : ''}</main>`,
+      } : {}),
       lastmod: p.finalizado ? p.fecha : p === proximo ? HOY : undefined,
       changefreq: p.finalizado ? 'monthly' : 'daily',
       priority: p === proximo ? '0.9' : p.finalizado ? '0.6' : '0.5',
@@ -329,12 +359,16 @@ async function rutasDinamicas() {
     })
   }
   for (const r of rivales) {
+    const enf = enfTodos.filter(m => m.rival_id === r.id)
+    const plant = plantTodas.filter(j => j.rival_id === r.id)
+    const seo = seoRival(r, enf)
     rutas.push({
       path: `/rival/${r.id}`,
-      title: `${r.nombre} | Ficha del rival | RZ Hub`,
-      description: `Historia, plantilla completa y enfrentamientos del Real Zaragoza contra el ${r.nombre}.`,
+      ...seo,
+      contenido: htmlRival(r, enf, plant, seo.title.split(' | ')[0]),
+      jsonLd: [migas([['Rivales', '/rivales'], [r.nombre, `/rival/${r.id}`]])],
       changefreq: 'weekly',
-      priority: '0.6',
+      priority: balanceRival(enf).pj >= 20 ? '0.7' : '0.6',
     })
   }
   const notas = await datosNotas(partidos)

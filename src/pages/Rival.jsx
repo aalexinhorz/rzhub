@@ -7,6 +7,7 @@ import { supabase } from '../hooks/useAuth'
 import { cargarEnfrentamientosTemporada } from '../lib/enfrentamientos'
 import { ESCUDO_ZARAGOZA, useEscudo } from '../lib/escudos'
 import './Rival.css'
+import { seoRival } from '../lib/rivalSeo'
 
 const DEFAULT_PHOTO = 'https://gqslryreaiqmvnyyhwzf.supabase.co/storage/v1/object/public/photoplayers/fallback-dark.png'
 
@@ -118,8 +119,7 @@ export default function Rival() {
   return (
     <div className="rival-page">
       <SEO
-        title={`${rival.nombre} | Ficha del rival | RZ Hub`}
-        description={`Historia, plantilla completa y enfrentamientos del Real Zaragoza contra el ${rival.nombre}.`}
+        {...seoRival(rival, enfrentamientos)}
         path={`/rival/${slug}`}
         jsonLd={{
             '@context': 'https://schema.org',
