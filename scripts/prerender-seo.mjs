@@ -21,7 +21,7 @@ import { slugPartido, seoPartido, seoProximoPartido, eventoPartido } from '../sr
 import { proximoDeLista } from '../src/lib/reglasPartido.js'
 import { calcularClasificacion } from '../src/lib/clasificacion.js'
 import { EQUIPOS_OTROS, htmlCantera, rutaCantera, seoCantera } from '../src/lib/otrosEquiposDatos.js'
-import { seoCalendario, htmlCalendario, htmlProximoPartido, seoClasificacion, htmlClasificacion, jornadaJugada, seoPrediccion, htmlPrediccion, faqPrediccion, migas } from '../src/lib/seoPaginas.js'
+import { seoCalendario, htmlCalendario, htmlProximoPartido, seoDondeVer, preguntasProximoPartido, seoClasificacion, htmlClasificacion, jornadaJugada, seoPrediccion, htmlPrediccion, faqPrediccion, migas } from '../src/lib/seoPaginas.js'
 import { calcularVentana, seoNotasPartido, nombresNotas, rankingTemporada, formatoNota, SEO_NOTAS_INDEX } from '../src/lib/notasSeo.js'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
@@ -309,6 +309,16 @@ async function rutasDinamicas() {
   ])
   const rivalPorNombre = new Map(rivales.map(r => [r.nombre, r]))
   const enfDe = nombre => { const r = rivalPorNombre.get(nombre); return r ? enfTodos.filter(m => m.rival_id === r.id) : [] }
+  // Dónde ver: una página por partido aún por jugar (y /donde-ver = el próximo).
+  for (const p of calendario.filter(x => !x.finalizado)) {
+    const seo = seoDondeVer(p)
+    const pregs = preguntasProximoPartido(p, estadioRival.get(p.rival))
+    const contenido = `<main><h1>${esc(seo.h1)}</h1>${pregs.map(x => `<h2>${esc(x.pregunta)}</h2><p>${esc(x.respuesta)}</p>`).join('')}<p><a href="/partido/${slugPartido(p)}">Previa, once probable e historial</a> · <a href="/porra">La Porra</a> · <a href="/calendario">Calendario</a></p></main>`
+    const faq = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: pregs.map(x => ({ '@type': 'Question', name: x.pregunta, acceptedAnswer: { '@type': 'Answer', text: x.respuesta } })) }
+    const base = { title: seo.title, description: seo.description, keywords: seo.keywords, contenido, jsonLd: [faq], changefreq: 'daily' }
+    rutas.push({ path: `/donde-ver/${slugPartido(p)}`, ...base, lastmod: HOY, priority: p === proximo ? '0.9' : '0.5' })
+    if (p === proximo) rutas.push({ path: '/donde-ver', ...base, lastmod: HOY, priority: '0.9' })
+  }
   for (const p of calendario) {
     const seo = seoPartido(p, { prediccion: prediccionDe(p) })
     const historial = fraseHistorial(p.rival, enfDe(p.rival))

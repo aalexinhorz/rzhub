@@ -9,6 +9,7 @@ import usePlayers from '../hooks/usePlayers'
 import useAuth from '../hooks/useAuth'
 import { supabase } from '../hooks/useAuth'
 import { formations, formationsList } from '../lib/formations'
+import { urlParaCanvas } from '../lib/graficosComun'
 
 export { formationsList }
 
@@ -24,6 +25,21 @@ export default function Lineup() {
   // Escudo a la izquierda del nombre: solo para la redacción (acceso a Gráficos).
   const [escudo, setEscudo] = useState('')
   const escudoVisible = profile?.es_redactor ? escudo : ''
+  // Plantilla de un rival (solo redacción) para montar su once probable.
+  const [equipoRival, setEquipoRival] = useState('')
+  const [jugadoresRival, setJugadoresRival] = useState([])
+  const rivalActivo = profile?.es_redactor ? equipoRival : ''
+  useEffect(() => {
+    if (!rivalActivo) { setJugadoresRival([]); return }
+    const POS = { Portero: 'POR', Defensa: 'DEF', Centrocampista: 'MED', Delantero: 'DEL' }
+    supabase.from('rivales_plantilla').select('id, nombre, posicion, foto_url').eq('rival_id', rivalActivo).order('nombre')
+      .then(({ data }) => setJugadoresRival((data || []).map(j => {
+        const partes = j.nombre.trim().split(/\s+/)
+        return { id: `rv_${j.id}`, name: j.nombre, shortName: partes.length > 1 ? partes.slice(1).join(' ') : j.nombre, position: POS[j.posicion] || 'MED', photo: j.foto_url ? urlParaCanvas(j.foto_url) : 'https://gqslryreaiqmvnyyhwzf.supabase.co/storage/v1/object/public/photoplayers/fallback-dark.png', team: '', teamLogo: '', isZaragoza: false, isCantera: false }
+      })))
+  }, [rivalActivo])
+  const jugadoresLineup = rivalActivo ? jugadoresRival : players
+  function cambiarEquipoRival(id) { setEquipoRival(id); setSlots({}); setSubs({}) }
   const [formation, setFormation] = useState('4-2-3-1')
   const [slots, setSlots] = useState({})
   const [subs, setSubs] = useState({})
@@ -131,6 +147,7 @@ export default function Lineup() {
       slots,
       subs,
       ...(escudoVisible ? { escudo: escudoVisible } : {}),
+      ...(rivalActivo ? { equipo: rivalActivo } : {}),
     })
     if (error) throw error
   }
@@ -190,7 +207,7 @@ export default function Lineup() {
             setTeamName={setTeamName}
             escudo={escudoVisible}
             formation={formation}
-            allPlayers={players}
+            allPlayers={jugadoresLineup}
             playersLoading={loading}
             playersError={playersError}
             onRetryPlayers={refetchPlayers}
@@ -212,6 +229,8 @@ export default function Lineup() {
             teamName={teamName}
             setTeamName={setTeamName}
             puedeEscudo={!!profile?.es_redactor}
+            equipoRival={equipoRival}
+            setEquipoRival={cambiarEquipoRival}
             escudo={escudo}
             setEscudo={setEscudo}
             slots={slots}

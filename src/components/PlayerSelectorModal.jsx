@@ -603,7 +603,10 @@ export default function PlayerSelectorModal({ open, slot, currentPlayer, allPlay
         )
       }
       const tituloGrupo = posInfo ? `Sugerencias para ${posInfo.singular.toLowerCase()}` : 'Sugerencias'
-      const curada = SUGERENCIAS_CURADAS[activePosition]
+      // Con la plantilla de un rival (redacción) los nombres curados no
+      // existen: se usa el reparto automático.
+      const curadaBase = SUGERENCIAS_CURADAS[activePosition]
+      const curada = curadaBase && curadaBase.sugeridos.some(n => allPlayers.some(p => p.name === n)) ? curadaBase : null
       // "Ver todos" de esta sección: se queda en la misma posición y solo
       // quita el recorte de 4+4 (o la selección curada) para enseñar el
       // pool completo real, no salta a otras posiciones.
@@ -661,7 +664,8 @@ export default function PlayerSelectorModal({ open, slot, currentPlayer, allPlay
     }
 
     if (activeTab === 'plantilla') {
-      const plantilla = pool.filter(p => p.isZaragoza)
+      // Plantilla de un rival: ningún jugador es del Real Zaragoza → todos.
+      const plantilla = allPlayers.some(p => p.isZaragoza) ? pool.filter(p => p.isZaragoza) : pool
       return (
         <PlayerGrid
           players={plantilla}

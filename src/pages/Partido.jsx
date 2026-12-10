@@ -16,6 +16,7 @@ import {
 } from '../lib/partidoSeo'
 import { preguntasProximoPartido } from '../lib/seoPaginas'
 import SacaTuPrediccion from '../components/SacaTuPrediccion'
+import EncuestaPasa from '../components/EncuestaPasa'
 import './Partido.css'
 
 const FOTO_DEFECTO = 'https://gqslryreaiqmvnyyhwzf.supabase.co/storage/v1/object/public/photoplayers/fallback-dark.png'
@@ -126,19 +127,23 @@ async function cargarPartido(slug) {
 
   // Once probable: el último once guardado en Comunidad por RZ Hub o
   // Alexinho entre el saque del partido anterior y el de este.
-  let consultaOnce = supabase.from('lineups').select('user_id, team_name, formation, slots, subs, created_at, escudo')
-    .in('user_id', Object.keys(AUTORES_ONCE_PROBABLE))
-    .lt('created_at', p.kickoff)
-    .order('created_at', { ascending: false }).limit(1)
-  if (anterior?.kickoff) consultaOnce = consultaOnce.gt('created_at', anterior.kickoff)
-  const { data: oncesProbables } = await consultaOnce
-  const onceProbable = oncesProbables?.[0] || null
+  // El del rival es el guardado con su plantilla (lineups.equipo = id del rival).
+  const ultimoOnce = equipo => {
+    let q = supabase.from('lineups').select('user_id, team_name, formation, slots, subs, created_at, escudo, equipo')
+      .in('user_id', Object.keys(AUTORES_ONCE_PROBABLE))
+      .lt('created_at', p.kickoff)
+      .order('created_at', { ascending: false }).limit(1)
+    q = equipo ? q.eq('equipo', equipo) : q.is('equipo', null)
+    if (anterior?.kickoff) q = q.gt('created_at', anterior.kickoff)
+    return q.then(({ data }) => data?.[0] || null)
+  }
+  const [onceProbable, onceRival] = await Promise.all([ultimoOnce(null), rival?.id ? ultimoOnce(rival.id) : null])
 
   const previa = (videos || []).filter(v => v.canal_handle === 'elrinconzaragocista' && /previa/i.test(v.titulo) && v.published_at < p.kickoff).pop() || null
   const postPartido = (videos || []).find(v => v.canal_handle === 'alexinhorz' && v.published_at >= p.kickoff) || null
   const notas = notasPartido ? { partido: notasPartido, abierta: calcularVentana(notasPartido, null).abierta, medias } : null
 
-  return { p, anterior, siguiente, rival, historial, notas, jugadores, ganadores, previa, postPartido, opinion, onceProbable, clasificacion, prediccion }
+  return { p, anterior, siguiente, rival, historial, notas, jugadores, ganadores, previa, postPartido, opinion, onceProbable, onceRival, clasificacion, prediccion }
 }
 
 /* ------------------------------ piezas ------------------------------ */
@@ -247,18 +252,18 @@ function TabOnce({ p, jugadores, notas }) {
   )
 }
 
-function OnceProbable({ lineup }) {
+function OnceProbable({ lineup, titulo = 'Once probable', conBoton = true }) {
   const fecha = new Date(lineup.created_at).toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Europe/Madrid' })
   return (
     <section className="mc-probable">
       <div className="mc-probable__cabecera">
-        <h3 className="mc-subtitulo">Once probable</h3>
+        <h3 className="mc-subtitulo">{titulo}</h3>
         <span className="mc-probable__autor">Por {AUTORES_ONCE_PROBABLE[lineup.user_id]} · {fecha}</span>
       </div>
       <div className="mc-probable__campo">
         <CampoAlineacion formacion={lineup.formation} titulo={lineup.team_name} escudo={lineup.escudo} jugadores={campoDesdeLineup(lineup)} />
       </div>
-      <Link to="/lineup" className="mc-boton">¿Tú cuál sacarías? Crea tu once →</Link>
+      {conBoton && <Link to="/lineup" className="mc-boton">¿Tú cuál sacarías? Crea tu once →</Link>}
     </section>
   )
 }
@@ -430,7 +435,7 @@ function PrediccionPartido({ prediccion, p }) {
   )
 }
 
-function TabPrevia({ p, previa, porraAbierta, onceProbable, clasificacion, prediccion }) {
+function TabPrevia({ p, previa, porraAbierta, onceProbable, onceRival, clasificacion, prediccion }) {
   const { local, visitante } = nombresPartido(p)
   return (
     <div className="mc-tab-stack">
@@ -443,10 +448,12 @@ function TabPrevia({ p, previa, porraAbierta, onceProbable, clasificacion, predi
           <span className="mc-cta__pill">Pronosticar →</span>
         </Link>
       )}
+      {p.competicion && /copa/i.test(p.competicion) && !p.finalizado && <EncuestaPasa partidoId={p.id} rival={p.rival} />}
       {prediccion && <PrediccionPartido prediccion={prediccion} p={p} />}
       {clasificacion && <ComoLlegan liga={clasificacion.liga} nombres={[local, visitante].map(sinComillas)} />}
       {clasificacion && <ClasificacionPrevia clasificacion={clasificacion} local={local} visitante={visitante} />}
-      {onceProbable && <OnceProbable lineup={onceProbable} />}
+      {onceProbable && <OnceProbable lineup={onceProbable} titulo={onceRival ? 'Once probable del Real Zaragoza' : 'Once probable'} />}
+      {onceRival && <OnceProbable lineup={onceRival} titulo={`Once probable del ${p.rival}`} conBoton={false} />}
       <OpinionAficion partido={p} titulo={p.finalizado ? 'Qué pronosticó la afición' : 'Pronóstico de la afición'} minimo={1} />
       {previa && (
         <div>
@@ -725,7 +732,7 @@ export default function Partido({ slugForzado, modoProximo = false }) {
     )
   }
 
-  const { p, anterior, siguiente, rival, historial, notas, jugadores, ganadores, previa, postPartido, opinion, onceProbable, clasificacion, prediccion } = datos
+  const { p, anterior, siguiente, rival, historial, notas, jugadores, ganadores, previa, postPartido, opinion, onceProbable, onceRival, clasificacion, prediccion } = datos
   const { local, visitante, zaragozaLocal } = nombresPartido(p)
   const estadio = zaragozaLocal ? ESTADIO_ZARAGOZA : rival?.estadio
   const marcador = p.finalizado ? marcadorPartido(p) : null
@@ -812,7 +819,7 @@ export default function Partido({ slugForzado, modoProximo = false }) {
         <div className="mc-grid">
           <div className="mc-principal">
             {pestana === 'once' && <TabOnce p={p} jugadores={jugadores} notas={notas} />}
-            {pestana === 'previa' && <TabPrevia p={p} previa={previa} porraAbierta={porraAbierta} onceProbable={onceProbable} clasificacion={clasificacion} prediccion={prediccion} />}
+            {pestana === 'previa' && <TabPrevia p={p} previa={previa} porraAbierta={porraAbierta} onceProbable={onceProbable} onceRival={onceRival} clasificacion={clasificacion} prediccion={prediccion} />}
             {pestana === 'notas' && <TabNotas notas={notas} jugadores={jugadores} />}
             {pestana === 'rival' && <TabRival p={p} rival={rival} historial={historial} escudoRival={escudoRival} />}
           </div>

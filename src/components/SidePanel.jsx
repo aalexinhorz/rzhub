@@ -14,7 +14,7 @@ const inputStyle = { width: '100%', padding: '10px 12px', borderRadius: '10px', 
 const labelStyle = { fontSize: '11px', color: '#ffffff', fontFamily: 'Archivo, sans-serif', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '1px', display: 'block', marginBottom: '8px' }
 
 // Solo redacción: elegir un escudo para ponerlo a la izquierda del nombre.
-function SelectorEscudo({ escudo, setEscudo, labelStyle, inputStyle, toolCard }) {
+function SelectorEscudo({ escudo, setEscudo, equipoRival, setEquipoRival, labelStyle, inputStyle, toolCard }) {
   const [equipos, setEquipos] = useState([])
   useEffect(() => { cargarEquiposGraficos().then(setEquipos) }, [])
   return (
@@ -24,11 +24,17 @@ function SelectorEscudo({ escudo, setEscudo, labelStyle, inputStyle, toolCard })
         <option value="" style={{ background: '#0A1628' }}>Sin escudo</option>
         {equipos.filter(e => e.escudo).map(e => <option key={e.id} value={e.escudo} style={{ background: '#0A1628' }}>{e.nombre}</option>)}
       </select>
+      <label style={{ ...labelStyle, marginTop: '12px' }}>Plantilla (redacción)</label>
+      <select value={equipoRival} onChange={e => setEquipoRival(e.target.value)} style={{ ...inputStyle, cursor: 'pointer' }}>
+        <option value="" style={{ background: '#0A1628' }}>Real Zaragoza</option>
+        {equipos.filter(e => e.id !== 'real-zaragoza').map(e => <option key={e.id} value={e.id} style={{ background: '#0A1628' }}>{e.nombre}</option>)}
+      </select>
+      {equipoRival && <p style={{ margin: '8px 0 0', fontSize: '12px', color: 'rgba(255,255,255,0.5)' }}>Al guardarlo con la cuenta de RZ Hub sale como «Once probable» del rival en su partido.</p>}
     </div>
   )
 }
 
-export default function SidePanel({ formation, setFormation, teamName, setTeamName, puedeEscudo, escudo, setEscudo, slots, setSlots, setSubs, players, fichajes, setFichajes, ventas, setVentas }) {
+export default function SidePanel({ formation, setFormation, teamName, setTeamName, puedeEscudo, escudo, setEscudo, equipoRival, setEquipoRival, slots, setSlots, setSubs, players, fichajes, setFichajes, ventas, setVentas }) {
   const [activeTab, setActiveTab] = useState('ajustes')
   const [showModalVenta, setShowModalVenta] = useState(false)
   const [showModalFichaje, setShowModalFichaje] = useState(false)
@@ -127,7 +133,7 @@ export default function SidePanel({ formation, setFormation, teamName, setTeamNa
             <label style={labelStyle}>Nombre del equipo</label>
             <input value={teamName} onChange={e => setTeamName(e.target.value)} style={inputStyle} />
           </div>
-          {puedeEscudo && <SelectorEscudo escudo={escudo} setEscudo={setEscudo} labelStyle={labelStyle} inputStyle={inputStyle} toolCard={toolCard} />}
+          {puedeEscudo && <SelectorEscudo escudo={escudo} setEscudo={setEscudo} equipoRival={equipoRival} setEquipoRival={setEquipoRival} labelStyle={labelStyle} inputStyle={inputStyle} toolCard={toolCard} />}
           <div style={{ ...toolCard, padding: '16px' }}>
             <label style={labelStyle}>Formación</label>
             <select value={formation} onChange={e => setFormation(e.target.value)} style={{ ...inputStyle, cursor: 'pointer' }}>

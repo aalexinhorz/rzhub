@@ -11,6 +11,7 @@ import Home2 from './pages/Home2'
 // de pintar la primera página, que es justo lo que miden las Core Web
 // Vitals (LCP/INP) que Google usa como factor de posicionamiento.
 const Lineup = lazy(() => import('./pages/Lineup'))
+const DondeVer = lazy(() => import('./pages/DondeVer'))
 const Tierlist = lazy(() => import('./pages/Tierlist'))
 const Comunidad = lazy(() => import('./pages/Comunidad'))
 const Perfil = lazy(() => import('./pages/Perfil'))
@@ -111,6 +112,8 @@ export default function App() {
           <Route path="/rival/:slug" element={<Rival />} />
           <Route path="/partido/:slug" element={<Partido />} />
           <Route path="/proximo-partido" element={<ProximoPartido />} />
+          <Route path="/donde-ver" element={<DondeVer />} />
+          <Route path="/donde-ver/:slug" element={<DondeVer />} />
           <Route path="/home2" element={<Home />} />
           <Route path="/simulador" element={<Simulador />} />
           <Route path="/clasificacion" element={<Clasificacion />} />

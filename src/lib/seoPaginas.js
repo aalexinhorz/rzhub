@@ -54,6 +54,18 @@ export function htmlProximoPartido(p, estadioRival, h1) {
   return `<main><h1>${esc(h1)}</h1>${preguntas.map(x => `<h2>${esc(x.pregunta)}</h2><p>${esc(x.respuesta)}</p>`).join('')}<p><a href="/partido/${slugPartido(p)}">Previa, pronóstico y porra del partido</a> · <a href="/calendario">Calendario completo</a> · <a href="/clasificacion">Clasificación</a></p></main>`
 }
 
+// ── Dónde ver (/donde-ver/:slug) ──
+export function seoDondeVer(p) {
+  const { local, visitante } = nombresPartido(p)
+  const hora = horaConocida(p.kickoff) ? horaMadrid(p.kickoff) : null
+  return {
+    title: `Dónde ver el ${local} - ${visitante}: canal de TV y hora | RZ Hub`,
+    description: `${local} - ${visitante} (${competicionCorta(p)}): ${fechaLarga(p.kickoff)}${hora ? ` a las ${hora}` : ''}${p.tv ? `, en ${p.tv}` : ''}. Canal de televisión, horario y estadio del partido del Real Zaragoza.`,
+    keywords: `dónde ver ${local} ${visitante}, ${local} ${visitante} canal, ${local} ${visitante} hora, ${local} ${visitante} televisión, dónde ver Real Zaragoza hoy`,
+    h1: `Dónde ver el ${local} - ${visitante}`,
+  }
+}
+
 // ── Clasificación ──
 export function jornadaJugada(fixtures) {
   const jugadas = fixtures.filter(f => f.goles_local !== null && f.goles_local !== undefined).map(f => f.jornada)

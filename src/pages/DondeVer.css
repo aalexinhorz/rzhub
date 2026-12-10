@@ -1,0 +1,19 @@
+.donde-ver { min-height: 100vh; background: #060d1a; color: #fff; font-family: 'Archivo', sans-serif; }
+.donde-ver__vacio { padding: 80px 16px; text-align: center; color: #a9bcdc; }
+.donde-ver__vacio a { color: #ffc800; }
+.donde-ver__cont { max-width: 720px; margin: 0 auto; padding: 40px 16px 64px; display: flex; flex-direction: column; gap: 18px; }
+.donde-ver__ante { margin: 0; color: #ffc800; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; }
+.donde-ver__h1 { margin: 0; font: 700 clamp(48px, 10vw, 84px)/0.88 'Humane', sans-serif; text-transform: uppercase; }
+.donde-ver__equipos { display: flex; align-items: center; gap: 16px; color: #a9bcdc; font-weight: 700; }
+.donde-ver__equipos img { height: 56px; width: auto; }
+.donde-ver__datos { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
+.donde-ver__datos div { background: #0b1d3d; border: 1px solid rgba(255,255,255,.08); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 4px; }
+.donde-ver__datos span { color: #a9bcdc; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; }
+.donde-ver__datos strong { font-size: 18px; color: #ffc800; text-transform: capitalize; }
+.donde-ver__faq h2 { margin: 0 0 4px; font-size: 17px; }
+.donde-ver__faq p { margin: 0; color: #c8d4ea; line-height: 1.5; }
+.donde-ver__ctas { display: flex; flex-wrap: wrap; gap: 10px; }
+.donde-ver__cta { padding: 11px 18px; border-radius: 999px; background: #ffc800; color: #060d1a; font-weight: 700; font-size: 14px; text-decoration: none; }
+.donde-ver__cta--sec { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,.25); }
+.donde-ver__nota { margin: 0; color: #7f93b5; font-size: 12.5px; }
+.donde-ver__nota a { color: #a9bcdc; }
