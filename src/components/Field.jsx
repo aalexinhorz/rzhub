@@ -24,7 +24,7 @@ function measureTextWidth(text, font) {
   return ctx.measureText(text).width
 }
 
-export default function Field({ slotsLayout, slots, subs, teamName, setTeamName, formation, allPlayers, playersLoading, playersError, onRetryPlayers, onSelectPlayer, onRemovePlayer, onSelectSub, onRemoveSub, onAddCustomPlayer, onGuardar, user }) {
+export default function Field({ slotsLayout, slots, subs, teamName, setTeamName, escudo, formation, allPlayers, playersLoading, playersError, onRetryPlayers, onSelectPlayer, onRemovePlayer, onSelectSub, onRemoveSub, onAddCustomPlayer, onGuardar, user }) {
   const fieldRef = useRef(null)
   const [editingName, setEditingName] = useState(false)
   const [showModal, setShowModal] = useState(false)
@@ -52,7 +52,7 @@ export default function Field({ slotsLayout, slots, subs, teamName, setTeamName,
   // alineación a mano con Canvas 2D (drawImage/fillText/arc), que sí es
   // consistente entre navegadores.
   async function capturarCanvas() {
-    return drawLineupCanvas({ slotsLayout, slots, subs, teamName, formation })
+    return drawLineupCanvas({ slotsLayout, slots, subs, teamName, formation, escudo })
   }
 
   async function capturarBlob() {
@@ -251,6 +251,7 @@ export default function Field({ slotsLayout, slots, subs, teamName, setTeamName,
             equipo no deja hueco para la formación, esta baja sola a una
             segunda línea de forma automática. */}
         <div style={{ position: 'absolute', top: 0, left: 0, right: 0, padding: '23px 16px 0px 16px', zIndex: 10, display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '10px' }}>
+          {escudo && <img src={encodeURI(escudo)} alt="" style={{ height: `${titleFontSize * 0.75}px`, width: 'auto', flexShrink: 0 }} />}
           {editingName ? (
             <input autoFocus value={teamName} onChange={e => setTeamName(e.target.value)}
               onBlur={() => setEditingName(false)} onKeyDown={e => e.key === 'Enter' && setEditingName(false)}

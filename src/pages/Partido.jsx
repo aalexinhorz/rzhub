@@ -126,7 +126,7 @@ async function cargarPartido(slug) {
 
   // Once probable: el último once guardado en Comunidad por RZ Hub o
   // Alexinho entre el saque del partido anterior y el de este.
-  let consultaOnce = supabase.from('lineups').select('user_id, team_name, formation, slots, subs, created_at')
+  let consultaOnce = supabase.from('lineups').select('user_id, team_name, formation, slots, subs, created_at, escudo')
     .in('user_id', Object.keys(AUTORES_ONCE_PROBABLE))
     .lt('created_at', p.kickoff)
     .order('created_at', { ascending: false }).limit(1)
@@ -256,7 +256,7 @@ function OnceProbable({ lineup }) {
         <span className="mc-probable__autor">Por {AUTORES_ONCE_PROBABLE[lineup.user_id]} · {fecha}</span>
       </div>
       <div className="mc-probable__campo">
-        <CampoAlineacion formacion={lineup.formation} titulo={lineup.team_name} jugadores={campoDesdeLineup(lineup)} />
+        <CampoAlineacion formacion={lineup.formation} titulo={lineup.team_name} escudo={lineup.escudo} jugadores={campoDesdeLineup(lineup)} />
       </div>
       <Link to="/lineup" className="mc-boton">¿Tú cuál sacarías? Crea tu once →</Link>
     </section>

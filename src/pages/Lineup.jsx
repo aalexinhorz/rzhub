@@ -20,7 +20,10 @@ export default function Lineup() {
   // modal abierto y la posición que se estaba rellenando.
   const [huboCargaInicial, setHuboCargaInicial] = useState(false)
   useEffect(() => { if (!loading) setHuboCargaInicial(true) }, [loading])
-  const { user } = useAuth()
+  const { user, profile } = useAuth()
+  // Escudo a la izquierda del nombre: solo para la redacción (acceso a Gráficos).
+  const [escudo, setEscudo] = useState('')
+  const escudoVisible = profile?.es_redactor ? escudo : ''
   const [formation, setFormation] = useState('4-2-3-1')
   const [slots, setSlots] = useState({})
   const [subs, setSubs] = useState({})
@@ -127,6 +130,7 @@ export default function Lineup() {
       formation,
       slots,
       subs,
+      ...(escudoVisible ? { escudo: escudoVisible } : {}),
     })
     if (error) throw error
   }
@@ -184,6 +188,7 @@ export default function Lineup() {
             subs={subs}
             teamName={teamName}
             setTeamName={setTeamName}
+            escudo={escudoVisible}
             formation={formation}
             allPlayers={players}
             playersLoading={loading}
@@ -206,6 +211,9 @@ export default function Lineup() {
             setFormation={handleChangeFormation}
             teamName={teamName}
             setTeamName={setTeamName}
+            puedeEscudo={!!profile?.es_redactor}
+            escudo={escudo}
+            setEscudo={setEscudo}
             slots={slots}
             setSlots={setSlots}
             setSubs={setSubs}

@@ -96,3 +96,10 @@ a.carta-al:hover { transform: translate(-50%, -50%) translateY(-4px) scale(1.05)
   .carta-al__nota { font-size: 8.5px; top: -6px; right: -7px; }
   .carta-al__salida { font-size: 7.5px; }
 }
+
+/* Escudo opcional a la izquierda del título (onces de la redacción). */
+.campo-al__escudo {
+  height: calc(42px * var(--k));
+  width: auto;
+  flex-shrink: 0;
+}

@@ -38,7 +38,7 @@ function Carta({ hueco, j }) {
 // Campo de solo lectura con las cartas del Lineup Builder.
 // `jugadores`: { [idHueco]: { nombre, foto, esZaragoza, href?, nota?, salida?, suplentes? } }
 // con los ids de hueco de src/lib/formations.js (GK, DEF1…, MID1…, FWD1…).
-export default function CampoAlineacion({ formacion, titulo, jugadores }) {
+export default function CampoAlineacion({ formacion, titulo, jugadores, escudo }) {
   const ref = useRef(null)
   const [ancho, setAncho] = useState(480)
 
@@ -67,6 +67,7 @@ export default function CampoAlineacion({ formacion, titulo, jugadores }) {
     <div className="campo-al" ref={ref} style={vars}>
       <img src="/CAMPO_PARA_WEB.svg" alt="" className="campo-al__fondo" />
       <div className="campo-al__cabecera">
+        {escudo && <img src={encodeURI(escudo)} alt="" className="campo-al__escudo" />}
         {titulo && <span className="campo-al__titulo">{titulo}</span>}
         <span className="campo-al__formacion">{formacion}</span>
       </div>

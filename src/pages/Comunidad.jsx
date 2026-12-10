@@ -24,6 +24,7 @@ function LineupModal({ lineup, onClose }) {
       subs: lineup.subs || {},
       teamName: lineup.team_name || 'El XI del Real Zaragoza',
       formation,
+      escudo: lineup.escudo || '',
     }).then(canvas => {
       if (!activo || !contenedorRef.current) return
       canvas.style.width = '100%'
@@ -76,7 +77,8 @@ function LineupCard({ lineup, onDelete, isOwner, onOpen }) {
     <div role="button" tabIndex={0} onClick={() => onOpen(lineup)} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onOpen(lineup) } }} title="Ver la alineación" style={{ background: '#09215F', borderRadius: '12px', overflow: 'hidden', boxShadow: '0 2px 8px rgba(0,0,0,0.08)', border: '1px solid #FFC800', cursor: 'pointer' }}>
       <div style={{ background: 'white', padding: '12px 16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         <div>
-          <div style={{ color: '#09215F', fontFamily: 'Humane, sans-serif', fontSize: '28px', fontWeight: '700', textTransform: 'uppercase', lineHeight: '1.1' }}>
+          <div style={{ color: '#09215F', fontFamily: 'Humane, sans-serif', fontSize: '28px', fontWeight: '700', textTransform: 'uppercase', lineHeight: '1.1', display: 'flex', alignItems: 'center', gap: '8px' }}>
+            {lineup.escudo && <img src={encodeURI(lineup.escudo)} alt="" style={{ height: '24px', width: 'auto' }} />}
             {lineup.team_name}
           </div>
           <div style={{ display: 'inline-block', background: 'rgba(9,33,95,0.1)', color: '#09215F', fontSize: '11px', fontWeight: 'bold', padding: '2px 8px', borderRadius: '4px', marginTop: '4px', fontFamily: 'sans-serif' }}>

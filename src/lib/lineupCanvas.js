@@ -174,7 +174,7 @@ async function drawSlot(ctx, slot, player, sub1, sub2) {
   ctx.stroke()
 }
 
-export async function drawLineupCanvas({ slotsLayout, slots, subs, teamName, formation }) {
+export async function drawLineupCanvas({ slotsLayout, slots, subs, teamName, formation, escudo }) {
   const scale = 2
   const canvas = document.createElement('canvas')
   canvas.width = W * scale
@@ -212,7 +212,12 @@ export async function drawLineupCanvas({ slotsLayout, slots, subs, teamName, for
   const badgeW = ctx.measureText(formation).width + 16
   const badgeH = 18
   const gap = 12
-  const margin = 16
+  // Escudo opcional (solo redacción) a la izquierda del nombre.
+  const escudoImg = escudo ? await loadImage(encodeURI(escudo)) : null
+  const escudoH = 42
+  const escudoW = escudoImg ? escudoH * (escudoImg.naturalWidth || 1) / (escudoImg.naturalHeight || 1) : 0
+  if (escudoImg) ctx.drawImage(escudoImg, 16, 14, escudoW, escudoH)
+  const margin = escudoImg ? 16 + escudoW + 10 : 16
   const sameLine = margin + nameW + gap + badgeW <= W - margin
 
   ctx.fillStyle = '#ffffff'
