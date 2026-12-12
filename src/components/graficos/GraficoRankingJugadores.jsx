@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { contextoGrafico, ESCALA, slug } from '../../lib/graficosComun'
 import { ANCHO, ALTO, dibujarRankingJugadores, zonaFotoRecta } from '../../lib/graficoListas'
 import { leerLocal, useEquiposGraficos, useFotoArrastrable, useFotosManuales, useGuardarLocal, useRecursosJugadores } from '../../lib/graficosHooks'
+import { supabase } from '../../hooks/useAuth'
 import AccionesGrafico from './AccionesGrafico'
 import { CampoDisposicion, CampoFoto, CamposTexto, SelectorJugador } from './comunes'
 
@@ -10,6 +11,31 @@ const FILA = { equipoId: 'real-zaragoza', jugadorId: '', nombre: '', valor: '' }
 const INICIAL = {
   titulo: 'Goles y asistencias', subtitulo: 'Real Zaragoza · Liga 26/27', explicacion: '', credito: '',
   ajusteFoto: { zoom: 1, dx: 0, dy: 0 }, filas: [FILA, FILA, FILA, FILA, FILA],
+}
+
+// Rellenar la lista con las estadísticas de la plantilla en liga
+// (estadisticas_jugadores, de AupaZaragoza; las actualiza
+// scripts/estadisticas-aupa.mjs).
+const STATS = {
+  goles: { titulo: 'Máximos goleadores', valor: e => e.goles },
+  asistencias: { titulo: 'Máximos asistentes', valor: e => e.asistencias },
+  golesAsist: { titulo: 'Goles + asistencias', valor: e => e.goles + e.asistencias },
+  tarjetas: { titulo: 'Más tarjetas', valor: e => e.amarillas + e.doble_amarilla + e.rojas },
+  amarillas: { titulo: 'Más tarjetas amarillas', valor: e => e.amarillas },
+  rojas: { titulo: 'Más tarjetas rojas', valor: e => e.rojas + e.doble_amarilla },
+  minutos: { titulo: 'Más minutos', valor: e => e.minutos },
+  partidos: { titulo: 'Más partidos jugados', valor: e => e.partidos_jugados },
+}
+
+async function filasDeStat(clave) {
+  const { data } = await supabase.from('estadisticas_jugadores')
+    .select('player_id, partidos_jugados, minutos, goles, asistencias, amarillas, doble_amarilla, rojas, players!inner(name, short_name, is_zaragoza)')
+    .eq('players.is_zaragoza', true)
+  const v = STATS[clave].valor
+  const top = (data || []).map(e => ({ e, n: v(e) || 0 })).filter(x => x.n > 0).sort((a, b) => b.n - a.n).slice(0, 5)
+  const filas = top.map(({ e, n }) => ({ equipoId: 'real-zaragoza', jugadorId: `z${e.player_id}`, nombre: e.players.short_name || e.players.name, valor: String(n) }))
+  while (filas.length < 5) filas.push(FILA)
+  return filas
 }
 
 export default function GraficoRankingJugadores({ logo, fuentesListas }) {
@@ -33,6 +59,15 @@ export default function GraficoRankingJugadores({ logo, fuentesListas }) {
     if (c) dibujarRankingJugadores(contextoGrafico(c), datos, recursos)
   }, [datos, recursos, fuentesListas])
 
+  const [cargandoStat, setCargandoStat] = useState(false)
+  const rellenar = async clave => {
+    if (!clave) return
+    setCargandoStat(true)
+    const filas = await filasDeStat(clave)
+    setCargandoStat(false)
+    cambiar({ filas, titulo: STATS[clave].titulo, subtitulo: 'Real Zaragoza · Liga 26/27' })
+  }
+
   const cambiarFila = (i, c) => setDatos(d => ({ ...d, filas: d.filas.map((f, j) => (j === i ? { ...f, ...c } : f)) }))
 
   return (
@@ -43,6 +78,17 @@ export default function GraficoRankingJugadores({ logo, fuentesListas }) {
       </div>
       <form className="graficos-form" onSubmit={e => e.preventDefault()}>
         <CamposTexto datos={datos} cambiar={cambiar} ayudaExplicacion="Jugadores del Real Zaragoza con más goles y asistencias en liga." />
+        <fieldset>
+          <legend>Rellenar con una estadística</legend>
+          <label className="graficos-campo">
+            Estadística (liga)
+            <select value="" disabled={cargandoStat} onChange={e => rellenar(e.target.value)}>
+              <option value="">{cargandoStat ? 'Cargando…' : 'Elige y se rellenan los 5 primeros'}</option>
+              {Object.entries(STATS).map(([k, s]) => <option key={k} value={k}>{s.titulo}</option>)}
+            </select>
+          </label>
+          <p className="graficos-nota">Pone el título y los jugadores con su número; luego puedes cambiar lo que quieras.</p>
+        </fieldset>
         <fieldset>
           <legend>Jugadores (el primero, en amarillo)</legend>
           {datos.filas.map((f, i) => (

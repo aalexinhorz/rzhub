@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process'
 // Saca de Flashscore las estadísticas individuales de cada jugador del Real
 // Zaragoza en cada partido oficial (la ficha que se abre al pulsar un jugador
 // en las alineaciones) y las guarda en la tabla stats_jugador_partido. La
@@ -49,6 +50,16 @@ try {
   process.exit(1)
 }
 const supabase = createClient(process.env.VITE_SUPABASE_URL, process.env.SUPABASE_SERVICE_KEY)
+
+// De paso, en la tarea programada: los totales de la temporada (goles,
+// asistencias, tarjetas…) de AupaZaragoza, como mucho cada 3 h
+// (scripts/estadisticas-aupa.mjs; AupaZaragoza bloquea a Supabase).
+if (auto) {
+  const { data: ult } = await supabase.from('estadisticas_jugadores').select('actualizado_at').order('actualizado_at', { ascending: false }).limit(1)
+  if (!ult?.[0] || Date.now() - new Date(ult[0].actualizado_at) > 3 * 3600_000) {
+    try { execFileSync(process.execPath, ['--env-file=.env.local', 'scripts/estadisticas-aupa.mjs'], { stdio: 'inherit' }) } catch { /* lo intenta la próxima vez */ }
+  }
+}
 
 const sinTildes = t => (t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim()
 
