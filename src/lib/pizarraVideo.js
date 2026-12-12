@@ -9,8 +9,6 @@
 // cada fotograma — cargarlas de nuevo en cada tick de la animación
 // sería demasiado lento para ir a 30fps.
 
-import { FFmpeg } from '@ffmpeg/ffmpeg'
-import { toBlobURL, fetchFile } from '@ffmpeg/util'
 import { DEFAULT_PHOTO, W, H, CARD_W, CARD_H, NAME_BAR_H, loadImage, roundRect, drawCover, truncate, drawOposicionToken, drawFlecha } from './pizarraCanvas'
 import { DURACION_TRANSICION_MS, interpolarInstantaneas } from './pizarraInterpolacion'
 
@@ -120,7 +118,8 @@ function animarTransicion(ctx, desde, hasta, imagenes, duracionMs) {
   })
 }
 
-const MIME_CANDIDATOS = ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm']
+// Último recurso: Safari/iOS solo sabe grabar en MP4.
+const MIME_CANDIDATOS = ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm', 'video/mp4']
 
 function elegirMimeType() {
   if (typeof MediaRecorder === 'undefined') return null
@@ -182,6 +181,8 @@ let ffmpegPromise = null
 function cargarFfmpeg() {
   if (!ffmpegPromise) {
     ffmpegPromise = (async () => {
+      // Import dinámico: ffmpeg solo se descarga si alguien graba un vídeo.
+      const [{ FFmpeg }, { toBlobURL }] = await Promise.all([import('@ffmpeg/ffmpeg'), import('@ffmpeg/util')])
       const ffmpeg = new FFmpeg()
       await ffmpeg.load({
         coreURL: await toBlobURL(`${FFMPEG_CORE_BASE}/ffmpeg-core.js`, 'text/javascript'),
@@ -189,12 +190,15 @@ function cargarFfmpeg() {
       })
       return ffmpeg
     })()
+    // Si falla la carga (red, memoria), que el siguiente intento lo reintente.
+    ffmpegPromise.catch(() => { ffmpegPromise = null })
   }
   return ffmpegPromise
 }
 
 async function transcodificarAMp4(blobWebm) {
   const ffmpeg = await cargarFfmpeg()
+  const { fetchFile } = await import('@ffmpeg/util')
   await ffmpeg.writeFile('entrada.webm', await fetchFile(blobWebm))
   await ffmpeg.exec(['-i', 'entrada.webm', '-c:v', 'libx264', '-preset', 'veryfast', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', 'salida.mp4'])
   const datos = await ffmpeg.readFile('salida.mp4')
@@ -207,12 +211,24 @@ export async function descargarVideoPizarra(instantaneas, onEstado) {
   onEstado?.('Grabando…')
   const webm = await grabarVideoPizarra(instantaneas)
 
-  onEstado?.('Convirtiendo a MP4…')
-  const mp4 = await transcodificarAMp4(webm)
+  // Safari ya graba en MP4: no hace falta convertir. En el resto se
+  // intenta pasar a MP4, y si ffmpeg.wasm no puede en este dispositivo
+  // (poca memoria en móviles, sin WebAssembly…) se baja el .webm en vez
+  // de quedarse sin nada.
+  let video = webm
+  if (!webm.type.includes('mp4')) {
+    onEstado?.('Convirtiendo a MP4…')
+    try {
+      video = await transcodificarAMp4(webm)
+    } catch (err) {
+      console.warn('No se pudo convertir a MP4, se descarga en WebM', err)
+    }
+  }
+  const extension = video.type.includes('mp4') ? 'mp4' : 'webm'
 
-  const url = URL.createObjectURL(mp4)
+  const url = URL.createObjectURL(video)
   const link = document.createElement('a')
-  link.download = 'pizarra-real-zaragoza.mp4'
+  link.download = `pizarra-real-zaragoza.${extension}`
   link.href = url
   document.body.appendChild(link)
   link.click()

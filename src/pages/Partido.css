@@ -8,7 +8,11 @@
 
 /* -------- Cabecera -------- */
 .mc-cabecera {
-  background: linear-gradient(135deg, #0b4390 0%, #06328a 45%, #041f5c 100%);
+  /* Mismo fondo que el bloque del Vestuario en la home (.h2-vestuario__fondo). */
+  background:
+    radial-gradient(ellipse at 50% -20%, rgba(255, 200, 0, 0.18), transparent 55%),
+    linear-gradient(135deg, #0b4390 0%, #0a1f4a 55%, #060d1a 100%);
+  border: 1.5px solid #ffc800;
   border-radius: 18px;
   padding: 18px 20px 20px;
   text-align: center;

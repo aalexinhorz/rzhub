@@ -1671,6 +1671,10 @@
     max-width: none;
     width: calc(100% - 32px);
   }
+  .porra-saca-pred {
+    max-width: none;
+    width: calc(100% - 32px);
+  }
   .porra-cta {
     margin: 18px 16px 0;
     max-width: none;
@@ -1821,4 +1825,5 @@
 .porra-goleador-card.is-disabled:hover { transform: none; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25); }
 
 /* Botón "Saca tu predicción" encima de los de compartir. */
-.porra-saca-pred { margin: 14px 0 10px; }
+/* Mismo ancho que "Guardar pronóstico" (.porra-cta), también en móvil. */
+.porra-saca-pred { max-width: 520px; width: 68%; margin: 14px auto 10px; }

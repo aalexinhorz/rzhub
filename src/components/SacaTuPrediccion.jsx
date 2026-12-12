@@ -147,7 +147,7 @@ export default function SacaTuPrediccion({ partidoId, className = '' }) {
   if (!partidoId) return null
   return (
     <>
-      <button type="button" className={`saca-pred__abrir boton-dorado ${className}`} onClick={() => setAbierto(true)}>📸 Saca tu predicción</button>
+      <button type="button" className={`saca-pred__abrir boton-dorado ${className}`} onClick={() => setAbierto(true)}>📸 Comparte tu porra</button>
       {/* Fuera de la tarjeta: dentro, un transform o un overflow del padre la recortaba y la página se quedaba bloqueada. */}
       {abierto && createPortal(<Lienzo partidoId={partidoId} onCerrar={() => setAbierto(false)} />, document.body)}
     </>

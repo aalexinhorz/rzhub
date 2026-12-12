@@ -4,7 +4,6 @@ import SEO, { SITE_URL, DEFAULT_OG_IMAGE } from '../components/SEO'
 import useAuth from '../hooks/useAuth'
 import HomeBanners from '../components/HomeBanners'
 import HeroSection from '../components/HeroSection'
-import CommunityStats from '../components/CommunityStats'
 import ToolsSection from '../components/ToolsSection'
 import NoticiasHome from '../components/NoticiasHome'
 import CommunitySection from '../components/CommunitySection'
@@ -20,42 +19,6 @@ import VideosCanales from '../components/home2/VideosCanales'
 import AccesosRapidos from '../components/home2/AccesosRapidos'
 import FinDeSemana from '../components/home2/FinDeSemana'
 import '../components/home2/Home2.css'
-
-const STAT_ICON_PROPS = { width: 32, height: 32, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.5, strokeLinecap: 'round', strokeLinejoin: 'round' }
-
-const STATS = [
-  {
-    icon: (
-      <svg {...STAT_ICON_PROPS}>
-        <rect x="3" y="5" width="18" height="14" rx="2" />
-        <path d="M12 8.3l1.2 2.3 2.6.4-1.9 1.8.4 2.6-2.3-1.2-2.3 1.2.4-2.6-1.9-1.8 2.6-.4z" />
-      </svg>
-    ),
-    value: 'Todo', label: 'sobre el Real Zaragoza, en un solo sitio',
-  },
-  {
-    icon: (
-      <svg {...STAT_ICON_PROPS}>
-        <circle cx="12" cy="8" r="3.5" />
-        <path d="M5 20c0-3.87 3.13-7 7-7s7 3.13 7 7" />
-      </svg>
-    ),
-    value: 'XI', label: 'Crea tu once ideal y compártelo',
-  },
-  {
-    icon: (
-      <svg {...STAT_ICON_PROPS}>
-        <path d="M7 4h10v4a5 5 0 0 1-10 0V4z" />
-        <path d="M7 5H4a3 3 0 0 0 3 4" />
-        <path d="M17 5h3a3 3 0 0 1-3 4" />
-        <path d="M12 13v3" />
-        <path d="M9 20h6" />
-        <path d="M10 16h4l.4 4H9.6z" />
-      </svg>
-    ),
-    value: '100%', label: 'Gratis, sin anuncios',
-  },
-]
 
 function FinalCTA() {
   const { user, signInWithGoogle } = useAuth()
@@ -203,8 +166,6 @@ export default function Home2() {
           <VideosCanales />
         </div>
       </section>
-
-      <CommunityStats stats={STATS} />
 
       <ToolsSection />
 
