@@ -28,3 +28,8 @@ dist-ssr
 supabase/.temp/
 
 .claude/settings.local.json
+
+# Cabezones: entorno de Python y modelo del detector de caras (scripts/cabezones-caras.py)
+.venv-caras/
+scripts/.cache/
+__pycache__/
