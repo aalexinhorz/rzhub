@@ -7,8 +7,26 @@ import AccionesGrafico from './AccionesGrafico'
 import { CampoFoto } from './comunes'
 
 // Plantilla "Mapa de calor": elige partido y jugador (tabla mapas_calor, que
-// rellena scripts/sofascore-mapas-calor.mjs) y sale su mapa sobre el campo.
-const INICIAL = { evento: '', jugador: '', titulo: '', nombre: '', frase: '', subtitulo: '', minutos: '', nota: '', credito: '', ajusteFoto: { zoom: 1, dx: 0, dy: 0 } }
+// rellena scripts/sofascore-mapas-calor.mjs) y sale sobre el campo su mapa de
+// calor, sus pases, conducciones, regates o acciones defensivas.
+const INICIAL = { vista: 'calor', etiquetaCifra: 'Minutos', evento: '', jugador: '', titulo: '', nombre: '', frase: '', subtitulo: '', minutos: '', nota: '', credito: '', ajusteFoto: { zoom: 1, dx: 0, dy: 0 } }
+
+// Qué se dibuja en el campo y con qué título y cifra sale por defecto.
+const VISTAS = {
+  calor: { label: 'Mapa de calor', titulo: 'Mapa de calor' },
+  pases: { label: 'Pases', titulo: 'Pases' },
+  conducciones: { label: 'Conducciones', titulo: 'Conducciones' },
+  regates: { label: 'Regates', titulo: 'Regates' },
+  defensa: { label: 'Acciones defensivas', titulo: 'Defensa' },
+}
+function cifraDe(vista, f) {
+  const a = f?.acciones || {}
+  if (vista === 'pases') { const p = a.passes || []; return [`${p.filter(x => x.outcome).length}/${p.length}`, 'Pases buenos'] }
+  if (vista === 'conducciones') return [String((a['ball-carries'] || []).length), 'Conducciones']
+  if (vista === 'regates') return [String((a.dribbles || []).length), 'Regates']
+  if (vista === 'defensa') return [String((a.defensive || []).length), 'Acciones']
+  return [f ? `${f.minutos}'` : '', 'Minutos']
+}
 
 const fechaCorta = f => (f ? f.split('-').reverse().slice(0, 2).join('/') : '')
 const textoPartido = m => (m.sede === 'local'
@@ -26,7 +44,7 @@ export default function GraficoMapaCalor({ logo, fuentesListas }) {
 
   useEffect(() => {
     supabase.from('mapas_calor')
-      .select('sofascore_event_id, sofascore_player_id, player_id, nombre, fecha, rival, sede, goles_zaragoza, goles_rival, minutos, rating, puntos')
+      .select('sofascore_event_id, sofascore_player_id, player_id, nombre, fecha, rival, sede, goles_zaragoza, goles_rival, minutos, rating, puntos, acciones')
       .order('fecha', { ascending: false })
       .then(({ data }) => {
         setFilas(data || [])
@@ -41,18 +59,22 @@ export default function GraficoMapaCalor({ logo, fuentesListas }) {
   const jugadores = filas.filter(f => String(f.sofascore_event_id) === String(datos.evento)).sort((a, b) => b.minutos - a.minutos)
   const fila = jugadores.find(f => String(f.sofascore_player_id) === String(datos.jugador)) || null
 
+  const vista = datos.vista || 'calor'
+  const conTextos = (v, f) => {
+    const [minutos, etiquetaCifra] = cifraDe(v, f)
+    return { vista: v, titulo: f ? `${VISTAS[v].titulo.toUpperCase()}: *${f.nombre}*` : '', minutos, etiquetaCifra }
+  }
   const elegir = f => cambiar({
+    ...conTextos(vista, f),
     jugador: f ? String(f.sofascore_player_id) : '',
-    titulo: f ? `MAPA DE CALOR: *${f.nombre}*` : '',
     nombre: f?.nombre || '',
     frase: f ? textoPartido(f) : '',
     subtitulo: f ? `${f.sede === 'local' ? 'Contra' : 'En el campo del'} ${f.rival} · ${fechaCorta(f.fecha)}` : '',
-    minutos: f ? `${f.minutos}'` : '',
   })
 
   useEffect(() => {
     const c = canvasRef.current
-    if (c) dibujarMapaCalor(contextoGrafico(c), { ...datos, puntos: fila?.puntos || [] }, { logo, foto })
+    if (c) dibujarMapaCalor(contextoGrafico(c), { ...datos, puntos: fila?.puntos || [], acciones: fila?.acciones || {} }, { logo, foto })
   }, [datos, fila, logo, foto, fuentesListas])
 
   const campo = (clave, etiqueta) => (
@@ -82,6 +104,13 @@ export default function GraficoMapaCalor({ logo, fuentesListas }) {
               {jugadores.map(f => <option key={f.sofascore_player_id} value={f.sofascore_player_id}>{f.nombre} ({f.minutos}')</option>)}
             </select>
           </label>
+          <label className="graficos-campo">
+            Qué mostrar
+            <select value={vista} onChange={e => cambiar(conTextos(e.target.value, fila))}>
+              {Object.entries(VISTAS).map(([k, v]) => <option key={k} value={k} disabled={k !== 'calor' && fila && !fila.acciones}>{v.label}</option>)}
+            </select>
+          </label>
+          {fila && !fila.acciones && <p className="graficos-nota">De este jugador solo hay mapa de calor (falta sacar sus pases y acciones de SofaScore).</p>}
           {!partidos.length && <p className="graficos-nota">Aún no hay mapas de calor guardados.</p>}
         </fieldset>
         <fieldset>
@@ -89,7 +118,7 @@ export default function GraficoMapaCalor({ logo, fuentesListas }) {
           {campo('frase', 'Frase de arriba')}
           {campo('titulo', 'Título (lo que va entre *asteriscos* sale en amarillo)')}
           {campo('subtitulo', 'Subtítulo')}
-          {campo('minutos', 'Minutos')}
+          <div className="graficos-fila">{campo('minutos', 'Cifra del recuadro')}{campo('etiquetaCifra', 'Debajo de la cifra')}</div>
         </fieldset>
         <CampoFoto foto={foto} retoque={retoque} elegirFoto={elegirFoto} ajuste={datos.ajusteFoto || INICIAL.ajusteFoto} setAjuste={setAjuste} credito={datos.credito} onCredito={credito => cambiar({ credito })} />
         <p className="graficos-nota">La foto va a la derecha: mejor un recorte del jugador sin fondo (PNG). Arrástrala para encuadrarla.</p>

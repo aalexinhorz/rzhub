@@ -96,6 +96,73 @@ function lineas(g) {
   g.restore()
 }
 
+// ---------- Pases, regates, acciones defensivas y conducciones ----------
+// (acciones = rating-breakdown de SofaScore: mismas coordenadas que el calor).
+
+const VERDE = '#35d36a', ROJO = '#ff4d4d', BLANCO = '#ffffff'
+const enCampo = p => { const q = aPantalla(p); return { x: CAMPO.x + q.x, y: CAMPO.y + q.y } }
+
+function flecha(g, a, b, color, ancho = 3, discontinua = false) {
+  const ang = Math.atan2(b.y - a.y, b.x - a.x)
+  const largo = Math.hypot(b.x - a.x, b.y - a.y)
+  if (largo < 4) return
+  g.save()
+  g.strokeStyle = color
+  g.fillStyle = color
+  g.lineWidth = ancho
+  g.lineCap = 'round'
+  if (discontinua) g.setLineDash([8, 7])
+  const fin = { x: b.x - Math.cos(ang) * 10, y: b.y - Math.sin(ang) * 10 }
+  g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(fin.x, fin.y); g.stroke()
+  g.setLineDash([])
+  g.beginPath()
+  g.moveTo(b.x, b.y)
+  g.lineTo(b.x - Math.cos(ang - 0.45) * 16, b.y - Math.sin(ang - 0.45) * 16)
+  g.lineTo(b.x - Math.cos(ang + 0.45) * 16, b.y - Math.sin(ang + 0.45) * 16)
+  g.closePath(); g.fill()
+  g.restore()
+}
+
+function punto(g, c, color, r = 11, borde = AZUL_OSCURO_PUNTO) {
+  g.beginPath(); g.arc(c.x, c.y, r, 0, Math.PI * 2)
+  g.fillStyle = color; g.fill()
+  g.lineWidth = 3; g.strokeStyle = borde; g.stroke()
+}
+const AZUL_OSCURO_PUNTO = '#011947'
+
+export const COLOR_DEFENSA = { tackle: '#ffd500', interception: '#35d36a', clearance: '#9fb7ff', block: '#ff8a3d', 'ball-recovery': '#ffffff' }
+export const NOMBRE_DEFENSA = { tackle: 'Entradas', interception: 'Intercepciones', clearance: 'Despejes', block: 'Bloqueos', 'ball-recovery': 'Recuperaciones' }
+
+function dibujarAcciones(g, vista, a) {
+  if (vista === 'pases') {
+    for (const p of a.passes || []) {
+      const color = p.keypass ? AMARILLO : p.outcome ? VERDE : ROJO
+      flecha(g, enCampo(p.playerCoordinates), enCampo(p.passEndCoordinates), color, p.keypass ? 4 : 3)
+    }
+  } else if (vista === 'conducciones') {
+    for (const p of a['ball-carries'] || []) flecha(g, enCampo(p.playerCoordinates), enCampo(p.passEndCoordinates), BLANCO, 3, true)
+  } else if (vista === 'regates') {
+    for (const p of a.dribbles || []) punto(g, enCampo(p.playerCoordinates), p.outcome === false ? ROJO : AMARILLO, 14)
+  } else if (vista === 'defensa') {
+    for (const p of a.defensive || []) punto(g, enCampo(p.playerCoordinates), COLOR_DEFENSA[p.eventActionType] || BLANCO, 12)
+  }
+}
+
+function leyenda(g, vista) {
+  const items = {
+    pases: [[VERDE, 'Pase bueno'], [ROJO, 'Pase fallado'], [AMARILLO, 'Pase clave']],
+    conducciones: [[BLANCO, 'Conducción']],
+    regates: [[AMARILLO, 'Regate'], [ROJO, 'Regate fallado']],
+    defensa: Object.entries(NOMBRE_DEFENSA).map(([k, n]) => [COLOR_DEFENSA[k], n]),
+  }[vista] || []
+  let y = 1100 - items.length * 40
+  for (const [color, t] of items) {
+    punto(g, { x: ANCHO - M - 200 - 160 + 12, y: y - 8 }, color, 9)
+    texto(g, t, ANCHO - M - 200 - 160 + 32, y, `700 22px ${TEXTO}`, '#ffffff')
+    y += 40
+  }
+}
+
 export function dibujarMapaCalor(g, datos, recursos) {
   g.imageSmoothingEnabled = true
   g.imageSmoothingQuality = 'high'
@@ -158,7 +225,9 @@ export function dibujarMapaCalor(g, datos, recursos) {
   g.fillRect(CAMPO.x, CAMPO.y, CAMPO.w, CAMPO.h)
   g.restore()
   hierba(g)
-  if (datos.puntos?.length) g.drawImage(capaCalor(datos.puntos), CAMPO.x, CAMPO.y)
+  const vista = datos.vista || 'calor'
+  if (vista === 'calor') { if (datos.puntos?.length) g.drawImage(capaCalor(datos.puntos), CAMPO.x, CAMPO.y) }
+  else dibujarAcciones(g, vista, datos.acciones || {})
   lineas(g)
 
   // Dirección del ataque: solo una flecha hacia arriba junto al campo.
@@ -173,12 +242,13 @@ export function dibujarMapaCalor(g, datos, recursos) {
   g.beginPath(); g.moveTo(ax - 15, y1 + 26); g.lineTo(ax, y1); g.lineTo(ax + 15, y1 + 26); g.closePath(); g.fill()
 
   // Minutos, abajo a la derecha sobre la foto.
+  if (vista !== 'calor') leyenda(g, vista)
   if (datos.minutos) {
     const x = ANCHO - M - 160
     g.fillStyle = AZUL_OSCURO
     g.fillRect(x, 1120, 160, 128)
     texto(g, String(datos.minutos), x + 80, 1210, `700 86px ${TITULOS}`, AMARILLO, 'center')
-    texto(g, 'MINUTOS', x + 80, 1238, `800 16px ${TEXTO}`, '#ffffff', 'center', '2px')
+    texto(g, (datos.etiquetaCifra || 'MINUTOS').toUpperCase(), x + 80, 1238, `800 16px ${TEXTO}`, '#ffffff', 'center', '2px')
   }
 
   texto(g, datos.fuente || 'Datos: SofaScore', ANCHO - M, 1300, `600 17px ${TEXTO}`, 'rgba(255,255,255,0.7)', 'right')

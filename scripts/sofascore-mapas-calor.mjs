@@ -1,6 +1,7 @@
-// Mapas de calor de los jugadores del Real Zaragoza en un partido, desde
-// SofaScore → tabla mapas_calor (puntos x/y de 0 a 100; los dibuja la
-// plantilla "Mapa de calor" de Gráficos con el estilo de RZ Hub).
+// Mapas de calor, pases, regates, acciones defensivas, conducciones y
+// estadísticas de los jugadores del Real Zaragoza en un partido, desde
+// SofaScore → tabla mapas_calor (x/y de 0 a 100; los dibuja la plantilla
+// "Mapa de calor" de Gráficos con el estilo de RZ Hub).
 //
 // SofaScore se pinta en el navegador, así que se abre la página del partido
 // con un navegador real (Playwright, el mismo que usa flashscore-stats.mjs),
@@ -62,11 +63,25 @@ const casar = j => {
 const jugados = api.lineups[lado].players.filter(p => p.statistics?.minutesPlayed > 0)
 const filas = [], sinMapa = [], sinCasar = []
 for (const p of jugados) {
-  const puntos = await pagina.evaluate(async url => {
-    const r = await fetch(url)
-    return r.ok ? (await r.json()).heatmap : null
-  }, `/api/v1/event/${eventId}/player/${p.player.id}/heatmap`)
-  await pagina.waitForTimeout(1500)
+  // Con pausa entre peticiones; si SofaScore corta por ir rápido (429), se
+  // espera más y se reintenta.
+  const pedir = async ruta => {
+    for (let intento = 0; intento < 4; intento++) {
+      const { st, json } = await pagina.evaluate(async url => {
+        const r = await fetch(url)
+        return { st: r.status, json: r.ok ? await r.json() : null }
+      }, `/api/v1/event/${eventId}/player/${p.player.id}/${ruta}`)
+      await pagina.waitForTimeout(2500)
+      if (json || st === 404) return json
+      await pagina.waitForTimeout(10000 * (intento + 1))
+    }
+    return null
+  }
+  const puntos = (await pedir('heatmap'))?.heatmap
+  // Pases, regates, acciones defensivas y conducciones con sus coordenadas,
+  // y las estadísticas del jugador en el partido.
+  const acciones = await pedir('rating-breakdown')
+  const estadisticas = (await pedir('statistics'))?.statistics || null
   if (!puntos?.length) { sinMapa.push(p.player.name); continue }
   const player_id = casar(p.player)
   if (!player_id) sinCasar.push(p.player.name)
@@ -74,7 +89,7 @@ for (const p of jugados) {
     sofascore_event_id: Number(eventId), sofascore_player_id: p.player.id, player_id,
     nombre: p.player.name, fecha, rival, sede: somosLocal ? 'local' : 'visitante', goles_zaragoza: gf, goles_rival: gc,
     minutos: p.statistics.minutesPlayed, rating: p.statistics.rating ?? null,
-    puntos, actualizado: new Date().toISOString(),
+    puntos, acciones, estadisticas, actualizado: new Date().toISOString(),
   })
 }
 await navegador.close()
