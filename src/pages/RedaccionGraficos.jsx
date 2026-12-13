@@ -9,6 +9,7 @@ import GraficoNoticia from '../components/graficos/GraficoNoticia'
 import GraficoCalendario from '../components/graficos/GraficoCalendario'
 import GraficoRankingJugadores from '../components/graficos/GraficoRankingJugadores'
 import GraficoMapaCalor from '../components/graficos/GraficoMapaCalor'
+import GraficoSiguenos from '../components/graficos/GraficoSiguenos'
 import GraficoSimulacion from '../components/graficos/GraficoSimulacion'
 import GraficoVersus from '../components/graficos/GraficoVersus'
 import GraficoRankingEquipos from '../components/graficos/GraficoRankingEquipos'
@@ -57,6 +58,7 @@ const SECCIONES = [
   { id: 'redes', titulo: 'Noticias y redes', icono: 'megafono' },
 ]
 const PLANTILLAS = [
+  { id: 'siguenos', seccion: 'partido', label: '¡Síguenos!', boton: 'síguenos', desc: 'El cierre del carrusel, suelto: pide que sigan a RZ Hub.', ayuda: 'La diapositiva «¡Síguenos!» del carrusel para usarla sola. Cambia los textos si quieres y, si te apetece, pon una foto de fondo (se tiñe de azul).' },
   { id: 'resultado', seccion: 'partido', label: 'Final de partido', boton: 'resultado', desc: 'El marcador y los goleadores de un partido jugado, sobre una foto.', ayuda: 'Elige un partido jugado y se rellena solo (equipos, marcador, goleadores del Real Zaragoza, competición). Sube la foto y arrástrala.' },
   { id: 'notas-partido', seccion: 'partido', label: 'Las notas', boton: 'notas', desc: 'Para abrir la votación de las notas de un partido.', ayuda: 'Para abrir las notas de un partido jugado: el marcador y los escudos salen solos (la caja del rival coge el color de su escudo). Sube la foto y arrástrala.' },
   { id: 'horario', seccion: 'partido', label: 'Horario', boton: 'horario', desc: 'Día y hora confirmados del próximo partido, en casa o fuera.', ayuda: 'Horario confirmado del partido: día y hora en grande. Sale solo la versión en casa (estadio y lema) o fuera (km y ruta desde Zaragoza). Sube una foto y arrástrala.' },
@@ -100,7 +102,7 @@ const EDITORES = {
   'rival': GraficoRival, 'previa': GraficoPrevia, 'porra': GraficoPorra, 'mi-prediccion': GraficoMiPrediccion, 'ganadores-porra': GraficoGanadoresPorra,
   'on-tour': GraficoOnTour, 'cara-a-cara': GraficoCaraACara, 'rival-copa': GraficoRivalCopa, 'sorteo-copa': GraficoSorteoCopa, 'convocatoria': GraficoConvocatoria,
   'finde': GraficoFinde, 'clasificacion': GraficoClasificacion, 'superordenador': GraficoSuperordenador, 'calendario': GraficoCalendario, 'estadisticas': GraficoEstadisticas,
-  'barras': GraficoBarras, 'ranking-equipos': GraficoRankingEquipos, 'ranking-jugadores': GraficoRankingJugadores, 'mapa-calor': GraficoMapaCalor, 'simulacion': GraficoSimulacion, 'versus': GraficoVersus,
+  'barras': GraficoBarras, 'ranking-equipos': GraficoRankingEquipos, 'ranking-jugadores': GraficoRankingJugadores, 'mapa-calor': GraficoMapaCalor, 'siguenos': GraficoSiguenos, 'simulacion': GraficoSimulacion, 'versus': GraficoVersus,
   'por-partido': GraficoPorPartido, 'dato': GraficoDato, 'comparativa': GraficoComparativa, 'microobjetivos': GraficoMicroobjetivos, 'jugador': GraficoJugador, 'noticia': GraficoNoticia,
   'mercado': GraficoMercado, 'portada': GraficoPortada, 'carrusel': GraficoCarrusel, 'herramienta': GraficoHerramienta,
   'novedad': GraficoNovedad,

@@ -254,15 +254,22 @@ export default function GraficoEstadisticas({ logo, fuentesListas }) {
   const soltar = () => { arrastre.current = null }
 
   // Lo elegido en "Desde Flashscore": nombre, partido y estadísticas.
-  const aplicarFlashscore = ({ nombre, apellido, partido, stats }) => setDatos(d => ({
+  // El color del rival solo se recalcula si cambia de equipo: si es el mismo,
+  // se queda el que había (antes se borraba y, como el escudo no cambiaba, no
+  // se volvía a calcular y el recuadro salía con el amarillo de reserva).
+  const aplicarFlashscore = ({ nombre, apellido, partido, stats }) => setDatos(d => {
+    const local = partido.sede === 'local' ? 'Real Zaragoza' : partido.rival
+    const visitante = partido.sede === 'local' ? partido.rival : 'Real Zaragoza'
+    const color = (equipo, antes, colorAntes) => (equipo === 'Real Zaragoza' ? COLOR_ZARAGOZA : equipo === antes ? colorAntes : null)
+    return {
     ...d, nombre, apellido,
     mostrarPartido: true,
-    local: partido.sede === 'local' ? 'Real Zaragoza' : partido.rival,
-    visitante: partido.sede === 'local' ? partido.rival : 'Real Zaragoza',
-    colorLocal: partido.sede === 'local' ? COLOR_ZARAGOZA : null,
-    colorVisitante: partido.sede === 'local' ? null : COLOR_ZARAGOZA,
+    local, visitante,
+    colorLocal: color(local, d.local, d.colorLocal),
+    colorVisitante: color(visitante, d.visitante, d.colorVisitante),
     stats: [...stats.map(s => ({ ...STAT_VACIA, ...s })), STAT_VACIA, STAT_VACIA, STAT_VACIA, STAT_VACIA].slice(0, 4),
-  }))
+    }
+  })
 
   const nombreArchivo = `rzhub-${slug(datos.apellido)}.jpg`
 

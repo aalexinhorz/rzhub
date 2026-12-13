@@ -190,8 +190,15 @@ for (const p of partidos) {
     const textoFila = await fila.innerText({ timeout: 8000 }).then(t => t.split('\n').map(x => x.trim()).filter(Boolean)).catch(() => null)
     if (!textoFila) continue
     await fila.scrollIntoViewIfNeeded().catch(() => {})
-    await fila.click({ timeout: 8000 }).catch(() => {})
-    const ficha = await pagina.waitForFunction(() => {
+    // El aviso de edad puede salir a mitad de la lista y tapar el clic (así
+    // se perdió a Rubo contra el Castilla): se quita antes de cada jugador y,
+    // si el clic normal no llega, se pulsa por código.
+    await pasarAvisos()
+    await fila.click({ timeout: 5000 }).catch(async () => {
+      await pasarAvisos()
+      await fila.evaluate(el => (el.querySelector('a,button,[role=button]') || el).click()).catch(() => {})
+    })
+    const leerFicha = espera => pagina.waitForFunction(() => {
       const d = [...document.querySelectorAll('[data-testid="wcl-dialog"]')].find(x => x.querySelector('[data-testid="wcl-scores-heading-02"]'))
       if (!d) return null
       const nombre = d.querySelector('[data-testid="wcl-scores-heading-02"]')?.innerText.trim()
@@ -213,12 +220,22 @@ for (const p of partidos) {
       // Las de la portería (porteros) van antes de los h5 en algunas fichas: ya caen en su sección.
       const cerrar = d.querySelector('[data-testid="wcl-dialogCloseButton"]')
       return { nombre, posicion, minutos, rating, stats, hayCerrar: !!cerrar }
-    }, null, { timeout: 8000 }).then(h => h.jsonValue()).catch(() => null)
+    }, null, { timeout: espera }).then(h => h.jsonValue()).catch(() => null)
+    let ficha = await leerFicha(6000)
+    // Segundo intento: quitar el aviso y pulsar por código.
+    if (!ficha) {
+      await pasarAvisos()
+      await fila.evaluate(el => (el.querySelector('a,button,[role=button]') || el).click()).catch(() => {})
+      ficha = await leerFicha(8000)
+    }
     if (ficha) {
       await pagina.locator('[data-testid="wcl-dialogCloseButton"]').first().click().catch(() => {})
       await pagina.waitForTimeout(400)
     }
-    if (!ficha?.nombre || !ficha.minutos) continue
+    if (!ficha?.nombre || !ficha.minutos) {
+      if (!ficha?.nombre) console.log(`  sin ficha: ${textoFila.join(' ')}`)
+      continue
+    }
     const porAlias = alias[sinTildes(ficha.nombre)]
     const jugador = porAlias ? { id: porAlias } : jugadorDe(ficha.nombre, jugadores || [])
     if (!jugador) sinCasar.add(ficha.nombre)
