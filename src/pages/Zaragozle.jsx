@@ -121,6 +121,42 @@ const FILAS_TECLADO = [
   ['ENTER', 'Z', 'X', 'C', 'V', 'B', 'N', 'M', 'BORRAR'],
 ]
 
+// Mezcla de bits (como en los generadores de números aleatorios) para que
+// dos fechas seguidas caigan en palabras sin relación.
+function mezclar(h) {
+  h ^= h >>> 16
+  h = Math.imul(h, 0x45d9f3b)
+  h ^= h >>> 16
+  h = Math.imul(h, 0x45d9f3b)
+  h ^= h >>> 16
+  return h >>> 0
+}
+
+// Orden de las palabras desde el 14/12/2026: jugadores de la plantilla y
+// leyendas/vocabulario barajados (siempre igual) e intercalados, para que no
+// salgan dos del mismo tipo seguidos mientras queden de los dos. No se
+// repite ninguna hasta pasar por todas.
+function barajar(lista, semilla) {
+  const r = [...lista]
+  let h = semilla
+  for (let i = r.length - 1; i > 0; i--) {
+    h = mezclar(h + i)
+    const j = h % (i + 1)
+    ;[r[i], r[j]] = [r[j], r[i]]
+  }
+  return r
+}
+const ORDEN = (() => {
+  const jugadores = barajar(PALABRAS.filter(p => p.id), 1932)
+  const otras = barajar(PALABRAS.filter(p => !p.id), 1995)
+  const out = []
+  while (jugadores.length || otras.length) {
+    if (jugadores.length) out.push(jugadores.shift())
+    if (otras.length) out.push(otras.shift())
+  }
+  return out
+})()
+
 function hashString(str) {
   let h = 0
   for (let i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) >>> 0
@@ -188,7 +224,12 @@ export default function Zaragozle() {
   // partidas ya jugadas siguen cuadrando con su palabra.
   const entradaDia = useMemo(() => {
     const lista = fecha < '2026-12-11' ? PALABRAS_ANTES : PALABRAS
-    return lista[hashString(fecha) % lista.length]
+    // Fechas seguidas daban hashes seguidos, así que la palabra avanzaba de
+    // uno en uno por la lista (y salían todas las leyendas seguidas). Desde
+    // el 14/12/2026 se usa un orden fijo barajado; los días anteriores no cambian.
+    if (fecha < '2026-12-14') return lista[hashString(fecha) % lista.length]
+    const dias = Math.round((new Date(`${fecha}T00:00:00Z`) - new Date('2026-12-14T00:00:00Z')) / 86400000)
+    return ORDEN[dias % ORDEN.length]
   }, [fecha])
   const objetivo = entradaDia.palabra
   const LARGO = objetivo.length

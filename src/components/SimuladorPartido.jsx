@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { ESPERADOS, simular, simularUno } from '../lib/simuladorPartido'
+import { Link } from 'react-router-dom'
+import { ESPERADOS, simular } from '../lib/simuladorPartido'
 import './SimuladorPartido.css'
 
 // Simulador del partido de Copa (Vestuario Blanquillo, pestaña Previa):
@@ -10,7 +11,6 @@ const pct = x => `${(x * 100).toFixed(1).replace('.', ',')} %`
 export default function SimuladorPartido({ rival }) {
   const params = ESPERADOS[rival]
   const [res, setRes] = useState(null)
-  const [uno, setUno] = useState(null)
   const [calculando, setCalculando] = useState(false)
   if (!params) return null
 
@@ -20,11 +20,6 @@ export default function SimuladorPartido({ rival }) {
     setTimeout(() => { setRes(simular(params, N)); setCalculando(false) }, 30)
   }
 
-  const textoUno = r => {
-    if (r.fase === '90') return `${r.rz}-${r.rival}`
-    if (r.fase === 'prorroga') return `${r.prorroga.rz}-${r.prorroga.rival} en la prórroga`
-    return `${r.prorroga.rz}-${r.prorroga.rival} y penaltis`
-  }
 
   return (
     <section className="sim-partido">
@@ -37,14 +32,9 @@ export default function SimuladorPartido({ rival }) {
         <button type="button" className="sim-partido__boton" onClick={lanzar} disabled={calculando}>
           {calculando ? 'Simulando…' : res ? 'Volver a simular' : `Simular ${N.toLocaleString('es-ES')} partidos`}
         </button>
-        <button type="button" className="sim-partido__boton sim-partido__boton--sec" onClick={() => setUno(simularUno(params))}>Jugar uno</button>
+        {params.rivalId && <Link className="sim-partido__boton sim-partido__boton--sec" to={`/simulacion/${params.rivalId}`}>▶ Jugar uno en directo</Link>}
       </div>
 
-      {uno && (
-        <p className={`sim-partido__uno${uno.pasaRz ? ' es-pasa' : ''}`}>
-          Real Zaragoza <b>{textoUno(uno)}</b> {rival} · {uno.pasaRz ? '¡El Real Zaragoza pasa! 🦁' : `Pasa el ${rival}`}
-        </p>
-      )}
 
       {res && (
         <>

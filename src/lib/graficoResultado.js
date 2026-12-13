@@ -15,7 +15,8 @@ const M = 48
 const ETIQUETA = { g: ['VICTORIA', '#1fbf6a', '#ffffff'], e: ['EMPATE', AMARILLO, AZUL_OSCURO], p: ['DERROTA', '#e5383b', '#ffffff'] }
 
 function etiquetaResultado(g, datos, y) {
-  const etiqueta = ETIQUETA[datos.resultado]
+  // datos.etiqueta: [texto, fondo, tinta] para poner otra (p. ej. «PASA EL REAL ZARAGOZA»).
+  const etiqueta = datos.etiqueta || ETIQUETA[datos.resultado]
   if (etiqueta) {
     const [t, fondo, tinta] = etiqueta
     g.font = `700 24px ${TEXTO}`

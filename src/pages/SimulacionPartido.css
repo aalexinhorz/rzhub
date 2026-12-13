@@ -1,0 +1,89 @@
+.simj { min-height: 100vh; background: linear-gradient(180deg, #011947, #002978); color: #fff; }
+.simj-contenedor { max-width: 720px; margin: 0 auto; padding: 96px 16px 48px; }
+.simj-eyebrow { margin: 0 0 14px; text-align: center; font-size: 13px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--rz-yellow, #ffd500); }
+
+.simj-marcador { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; padding: 22px 14px; border-radius: 18px; background: rgba(0, 0, 0, 0.25); border: 1px solid rgba(255, 255, 255, 0.1); }
+.simj-equipo { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; font-weight: 700; font-size: 15px; min-width: 0; }
+.simj-escudo { width: 72px; height: 72px; object-fit: contain; }
+.simj-centro { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.simj-goles { font-family: Humane, 'Arial Narrow', sans-serif; font-weight: 700; font-size: 96px; line-height: 0.9; display: flex; gap: 12px; }
+.simj-goles span { opacity: 0.5; }
+.simj-pen { font-size: 15px; font-weight: 700; color: var(--rz-yellow, #ffd500); }
+.simj-reloj { margin-top: 6px; padding: 4px 12px; border-radius: 999px; background: rgba(255, 255, 255, 0.1); font-weight: 800; font-variant-numeric: tabular-nums; font-size: 16px; }
+.simj-reloj.es-vivo { background: #e0262b; }
+.simj-reloj.es-vivo::before { content: '● '; animation: simj-latido 1s infinite; }
+@keyframes simj-latido { 50% { opacity: 0.2; } }
+.simj-parte { font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: rgba(255, 255, 255, 0.7); }
+
+.simj-barra { height: 4px; margin: 12px 4px 0; border-radius: 2px; background: rgba(255, 255, 255, 0.1); overflow: hidden; }
+.simj-barra i { display: block; height: 100%; background: var(--rz-yellow, #ffd500); transition: width 0.25s linear; }
+
+.simj-controles { display: flex; justify-content: center; gap: 8px; margin: 16px 0; }
+.simj-controles button { padding: 10px 16px; border: 0; border-radius: 10px; background: rgba(255, 255, 255, 0.12); color: #fff; font-weight: 800; font-size: 14px; cursor: pointer; }
+.simj-controles button.es-principal { background: var(--rz-yellow, #ffd500); color: #011947; }
+
+.simj-resultado { margin: 0 0 16px; padding: 14px; border-radius: 12px; text-align: center; font-weight: 800; font-size: 18px; background: rgba(255, 255, 255, 0.08); }
+.simj-resultado.es-pasa { background: var(--rz-yellow, #ffd500); color: #011947; }
+
+.simj-eventos { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.simj-ev { display: grid; grid-template-columns: 58px 1fr; gap: 10px; align-items: center; padding: 10px 12px; border-radius: 10px; background: rgba(255, 255, 255, 0.05); font-size: 15px; animation: simj-entra 0.35s ease; }
+.simj-ev__min { font-weight: 800; font-variant-numeric: tabular-nums; color: rgba(255, 255, 255, 0.75); }
+.simj-ev--info { background: transparent; color: rgba(255, 255, 255, 0.7); font-size: 14px; }
+.simj-ev--gol.simj-ev--rz { background: rgba(255, 213, 0, 0.2); border: 1px solid rgba(255, 213, 0, 0.5); }
+.simj-ev--gol.simj-ev--rival { background: rgba(255, 255, 255, 0.12); }
+@keyframes simj-entra { from { opacity: 0; transform: translateY(6px); } }
+
+.simj-nota { margin: 20px 0 0; font-size: 13px; line-height: 1.5; color: rgba(255, 255, 255, 0.6); }
+.simj-nota a { color: var(--rz-yellow, #ffd500); }
+
+@media (max-width: 480px) {
+  .simj-escudo { width: 52px; height: 52px; }
+  .simj-goles { font-size: 76px; }
+  .simj-equipo { font-size: 13px; }
+}
+
+.simj-modal { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(0, 0, 0, 0.75); }
+.simj-modal__caja { position: relative; width: min(440px, 100%); max-height: 100%; overflow: auto; padding: 16px; border-radius: 16px; background: #0a1730; }
+.simj-modal__lienzo { display: block; width: 100%; height: auto; border-radius: 10px; }
+.simj-modal__cerrar { position: absolute; top: 8px; right: 8px; z-index: 1; width: 34px; height: 34px; border: 0; border-radius: 50%; background: rgba(0, 0, 0, 0.6); color: #fff; font-size: 16px; cursor: pointer; }
+.simj-controles button:disabled { opacity: 0.5; }
+
+/* Pantalla de "simular partido" de los videojuegos: alineaciones a los lados y el campo en medio. */
+.simj-contenedor { max-width: 1180px; }
+.simj-pantalla { display: grid; grid-template-columns: 220px 1fr 220px; gap: 16px; align-items: start; margin-top: 16px; }
+.simj-campo { position: relative; border-radius: 12px; overflow: hidden; border: 1px solid rgba(255, 255, 255, 0.15); background: #0b2a6b; }
+.simj-campo__svg { display: block; width: 100%; height: auto; }
+.simj-campo .franja { fill: #0d2f78; }
+.simj-campo .franja--b { fill: #0b2a6b; }
+.simj-campo .lineas * { fill: none; stroke: rgba(255, 255, 255, 0.35); stroke-width: 0.3; }
+.simj-ficha { transition: transform 0.26s linear; }
+.simj-ficha circle { stroke: rgba(0, 0, 0, 0.35); stroke-width: 0.3; }
+.simj-ficha text { font-size: 2.2px; font-weight: 800; text-anchor: middle; font-family: Archivo, sans-serif; }
+.simj-ficha.es-rz circle { fill: #ffffff; }
+.simj-ficha.es-rz text { fill: #0045bf; }
+.simj-ficha.es-rival circle { fill: #1f3f9a; stroke: rgba(255, 255, 255, 0.6); }
+.simj-ficha.es-rival text { fill: #ffffff; }
+.simj-balon { fill: #ffd500; stroke: #011947; stroke-width: 0.3; transition: transform 0.26s linear; }
+.simj-campo__gol { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; background: rgba(1, 25, 71, 0.65); font-family: Humane, 'Arial Narrow', sans-serif; font-weight: 700; font-size: 72px; line-height: 1; color: #fff; animation: simj-entra 0.3s ease; }
+.simj-campo__gol.es-rz { color: var(--rz-yellow, #ffd500); }
+.simj-campo__gol span { font-family: Archivo, sans-serif; font-size: 18px; color: #fff; }
+
+.simj-xi { padding: 12px; border-radius: 12px; background: rgba(0, 0, 0, 0.2); }
+.simj-xi__titulo { margin: 0 0 8px; font-size: 12px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--rz-yellow, #ffd500); }
+.simj-xi ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 5px; }
+.simj-xi li { display: grid; grid-template-columns: 24px 1fr 46px; align-items: center; gap: 6px; font-size: 13px; }
+.simj-xi.es-derecha li { grid-template-columns: 46px 1fr 24px; }
+.simj-xi.es-derecha .simj-xi__dorsal { order: 3; }
+.simj-xi.es-derecha .simj-xi__nombre { order: 2; text-align: right; }
+.simj-xi.es-derecha .simj-xi__fisico { order: 1; }
+.simj-xi__dorsal { font-weight: 800; color: #9fb7ff; font-variant-numeric: tabular-nums; text-align: center; }
+.simj-xi__nombre { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.simj-xi__nombre em { font-style: normal; }
+.simj-xi__fisico { height: 4px; border-radius: 2px; background: rgba(255, 255, 255, 0.1); overflow: hidden; }
+.simj-xi__fisico i { display: block; height: 100%; background: #35d36a; transition: width 0.3s; }
+.simj-xi__fisico i.es-bajo { background: #f5a524; }
+
+@media (max-width: 860px) {
+  .simj-pantalla { grid-template-columns: 1fr 1fr; }
+  .simj-campo { grid-column: 1 / -1; order: -1; }
+}
