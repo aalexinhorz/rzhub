@@ -16,6 +16,7 @@ import {
 } from '../lib/partidoSeo'
 import { preguntasProximoPartido } from '../lib/seoPaginas'
 import SacaTuPrediccion from '../components/SacaTuPrediccion'
+import SimuladorPartido from '../components/SimuladorPartido'
 import EncuestaPasa from '../components/EncuestaPasa'
 import './Partido.css'
 
@@ -449,6 +450,7 @@ function TabPrevia({ p, previa, porraAbierta, onceProbable, onceRival, clasifica
         </Link>
       )}
       {p.competicion && /copa/i.test(p.competicion) && !p.finalizado && <EncuestaPasa partidoId={p.id} rival={p.rival} />}
+      {p.competicion && /copa/i.test(p.competicion) && !p.finalizado && <SimuladorPartido rival={p.rival} />}
       {prediccion && <PrediccionPartido prediccion={prediccion} p={p} />}
       {clasificacion && <ComoLlegan liga={clasificacion.liga} nombres={[local, visitante].map(sinComillas)} />}
       {clasificacion && <ClasificacionPrevia clasificacion={clasificacion} local={local} visitante={visitante} />}

@@ -27,7 +27,7 @@ const temaDe = datos => TEMAS[datos.tema] || TEMAS.claro
 // que en el tema claro se pintan sus blancos de azul oscuro (el león amarillo
 // se queda igual). Se guarda una copia por logo.
 const logosClaros = new WeakMap()
-function logoSobreClaro(logo) {
+export function logoSobreClaro(logo) {
   if (!hayImagen(logo)) return logo
   if (logosClaros.has(logo)) return logosClaros.get(logo)
   const c = document.createElement('canvas')

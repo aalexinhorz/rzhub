@@ -8,6 +8,7 @@ import GraficoSuperordenador from '../components/graficos/GraficoSuperordenador'
 import GraficoNoticia from '../components/graficos/GraficoNoticia'
 import GraficoCalendario from '../components/graficos/GraficoCalendario'
 import GraficoRankingJugadores from '../components/graficos/GraficoRankingJugadores'
+import GraficoMapaCalor from '../components/graficos/GraficoMapaCalor'
 import GraficoVersus from '../components/graficos/GraficoVersus'
 import GraficoRankingEquipos from '../components/graficos/GraficoRankingEquipos'
 import GraficoBarras from '../components/graficos/GraficoBarras'
@@ -79,6 +80,7 @@ const PLANTILLAS = [
   { id: 'barras', seccion: 'datos', label: 'Barras', boton: 'barras', desc: 'Ránking de hasta 8 equipos con barras por una métrica.', ayuda: 'Ránking de hasta 8 equipos a todo el ancho: la barra crece con el número. Elige cuál va en amarillo.' },
   { id: 'ranking-equipos', seccion: 'datos', label: 'Ránking equipos', boton: 'ránking', desc: 'Hasta 6 equipos con escudo y su número, con foto.', ayuda: 'Hasta 6 equipos con escudo y su número. Sube una foto para la derecha y arrástrala.' },
   { id: 'ranking-jugadores', seccion: 'datos', label: 'Ránking jugadores', boton: 'ránking', desc: 'Hasta 5 jugadores y su número, con foto.', ayuda: 'Elige hasta 5 jugadores y su número. Sube una foto para la derecha y arrástrala para encuadrarla.' },
+  { id: 'mapa-calor', seccion: 'datos', label: 'Mapa de calor', boton: 'mapa de calor', desc: 'Por dónde se movió un jugador en un partido.', ayuda: 'Elige el partido y el jugador: su mapa de calor sale solo sobre el campo, con sus minutos y su nota. Los datos son de SofaScore.' },
   { id: 'versus', seccion: 'datos', label: 'Versus', boton: 'versus', desc: 'Dos jugadores frente a frente con sus estadísticas.', ayuda: 'Dos jugadores frente a frente con sus estadísticas. Sube una foto para la derecha y arrástrala.' },
   { id: 'por-partido', seccion: 'datos', label: 'Por partido', boton: 'por partido', desc: 'Un valor por partido (minutos, goles, notas) con el escudo del rival.', ayuda: 'Hasta 8 filas con el escudo del rival y un valor grande (minutos, goles, notas…). Los minutos de un jugador se rellenan solos con las alineaciones guardadas. La foto va a la izquierda.' },
   { id: 'dato', seccion: 'datos', label: 'El dato', boton: 'dato', desc: 'Un número enorme con su explicación y una foto.', ayuda: 'Un número enorme con su etiqueta y una explicación (lo que va entre **asteriscos** sale en negrita). La foto va a la izquierda.' },
@@ -96,7 +98,7 @@ const EDITORES = {
   'rival': GraficoRival, 'previa': GraficoPrevia, 'porra': GraficoPorra, 'mi-prediccion': GraficoMiPrediccion, 'ganadores-porra': GraficoGanadoresPorra,
   'on-tour': GraficoOnTour, 'cara-a-cara': GraficoCaraACara, 'rival-copa': GraficoRivalCopa, 'sorteo-copa': GraficoSorteoCopa, 'convocatoria': GraficoConvocatoria,
   'finde': GraficoFinde, 'clasificacion': GraficoClasificacion, 'superordenador': GraficoSuperordenador, 'calendario': GraficoCalendario, 'estadisticas': GraficoEstadisticas,
-  'barras': GraficoBarras, 'ranking-equipos': GraficoRankingEquipos, 'ranking-jugadores': GraficoRankingJugadores, 'versus': GraficoVersus,
+  'barras': GraficoBarras, 'ranking-equipos': GraficoRankingEquipos, 'ranking-jugadores': GraficoRankingJugadores, 'mapa-calor': GraficoMapaCalor, 'versus': GraficoVersus,
   'por-partido': GraficoPorPartido, 'dato': GraficoDato, 'comparativa': GraficoComparativa, 'microobjetivos': GraficoMicroobjetivos, 'jugador': GraficoJugador, 'noticia': GraficoNoticia,
   'mercado': GraficoMercado, 'portada': GraficoPortada, 'carrusel': GraficoCarrusel, 'herramienta': GraficoHerramienta,
   'novedad': GraficoNovedad,
