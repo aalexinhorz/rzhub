@@ -181,12 +181,12 @@ export function dibujarMapaCalor(g, datos, recursos) {
     g.drawImage(recursos.foto, e.x, e.y, e.w, e.h)
     g.restore()
     // Degradado abajo: la foto (PNG/WebP sin fondo) se funde con el azul.
-    const d = g.createLinearGradient(0, 960, 0, z.y + z.h)
+    const d = g.createLinearGradient(0, 760, 0, z.y + z.h)
     d.addColorStop(0, 'rgba(0,39,114,0)')
-    d.addColorStop(0.75, 'rgba(0,39,114,0.92)')
+    d.addColorStop(0.3, 'rgba(0,39,114,0.85)'); d.addColorStop(0.55, 'rgba(0,39,114,0.97)')
     d.addColorStop(1, 'rgb(0,39,115)')
     g.fillStyle = d
-    g.fillRect(z.x, 960, z.w, z.y + z.h - 960)
+    g.fillRect(z.x, 760, z.w, z.y + z.h - 760)
     g.fillStyle = 'rgb(0,39,115)'
     g.fillRect(z.x, z.y + z.h - 1, z.w, ALTO - (z.y + z.h) + 1)
   }
