@@ -51,3 +51,24 @@ Si aparece alguien, hay que rellenarle la posición a mano (`PATCH .../players?n
 - Para plantillas menos conocidas: mejor sacar el HTML crudo de la ficha de plantilla de Transfermarkt (`transfermarkt.es/<club>/kader/verein/<id>/saison_id/<año>/plus/1`) y buscar los `title="Portero|Defensa|Centrocampista|Delantero"` junto a cada nombre. **No usar WebFetch (resumen con modelo pequeño) para esto** — en la práctica ha deformado nombres (p. ej. "Fernando Cabero" → "Calero", "Pablo Artaiza" → "Arriaza"), aunque en ese caso concreto el nombre real correcto SÍ era el que dio Transfermarkt (el usuario había escrito mal el apellido original). Verificar siempre el nombre exacto contra el HTML crudo, no contra el resumen.
 
 Credenciales de Supabase: ambos scripts (`sync_jugador.py` y `mercado.js`) leen `VITE_SUPABASE_URL`/`SUPABASE_SERVICE_KEY` de `.env.local` (raíz del repo, no se sube a git). Un colaborador nuevo solo necesita copiar ese archivo — sin tocar código. `sync_jugador.py` lo carga solo (no hace falta `--env-file`, a diferencia de los scripts de Node).
+
+## Caras de dibujo de Cabezones RZ (cabezones-caras.py)
+
+El juego `/cabezones` dibuja la cara de cada jugador a partir de rasgos sacados de su foto (tabla `cabezones_caras`, id `z<players.id>` / `r<rivales_plantilla.id>`). Sin rasgos, sale la foto. Después de añadir jugadores o plantillas rivales:
+
+```bash
+python3 -m venv .venv-caras && .venv-caras/bin/pip install opencv-python-headless numpy   # solo la primera vez
+.venv-caras/bin/python scripts/cabezones-caras.py            # nuevos, fotos cambiadas y los que fallaron
+.venv-caras/bin/python scripts/cabezones-caras.py --todos    # rehacer todos (tras cambiar el script)
+```
+
+- FotMob y Transfermarkt cortan (403/429) si se descargan cientos de fotos seguidas: si pasa, volver a lanzarlo más tarde (solo reintenta lo que falta). No falsear el User-Agent para saltarse el bloqueo.
+- Para arreglar a mano un rasgo mal detectado, rellenar `correcciones` (se aplica encima y el script nunca la pisa), p. ej. `update cabezones_caras set correcciones='{"barba":"nada"}' where id='r123'`. Valores: `barba` nada|sombra|perilla|completa, `bigote` true/false, `dientes` true/false, `pelo`/`piel`/`barbaColor` en hex.
+
+## Cómo trabajamos
+- Tú eres el líder. Cuidas la calidad, las buenas prácticas y la seguridad.
+- Para leer, buscar o resumir archivos usa el agente Explore (Haiku).
+- Para escribir código usa el agente implementer (Sonnet), siempre con un plan que yo haya aprobado.
+- Tú solo escribes código si implementer se queda dando vueltas y no puede pasar una barrera.
+- Antes de implementar algo grande, muéstrame el plan y espera mi OK.
+- Al terminar cada tarea, dame una tabla corta: qué agente hizo qué y con qué modelo.
