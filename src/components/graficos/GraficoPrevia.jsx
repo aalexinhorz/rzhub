@@ -53,12 +53,14 @@ export default function GraficoPrevia({ logo }) { // al cargar las fuentes cambi
   const jugadores = useJugadores(datos.rivalId || null) || []
   const [liga, setLiga] = useState([])
   const [imgs, setImgs] = useState({})
+  const [datosLiga, setDatosLiga] = useState({})
 
   // Clasificación y, si aún no hay rival elegido, el del próximo partido con
   // su jornada, fecha y estadio.
   useEffect(() => {
     supabase.from('liga_calendario').select('*').then(({ data }) => setLiga(data || []))
-    Promise.all([cargarProximoYUltimo(), supabase.from('rivales').select('id, nombre, estadio')]).then(([{ proximo }, { data }]) => {
+    Promise.all([cargarProximoYUltimo(), supabase.from('rivales').select('id, nombre, estadio, datos_liga')]).then(([{ proximo }, { data }]) => {
+      setDatosLiga(Object.fromEntries((data || []).filter(x => x.datos_liga).map(x => [x.id, x.datos_liga])))
       const r = proximo && (data || []).find(x => x.nombre === proximo.rival)
       if (!r) return
       const estadio = proximo.sede === 'local' ? ESTADIO_ZARAGOZA : limpiarEstadio(r.estadio)
@@ -72,11 +74,12 @@ export default function GraficoPrevia({ logo }) { // al cargar las fuentes cambi
 
   const nombreRival = sinComillas(rival?.nombre)
   // 20 equipos: se recalcula en cada render sin coste apreciable.
-  const equipo = !liga.length || !nombreRival ? null : (() => {
+  // Rivales de otra categoría (Copa): las cifras de su liga, puestas a mano en rivales.datos_liga.
+  const equipo = (!liga.length || !nombreRival ? null : (() => {
     const tabla = calcularClasificacion(liga)
     const i = tabla.findIndex(t => sinComillas(t.equipo) === nombreRival)
     return i < 0 ? null : { ...tabla[i], pos: i + 1 }
-  })()
+  })()) || datosLiga[datos.rivalId] || null
 
   // Imágenes: escudo del rival, fotos de goleadores, bajas y jugador a seguir.
   const claveImgs = JSON.stringify([rival?.nombre, datos.goleadores.map(x => x.jugadorId), datos.bajas.map(x => x.jugadorId), datos.aSeguir.jugadorId, jugadores.length])

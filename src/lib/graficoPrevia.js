@@ -107,7 +107,7 @@ export function dibujarGraficoPrevia(g, datos, recursos) {
     const t = ajustar(g, aSeguir, x => `700 ${x}px ${TITULOS}`, 150, zona.w - 2 * M + 8, 60)
     texto(g, aSeguir, zona.x + M - 4, ALTO - 62, `700 ${t}px ${TITULOS}`, '#ffffff')
     g.font = `700 ${t}px ${TITULOS}`
-    const alto = g.measureText(aSeguir).actualBoundingBoxAscent
+    const alto = g.measureText('H').actualBoundingBoxAscent
     const yEtiqueta = ALTO - 62 - alto - 22
     // Pastilla editable ("A seguir" por defecto; vacía, no sale).
     const pastilla = (datos.pastillaSeguir ?? 'A seguir').toUpperCase()

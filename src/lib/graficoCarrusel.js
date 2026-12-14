@@ -266,7 +266,7 @@ export function dibujarCierreCarrusel(g, diapo, recursos) {
   let tt = 430
   g.font = `700 ${tt}px ${TITULOS}`
   while (tt > 120 && g.measureText(titulo).width > ANCHO - 2 * M) { tt -= 6; g.font = `700 ${tt}px ${TITULOS}` }
-  const capT = titulo ? g.measureText(titulo).actualBoundingBoxAscent : 0
+  const capT = titulo ? g.measureText('H').actualBoundingBoxAscent : 0
   g.font = `700 46px ${TEXTO}`
   const lineasTexto = diapo.texto ? partir(g, diapo.texto, 640).slice(0, 3) : []
   const hPastilla = 86

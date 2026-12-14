@@ -82,7 +82,7 @@ export function dibujarGraficoPortada(g, datos, recursos) {
     const w = g.measureText(p).width + 44
     if ('letterSpacing' in g) g.letterSpacing = '0px'
     g.font = `700 ${t}px ${TITULOS}`
-    const alto = titulo ? g.measureText(titulo).actualBoundingBoxAscent : 0
+    const alto = titulo ? g.measureText('H').actualBoundingBoxAscent : 0
     const yP = titulo ? yTitulo - alto - 30 - 46 : 60
     g.fillStyle = AMARILLO
     g.beginPath()

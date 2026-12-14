@@ -106,7 +106,7 @@ export function dibujarGraficoMercado(g, datos, recursos) {
   if (apellido) {
     const t = ajustar(g, apellido, fuenteTitulo, 250, anchoNombre, 60)
     g.font = fuenteTitulo(t)
-    altoApellido = g.measureText(apellido).actualBoundingBoxAscent
+    altoApellido = g.measureText('H').actualBoundingBoxAscent
     texto(g, apellido, MARGEN, baseApellido, fuenteTitulo(t), '#ffffff')
   }
   if (nombre) {
@@ -135,7 +135,7 @@ export function dibujarGraficoMercado(g, datos, recursos) {
   if (operacion) {
     const t = ajustar(g, operacion, fuenteTitulo, 212, ANCHO_PANEL, 70)
     g.font = fuenteTitulo(t)
-    const cap = g.measureText(operacion).actualBoundingBoxAscent
+    const cap = g.measureText('H').actualBoundingBoxAscent
     texto(g, operacion, X - 4, 228 + cap, fuenteTitulo(t), AMARILLO)
     yDespues = 228 + cap
   }

@@ -35,8 +35,9 @@ export function dibujarGraficoPartido(g, datos, recursos) {
   if (titulo) {
     const t = ajustar(g, titulo, x => `700 ${x}px ${TITULOS}`, 178, ANCHO - 2 * (31 + lado + 16), 70)
     g.font = `700 ${t}px ${TITULOS}`
-    // Centrado en vertical con las casillas.
-    const alto = g.measureText(titulo).actualBoundingBoxAscent
+    // Centrado en vertical con las casillas, con la altura de una mayúscula
+    // sin tilde: si no, una Á o É sube la medida y baja todo el texto.
+    const alto = g.measureText('H').actualBoundingBoxAscent
     texto(g, titulo, ANCHO / 2, 127 + lado / 2 + alto / 2, `700 ${t}px ${TITULOS}`, AMARILLO, 'center')
   }
 

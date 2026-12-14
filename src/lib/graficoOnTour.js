@@ -195,7 +195,7 @@ export function dibujarGraficoOnTour(g, datos, recursos) {
   if (ciudad) {
     const t = ajustar(g, ciudad, x => `700 ${x}px ${TITULOS}`, 250, ANCHO - 2 * M - ladoEscudo - 30, 90)
     g.font = `700 ${t}px ${TITULOS}`
-    const alto = g.measureText(ciudad).actualBoundingBoxAscent
+    const alto = g.measureText('H').actualBoundingBoxAscent
     g.save()
     g.shadowColor = 'rgba(0,0,0,0.35)'
     g.shadowBlur = 24

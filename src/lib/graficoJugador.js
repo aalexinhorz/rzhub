@@ -78,7 +78,7 @@ export function dibujarGraficoJugador(g, datos, recursos) {
   if (nombre) {
     const t = ajustar(g, nombre, x => `700 ${x}px ${TITULOS}`, 240, anchoTexto, 70)
     g.font = `700 ${t}px ${TITULOS}`
-    altoNombre = g.measureText(nombre).actualBoundingBoxAscent
+    altoNombre = g.measureText('H').actualBoundingBoxAscent
     texto(g, nombre, xTexto - 4, baseNombre, `700 ${t}px ${TITULOS}`, '#ffffff')
   }
   if (datos.etiqueta) {

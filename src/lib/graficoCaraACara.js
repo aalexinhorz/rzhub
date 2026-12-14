@@ -163,7 +163,7 @@ export function dibujarCaraACara(g, datos, recursos) {
   let tam = 170
   g.font = `700 ${tam}px ${TITULOS}`
   while (tam > 60 && g.measureText(titulo).width > ANCHO - M * 2 - 300) { tam -= 4; g.font = `700 ${tam}px ${TITULOS}` }
-  const cap = g.measureText(titulo).actualBoundingBoxAscent
+  const cap = g.measureText('H').actualBoundingBoxAscent
   texto(g, titulo, ANCHO / 2, yTitulo + 62 + cap / 2, `700 ${tam}px ${TITULOS}`, '#ffffff', 'center')
   const n = { g: 0, e: 0, p: 0 }
   partidos.forEach(p => { n[resultadoDe(p)]++ })
