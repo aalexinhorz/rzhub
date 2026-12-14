@@ -58,7 +58,7 @@ const SECCIONES = [
   { id: 'redes', titulo: 'Noticias y redes', icono: 'megafono' },
 ]
 const PLANTILLAS = [
-  { id: 'siguenos', seccion: 'partido', label: '¡Síguenos!', boton: 'síguenos', desc: 'El cierre del carrusel, suelto: pide que sigan a RZ Hub.', ayuda: 'La diapositiva «¡Síguenos!» del carrusel para usarla sola. Cambia los textos si quieres y, si te apetece, pon una foto de fondo (se tiñe de azul).' },
+  { id: 'siguenos', seccion: 'partido', label: '¡Síguenos!', boton: 'síguenos', desc: 'La imagen «¡Síguenos!» de RZ Hub, lista para descargar.', ayuda: 'Imagen ya terminada: descárgala o compártela tal cual.' },
   { id: 'resultado', seccion: 'partido', label: 'Final de partido', boton: 'resultado', desc: 'El marcador y los goleadores de un partido jugado, sobre una foto.', ayuda: 'Elige un partido jugado y se rellena solo (equipos, marcador, goleadores del Real Zaragoza, competición). Sube la foto y arrástrala.' },
   { id: 'notas-partido', seccion: 'partido', label: 'Las notas', boton: 'notas', desc: 'Para abrir la votación de las notas de un partido.', ayuda: 'Para abrir las notas de un partido jugado: el marcador y los escudos salen solos (la caja del rival coge el color de su escudo). Sube la foto y arrástrala.' },
   { id: 'horario', seccion: 'partido', label: 'Horario', boton: 'horario', desc: 'Día y hora confirmados del próximo partido, en casa o fuera.', ayuda: 'Horario confirmado del partido: día y hora en grande. Sale solo la versión en casa (estadio y lema) o fuera (km y ruta desde Zaragoza). Sube una foto y arrástrala.' },
