@@ -1,4 +1,29 @@
-.simj { min-height: 100vh; background: linear-gradient(180deg, #011947, #002978); color: #fff; }
+.simj { position: relative; isolation: isolate; min-height: 100vh; background: #060d1a; color: #fff; }
+/* Mismo fondo que la Porra (.porra-atmosphere en Porra.css): foto del
+   estadio y su degradado, que acaba en el #060d1a de .simj. La página
+   crece con los eventos del partido, así que las capas no cubren todo:
+   tienen la altura que mide .porra-atmosphere en cada ancho (unos 940px
+   en escritorio, 1550 en tablet, 1425 en móvil). Con la misma caja, el
+   "cover" recorta y amplía la foto igual que en la Porra, y no se
+   reescala mientras se va llenando la lista de eventos. */
+.simj::before,
+.simj::after {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 940px;
+  z-index: -1;
+  pointer-events: none;
+}
+.simj::before {
+  background: url('/images/estadio-comunidad.webp') center 32% / cover no-repeat;
+  filter: saturate(0.95) contrast(0.97);
+}
+.simj::after {
+  background: linear-gradient(180deg, rgba(6, 12, 26, 0.62) 0%, rgba(9, 30, 70, 0.52) 12%, rgba(13, 68, 145, 0.4) 26%, rgba(13, 68, 145, 0.32) 42%, rgba(7, 16, 34, 0.84) 66%, #060d1a 100%);
+}
+@media (max-width: 1024px) { .simj::before, .simj::after { height: 1550px; } }
+@media (max-width: 640px) { .simj::before, .simj::after { height: 1425px; } }
 .simj-contenedor { max-width: 720px; margin: 0 auto; padding: 96px 16px 48px; }
 .simj-eyebrow { margin: 0 0 14px; text-align: center; font-size: 13px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--rz-yellow, #ffd500); }
 
