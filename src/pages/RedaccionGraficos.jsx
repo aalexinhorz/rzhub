@@ -2,6 +2,7 @@ import { createElement, useEffect, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import useAuth from '../hooks/useAuth'
 import SEO from '../components/SEO'
+import SolicitudesUnete from '../components/graficos/SolicitudesUnete'
 import GraficoEstadisticas from '../components/graficos/GraficoEstadisticas'
 import GraficoClasificacion from '../components/graficos/GraficoClasificacion'
 import GraficoSuperordenador from '../components/graficos/GraficoSuperordenador'
@@ -141,11 +142,24 @@ export default function RedaccionGraficos() {
   if (loading || !user || !profile?.es_redactor) return <div className="graficos-page" />
   const actual = PLANTILLAS.find(p => p.id === params.get('plantilla'))
   const vistaPartidos = params.get('vista') === 'partidos'
+  const vistaSolicitudes = params.get('vista') === 'solicitudes'
 
   return (
     <div className="graficos-page">
       <SEO title="Gráficos | RZ Hub" description="Herramienta interna de gráficos." path="/redaccion-graficos" noindex />
-      {vistaPartidos ? (
+      {vistaSolicitudes ? (
+        <>
+          <div className="graficos-cabecera">
+            <button type="button" className="graficos-volver" onClick={volver}>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg>
+              Gráficos
+            </button>
+            <h1>Solicitudes para unirse</h1>
+            <p>La gente que ha dejado su contacto en rzhub.es/unete para colaborar. Marca como revisadas las que ya hayas contestado.</p>
+          </div>
+          <SolicitudesUnete />
+        </>
+      ) : vistaPartidos ? (
         <>
           <div className="graficos-cabecera">
             <button type="button" className="graficos-volver" onClick={volver}>
@@ -165,6 +179,7 @@ export default function RedaccionGraficos() {
             <h1>Gráficos</h1>
             <p>Elige una plantilla, rellénala y descárgala lista para redes (1080×1350).</p>
             <button type="button" className="graficos-volver graficos-partidos-link" onClick={() => { setParams({ vista: 'partidos' }); window.scrollTo(0, 0) }}>📅 Partidos y horarios</button>
+            <button type="button" className="graficos-volver graficos-partidos-link" onClick={() => { setParams({ vista: 'solicitudes' }); window.scrollTo(0, 0) }}>🙋 Solicitudes para unirse</button>
           </header>
           {SECCIONES.map(sec => (
             <section key={sec.id} className="graficos-seccion" aria-labelledby={`graficos-sec-${sec.id}`}>

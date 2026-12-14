@@ -24,6 +24,7 @@ const RedaccionFotos = lazy(() => import('./pages/RedaccionFotos'))
 const RedaccionGraficos = lazy(() => import('./pages/RedaccionGraficos'))
 const Calendario = lazy(() => import('./pages/Calendario'))
 const Contacto = lazy(() => import('./pages/Contacto'))
+const Unete = lazy(() => import('./pages/Unete'))
 const Porra = lazy(() => import('./pages/Porra'))
 const Mercado = lazy(() => import('./pages/Mercado'))
 const Tools = lazy(() => import('./pages/Tools'))
@@ -96,6 +97,7 @@ export default function App() {
               redirect por enlaces antiguos que ya apunten a /rumores. */}
           <Route path="/rumores" element={<Navigate to="/noticias" replace />} />
           <Route path="/contacto" element={<Contacto />} />
+          <Route path="/unete" element={<Unete />} />
           <Route path="/porra" element={<Porra />} />
           <Route path="/mercado" element={<Mercado />} />
           <Route path="/herramientas" element={<Tools />} />

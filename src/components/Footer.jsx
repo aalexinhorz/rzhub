@@ -60,6 +60,7 @@ export default function Footer() {
               { l: 'Noticias', href: '/noticias' },
               { l: 'Eventos', href: '/calendario' },
               { l: 'Ranking', href: '/tierlist' },
+              { l: 'Únete a RZ Hub', href: '/unete' },
             ].map(({ l, href }, i) => (
               <Link key={i} to={href} style={{ display: 'block', fontSize: 'var(--text-xs)', color: 'rgba(255,255,255,0.40)', padding: '3px 0', cursor: 'pointer', textDecoration: 'none' }}
                 onMouseEnter={e => e.target.style.color = 'rgba(255,255,255,0.75)'}
