@@ -455,7 +455,6 @@ function TabPrevia({ p, previa, porraAbierta, onceProbable, onceRival, clasifica
       {clasificacion && <ComoLlegan liga={clasificacion.liga} nombres={[local, visitante].map(sinComillas)} />}
       {clasificacion && <ClasificacionPrevia clasificacion={clasificacion} local={local} visitante={visitante} />}
       {onceProbable && <OnceProbable lineup={onceProbable} titulo={onceRival ? 'Once probable del Real Zaragoza' : 'Once probable'} />}
-      {onceRival && <OnceProbable lineup={onceRival} titulo={`Once probable del ${p.rival}`} conBoton={false} />}
       <OpinionAficion partido={p} titulo={p.finalizado ? 'Qué pronosticó la afición' : 'Pronóstico de la afición'} minimo={1} />
       {previa && (
         <div>
@@ -507,7 +506,7 @@ function TileEnfrentamiento({ h, rivalNombre, escudoRival }) {
   )
 }
 
-function TabRival({ p, rival, historial, escudoRival }) {
+function TabRival({ p, rival, historial, escudoRival, onceRival }) {
   const v = historial.filter(h => h.goles_zaragoza > h.goles_rival).length
   const e = historial.filter(h => h.goles_zaragoza === h.goles_rival).length
   const d = historial.filter(h => h.goles_zaragoza < h.goles_rival).length
@@ -523,6 +522,8 @@ function TabRival({ p, rival, historial, escudoRival }) {
           {rival?.historia && <p className="mc-rival__historia">{rival.historia}</p>}
         </div>
       </div>
+
+      {onceRival && <OnceProbable lineup={onceRival} titulo={`Once probable del ${p.rival}`} conBoton={false} />}
 
       <section>
         <h3 className="mc-subtitulo">Cara a cara</h3>
@@ -823,7 +824,7 @@ export default function Partido({ slugForzado, modoProximo = false }) {
             {pestana === 'once' && <TabOnce p={p} jugadores={jugadores} notas={notas} />}
             {pestana === 'previa' && <TabPrevia p={p} previa={previa} porraAbierta={porraAbierta} onceProbable={onceProbable} onceRival={onceRival} clasificacion={clasificacion} prediccion={prediccion} />}
             {pestana === 'notas' && <TabNotas notas={notas} jugadores={jugadores} />}
-            {pestana === 'rival' && <TabRival p={p} rival={rival} historial={historial} escudoRival={escudoRival} />}
+            {pestana === 'rival' && <TabRival p={p} rival={rival} historial={historial} escudoRival={escudoRival} onceRival={onceRival} />}
           </div>
 
           <aside className="mc-lateral">
