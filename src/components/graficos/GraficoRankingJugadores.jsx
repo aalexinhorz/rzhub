@@ -90,7 +90,14 @@ export default function GraficoRankingJugadores({ logo, fuentesListas }) {
           <p className="graficos-nota">Pone el título y los jugadores con su número; luego puedes cambiar lo que quieras.</p>
         </fieldset>
         <fieldset>
-          <legend>Jugadores (el primero, en amarillo)</legend>
+          <legend>Jugadores</legend>
+          <label className="graficos-campo">
+            En amarillo
+            <select value={datos.destacada ?? -1} onChange={e => cambiar({ destacada: Number(e.target.value) })}>
+              <option value={-1}>Ninguno</option>
+              {datos.filas.map((f, i) => (f.nombre || f.nombre) && <option key={i} value={i}>{f.nombre || f.nombre}</option>)}
+            </select>
+          </label>
           {datos.filas.map((f, i) => (
             <div className="graficos-stat" key={i}>
               <SelectorJugador

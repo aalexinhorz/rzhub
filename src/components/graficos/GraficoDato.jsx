@@ -3,6 +3,7 @@ import { contextoGrafico, ESCALA, slug } from '../../lib/graficosComun'
 import { ANCHO, ALTO, ZONA_FOTO, dibujarGraficoDato } from '../../lib/graficoDatoJugador'
 import { leerLocal, useFotoArrastrable, useGuardarLocal } from '../../lib/graficosHooks'
 import AccionesGrafico from './AccionesGrafico'
+import { RellenarCifra } from './DesdeDatos'
 import { CampoFoto } from './comunes'
 
 // Plantilla "El dato": un número enorme con su etiqueta y una explicación
@@ -44,6 +45,7 @@ export default function GraficoDato({ logo }) { // al cargar las fuentes cambia 
         <AccionesGrafico canvasRef={canvasRef} nombreArchivo={`rzhub-dato-${slug(`${datos.numero} ${datos.etiqueta}`)}.jpg`} />
       </div>
       <form className="graficos-form" onSubmit={e => e.preventDefault()}>
+        <RellenarCifra onRellenar={r => cambiar({ numero: r.numero, etiqueta: r.etiqueta })} />
         <fieldset>
           <legend>El dato</legend>
           <div className="graficos-fila">

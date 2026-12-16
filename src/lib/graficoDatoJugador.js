@@ -160,7 +160,12 @@ export function dibujarGraficoPorPartido(g, datos, recursos) {
     g.font = `700 ${tt}px ${TITULOS}`
     const centro = M + g.measureText(titulo).width / 2
     const ts = ajustar(g, datos.subtitulo.toUpperCase(), n => `500 ${n}px ${TEXTO}`, 30, PANEL - 2 * M, 18)
-    texto(g, datos.subtitulo.toUpperCase(), centro, 280, `500 ${ts}px ${TEXTO}`, t.tinta, 'center', '-0.5px')
+    // Con un título corto ("xG") el centro queda muy a la izquierda: que
+    // el subtítulo no se salga del panel.
+    g.font = `500 ${ts}px ${TEXTO}`
+    const mitad = g.measureText(datos.subtitulo.toUpperCase()).width / 2
+    const cx = Math.max(M + mitad, Math.min(centro, PANEL - M - mitad))
+    texto(g, datos.subtitulo.toUpperCase(), cx, 280, `500 ${ts}px ${TEXTO}`, t.tinta, 'center', '-0.5px')
   }
 
   const filas = (datos.filas || []).filter(f => f.texto || f.valor).slice(0, 8)

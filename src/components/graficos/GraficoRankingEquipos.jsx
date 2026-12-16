@@ -4,6 +4,7 @@ import { cargarImagen, contextoGrafico, ESCALA, escudoDe, slug } from '../../lib
 import { ANCHO, ALTO, dibujarRankingEquipos, zonaFotoRecta } from '../../lib/graficoListas'
 import { leerLocal, useFotoArrastrable, useGuardarLocal } from '../../lib/graficosHooks'
 import AccionesGrafico from './AccionesGrafico'
+import { RellenarEquipos } from './DesdeDatos'
 import { CampoDisposicion, CampoFoto, CamposTexto } from './comunes'
 
 // Plantilla "Ránking de equipos": hasta 6 equipos con escudo y su número.
@@ -47,9 +48,17 @@ export default function GraficoRankingEquipos({ logo, fuentesListas }) {
         <AccionesGrafico canvasRef={canvasRef} nombreArchivo={`rzhub-ranking-${slug(datos.titulo)}.jpg`} />
       </div>
       <form className="graficos-form" onSubmit={e => e.preventDefault()}>
+        <RellenarEquipos cantidad={6} onRellenar={(filas, iRZ, st) => setDatos(d => ({ ...d, filas: [...filas, ...Array.from({ length: 6 - filas.length }, () => ({ ...FILA }))], destacada: iRZ, titulo: st.label }))} />
         <CamposTexto datos={datos} cambiar={cambiar} ayudaExplicacion="Equipos del grupo con mejor racha de victorias en liga." />
         <fieldset>
-          <legend>Equipos (el primero, en amarillo)</legend>
+          <legend>Equipos</legend>
+          <label className="graficos-campo">
+            En amarillo
+            <select value={datos.destacada ?? -1} onChange={e => cambiar({ destacada: Number(e.target.value) })}>
+              <option value={-1}>Ninguno</option>
+              {datos.filas.map((f, i) => (f.nombre || f.equipo) && <option key={i} value={i}>{f.nombre || f.equipo}</option>)}
+            </select>
+          </label>
           <datalist id="graficos-equipos-ranking">{EQUIPOS.map(e => <option key={e} value={e} />)}</datalist>
           {datos.filas.map((f, i) => (
             <div className="graficos-fila" key={i}>

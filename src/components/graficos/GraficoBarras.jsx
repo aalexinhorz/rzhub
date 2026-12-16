@@ -4,6 +4,7 @@ import { cargarImagen, contextoGrafico, ESCALA, escudoDe, slug } from '../../lib
 import { ANCHO, ALTO, dibujarBarras } from '../../lib/graficoBarras'
 import { leerLocal, useEquiposGraficos, useGuardarLocal } from '../../lib/graficosHooks'
 import AccionesGrafico from './AccionesGrafico'
+import { RellenarEquipos } from './DesdeDatos'
 
 // Plantilla "Barras": ránking de hasta 8 equipos a todo el ancho, con la
 // barra más larga cuanto mayor es el número. Una fila puede ir en amarillo.
@@ -69,6 +70,7 @@ export default function GraficoBarras({ logo, fuentesListas }) {
         <AccionesGrafico canvasRef={canvasRef} nombreArchivo={`rzhub-${slug(datos.titulo)}.jpg`} />
       </div>
       <form className="graficos-form" onSubmit={e => e.preventDefault()}>
+        <RellenarEquipos cantidad={8} onRellenar={(filas, iRZ, st) => setDatos(d => ({ ...d, filas: [...filas, ...Array.from({ length: 8 - filas.length }, () => ({ ...FILA }))], destacada: iRZ, titulo: st.label }))} />
         <fieldset>
           <legend>Texto</legend>
           <label className="graficos-campo">Arriba (pequeño)<input value={datos.cabecera} onChange={e => cambiar({ cabecera: e.target.value })} /></label>

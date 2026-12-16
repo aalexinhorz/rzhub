@@ -109,7 +109,7 @@ function base(g, datos, recursos, opciones = {}) {
   if (titulo) {
     ajustar(g, titulo, t => `700 ${t}px ${TITULOS}`, 150, LIMITE_IZQ - M + 10, 60)
     g.fillStyle = '#ffffff'
-    // En el versus, centrado sobre el panel; en los ránkings, a la izquierda.
+    // Centrado sobre el panel en el versus y el ránking de jugadores; si no, a la izquierda.
     g.textAlign = opciones.tituloCentrado ? 'center' : 'left'
     g.fillText(titulo, opciones.tituloCentrado ? centro : M - 4, 236)
   }
@@ -211,20 +211,22 @@ export function dibujarRankingJugadores(g, datos, recursos) {
   g.imageSmoothingEnabled = true
   g.imageSmoothingQuality = 'high' // logos y fotos reducidos sin dientes de sierra
   g.save()
-  base(g, datos, recursos)
-  const filas = (datos.filas || []).filter(f => f.nombre || f.valor).slice(0, 5)
+  base(g, datos, recursos, { tituloCentrado: true }) // título centrado, como el subtítulo
+  // Con su índice original: el de los recursos y el de la fila en amarillo
+  // (datos.destacada, la que se elija; -1, ninguna).
+  const filas = (datos.filas || []).map((f, k) => ({ ...f, k })).filter(f => f.nombre || f.valor).slice(0, 5)
   const y0 = 326
   const alto = Math.min(176, (FIN_LISTA - y0) / filas.length)
   const hTarjeta = alto - 14
   const wTarjeta = hTarjeta / proporcionTarjeta
   filas.forEach((f, i) => {
     const y = y0 + i * alto
-    tarjeta(g, M, y, wTarjeta, { ...recursos.filas?.[i], nombre: f.nombre }, { nombreGrande: 1.5 })
+    tarjeta(g, M, y, wTarjeta, { ...recursos.filas?.[f.k], nombre: f.nombre }, { nombreGrande: 1.5 })
     const valor = String(f.valor || '')
     const tam = ajustar(g, valor, t => `700 ${t}px ${TITULOS}`, Math.min(200, hTarjeta * 1.2), LIMITE_IZQ - (M + wTarjeta + 40), 40)
     g.font = `700 ${tam}px ${TITULOS}`
     const cap = g.measureText(valor || '0').actualBoundingBoxAscent
-    texto(g, valor, M + wTarjeta + 44, y + hTarjeta / 2 + cap / 2, `700 ${tam}px ${TITULOS}`, i === 0 ? AMARILLO : '#ffffff')
+    texto(g, valor, M + wTarjeta + 44, y + hTarjeta / 2 + cap / 2, `700 ${tam}px ${TITULOS}`, f.k === datos.destacada ? AMARILLO : '#ffffff')
   })
   g.restore()
 }
@@ -292,14 +294,15 @@ export function dibujarRankingEquipos(g, datos, recursos) {
   g.imageSmoothingQuality = 'high' // logos y fotos reducidos sin dientes de sierra
   g.save()
   base(g, datos, recursos)
-  const filas = (datos.filas || []).filter(f => f.nombre || f.valor).slice(0, 6)
+  const filas = (datos.filas || []).map((f, k) => ({ ...f, k })).filter(f => f.nombre || f.valor).slice(0, 6)
   // Filas calcadas de "Por partido" (barra que se desvanece, escudo en su
-  // recuadro oscuro y número grande), un poco más altas; la primera, en amarillo.
+  // recuadro oscuro y número grande), un poco más altas; en amarillo, la que
+  // se elija (datos.destacada; -1, ninguna).
   const y0 = 330
   const alto = 100, hueco = 19
   filas.forEach((f, i) => filaEscudo(g, {
     x: M, y: y0 + i * (alto + hueco), ancho: LIMITE_IZQ - M - 8, alto,
-    escudo: recursos.filas?.[i]?.escudo, texto: f.nombre, valor: f.valor, destacada: i === 0, colorValor: i === 0 ? AMARILLO : '#ffffff',
+    escudo: recursos.filas?.[f.k]?.escudo, texto: f.nombre, valor: f.valor, destacada: f.k === datos.destacada, colorValor: f.k === datos.destacada ? AMARILLO : '#ffffff',
   }))
   g.restore()
 }

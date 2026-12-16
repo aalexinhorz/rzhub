@@ -15,8 +15,11 @@ export async function cargarFuentes() {
   try {
     await Promise.all([
       document.fonts.load(`700 200px ${FUENTE_TITULOS}`),
+      document.fonts.load(`300 24px ${FUENTE_TEXTO}`),
+      document.fonts.load(`500 24px ${FUENTE_TEXTO}`),
       document.fonts.load(`600 24px ${FUENTE_TEXTO}`),
       document.fonts.load(`700 24px ${FUENTE_TEXTO}`),
+      document.fonts.load(`800 24px ${FUENTE_TEXTO}`),
     ])
   } catch { /* se dibuja con la fuente de reserva */ }
 }

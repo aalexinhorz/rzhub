@@ -3,6 +3,7 @@ import { cargarImagen, contextoGrafico, ESCALA, escudoDe, slug, urlParaCanvas } 
 import { ANCHO, ALTO, COLORES, ZONA_FOTO, dibujarComparativa } from '../../lib/graficoComparativa'
 import { leerLocal, useEquiposGraficos, useFotoArrastrable, useGuardarLocal, useJugadores } from '../../lib/graficosHooks'
 import AccionesGrafico from './AccionesGrafico'
+import { RellenarCifra } from './DesdeDatos'
 import { CampoFoto } from './comunes'
 
 // Plantilla "Comparativa": dos cifras enfrentadas (jugador contra jugador,
@@ -118,6 +119,13 @@ export default function GraficoComparativa({ logo }) { // al cargar las fuentes 
   const campo = (clave, etiqueta, placeholder) => (
     <label className="graficos-campo">{etiqueta}<input value={datos[clave]} placeholder={placeholder} onChange={e => cambiar({ [clave]: e.target.value })} /></label>
   )
+  // Un lado desde los datos: la cifra, la estadística en la línea, los
+  // minutos o partidos al lado y la imagen (tarjeta del jugador o escudo).
+  const desdeDatos = lado => r => cambiar({ [lado]: {
+    ...datos[lado], numero: r.numero, linea: r.etiqueta, detalle: r.detalle,
+    ...(r.playerId ? { imagen: 'jugador', equipoJugador: 'real-zaragoza', jugadorId: `z${r.playerId}`, pastilla: datos[lado].pastilla || r.nombre }
+      : { imagen: 'escudo', equipo: r.equipo, pastilla: datos[lado].pastilla || r.nombre }),
+  } })
   const intercambiar = () => cambiar({ izq: datos.der, der: datos.izq })
 
   return (
@@ -136,6 +144,8 @@ export default function GraficoComparativa({ logo }) { // al cargar las fuentes 
           {campo('nota', 'Nota al pie (opcional)', 'Datos de BeSoccer')}
           <button type="button" className="graficos-mini-boton" onClick={intercambiar}>⇄ Cambiar los lados</button>
         </fieldset>
+        <RellenarCifra titulo="Rellenar la izquierda con datos" boton="Rellenar la izquierda" onRellenar={desdeDatos('izq')} />
+        <RellenarCifra titulo="Rellenar la derecha con datos" boton="Rellenar la derecha" onRellenar={desdeDatos('der')} />
         <CamposLado titulo="Izquierda" d={datos.izq} cambiar={izq => cambiar({ izq })} equipos={equipos} jugadores={jugadoresIzq} />
         <CamposLado titulo="Derecha" d={datos.der} cambiar={der => cambiar({ der })} equipos={equipos} jugadores={jugadoresDer} />
         <CampoFoto foto={foto} retoque={retoque} elegirFoto={elegirFoto} ajuste={datos.ajusteFoto} setAjuste={setAjuste} credito={datos.credito} onCredito={credito => cambiar({ credito })} />

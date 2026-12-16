@@ -3,13 +3,16 @@ import { supabase } from '../../hooks/useAuth'
 import { cargarImagen, contextoGrafico, ESCALA, escudoDe, slug } from '../../lib/graficosComun'
 import { ANCHO, ALTO, ZONA_FOTO, dibujarGraficoPorPartido } from '../../lib/graficoDatoJugador'
 import { leerLocal, useEquiposGraficos, useFotoArrastrable, useGuardarLocal } from '../../lib/graficosHooks'
+import { formatoValor, statJugador, useDatosGraficos, valorEnPartido } from '../../lib/datosGraficos'
 import AccionesGrafico from './AccionesGrafico'
+import { SelectStatJugador } from './DesdeDatos'
 import { CampoFoto } from './comunes'
 
 // Plantilla "Por partido": hasta 8 filas con el escudo del rival, "VS RIVAL"
 // y un valor grande (minutos, goles, nota…). Los minutos de un jugador del
 // Real Zaragoza se pueden rellenar solos con las alineaciones guardadas
-// (desde la jornada 9); el resto se escribe a mano.
+// (desde la jornada 9) y cualquier estadística de Flashscore partido a
+// partido; o se escribe a mano.
 const FILA = { rival: '', texto: '', valor: '' }
 const INICIAL = {
   tema: 'claro', titulo: 'Minutos jugados', subtitulo: '', sufijo: "'", seccion: 'Ránking', nota: '',
@@ -83,22 +86,35 @@ export default function GraficoPorPartido({ logo }) { // al cargar las fuentes c
 
   const cambiarFila = (i, c) => cambiar({ filas: datos.filas.map((f, j) => (j === i ? { ...f, ...c } : f)) })
 
-  // Minutos del jugador en los últimos 8 partidos jugados (del más antiguo al último).
-  const rellenarMinutos = async () => {
+  // Una estadística del jugador en los últimos 8 partidos jugados (del más
+  // antiguo al último). Los minutos salen de la alineación guardada (o de
+  // Flashscore); el resto, de las estadísticas de Flashscore de cada partido.
+  const datosG = useDatosGraficos()
+  const [statId, setStatId] = useState('minutos')
+  const rellenar = async () => {
     const j = jugadores.find(x => String(x.id) === jugadorId)
-    if (!j) return
-    const { data } = await supabase.from('porra_partidos').select('rival, kickoff, alineacion')
+    const st = statJugador(statId)
+    if (!j || !st) return
+    const { data } = await supabase.from('porra_partidos').select('id, rival, kickoff, alineacion')
       .eq('finalizado', true).order('kickoff', { ascending: false }).limit(8)
     const lista = (data || []).reverse()
-    const sinOnce = lista.filter(p => !p.alineacion).length
+    let sinDato = 0
     const filas = lista.map(p => {
-      const m = minutosDe(p.alineacion, Number(j.id))
-      return { rival: p.rival, texto: '', valor: m == null ? '' : String(m) }
+      const fila = datosG?.filas.find(f => f.porra_partido_id === p.id && f.player_id === Number(j.id))
+      let v
+      if (st.id === 'minutos') v = fila?.minutos ?? minutosDe(p.alineacion, Number(j.id))
+      else if (!fila) v = st.modo === 'pct' || st.modo === 'media' ? null : 0 // no jugó
+      else v = valorEnPartido(fila, st)
+      if (v == null) sinDato++
+      return { rival: p.rival, texto: '', valor: v == null ? '' : formatoValor(v, st).replace('%', '') }
     })
     while (filas.length < 8) filas.push({ ...FILA })
     const corto = j.short_name || j.name.split(' ').at(-1)
-    cambiar({ filas, sufijo: "'", titulo: 'Minutos jugados', subtitulo: datos.subtitulo || `${corto} en los últimos partidos` })
-    setAviso(sinOnce ? `${sinOnce} de esos partidos no tienen la alineación guardada (antes de la jornada 9): rellena sus minutos a mano.` : '')
+    cambiar({
+      filas, sufijo: st.id === 'minutos' ? "'" : st.modo === 'pct' ? '%' : '',
+      titulo: st.id === 'minutos' ? 'Minutos jugados' : st.etiqueta, subtitulo: `${corto} en los últimos partidos`,
+    })
+    setAviso(sinDato ? `${sinDato} de esos partidos no tienen ese dato (sin estadísticas en Flashscore o no jugó lo suficiente): quedan vacíos, rellénalos a mano si quieres.` : '')
   }
 
   return (
@@ -112,15 +128,16 @@ export default function GraficoPorPartido({ logo }) { // al cargar las fuentes c
           <legend>Rellenar solo</legend>
           <div className="graficos-fila graficos-fila--equipo">
             <label className="graficos-campo">
-              Minutos de
+              Jugador
               <select value={jugadorId} onChange={e => setJugadorId(e.target.value)}>
                 <option value="">— Elige un jugador —</option>
                 {jugadores.map(j => <option key={j.id} value={j.id}>{j.name}</option>)}
               </select>
             </label>
-            <button type="button" className="graficos-mini-boton" disabled={!jugadorId} onClick={rellenarMinutos}>Rellenar</button>
+            <SelectStatJugador value={statId} onChange={v => setStatId(v || 'minutos')} aMano="—" soloPorPartido />
+            <button type="button" className="graficos-mini-boton" disabled={!jugadorId || !datosG} onClick={rellenar}>{datosG ? 'Rellenar' : 'Cargando…'}</button>
           </div>
-          <p className={`graficos-nota${aviso ? ' graficos-nota--aviso' : ''}`}>{aviso || 'Pone los minutos de ese jugador en los últimos 8 partidos. También puedes escribir las filas a mano (goles, notas, lo que quieras).'}</p>
+          <p className={`graficos-nota${aviso ? ' graficos-nota--aviso' : ''}`}>{aviso || 'Pone esa estadística del jugador en los últimos 8 partidos (minutos, goles, xG, remates, nota de Flashscore…). También puedes escribir las filas a mano.'}</p>
         </fieldset>
         <fieldset>
           <legend>Texto</legend>

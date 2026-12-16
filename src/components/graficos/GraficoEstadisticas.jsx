@@ -57,7 +57,7 @@ function DesdeFlashscore({ onAplicar }) {
       supabase.from('stats_jugador_partido').select('id, player_id, nombre_flashscore, fecha, rival, sede, goles_zaragoza, goles_rival, minutos, rating, posicion, stats').order('fecha', { ascending: false }),
       supabase.from('players').select('id, name').eq('is_zaragoza', true),
     ]).then(([{ data }, { data: js }]) => {
-      setFilas(data || [])
+      setFilas((data || []).filter(f => f.stats?.length)) // sin las de solo minutos (Copa sin fichas)
       setNombres(Object.fromEntries((js || []).map(j => [j.id, j.name])))
     })
   }, [])

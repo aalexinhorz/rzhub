@@ -2,6 +2,12 @@ import { createElement, useEffect, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import useAuth from '../hooks/useAuth'
 import SEO from '../components/SEO'
+import GraficoUltimosPartidos from '../components/graficos/GraficoUltimosPartidos'
+import GraficoResultadosEscudos from '../components/graficos/GraficoResultadosEscudos'
+import GraficoEscudosCifras from '../components/graficos/GraficoEscudosCifras'
+import GraficoPortadaDatos from '../components/graficos/GraficoPortadaDatos'
+import GraficoUnete from '../components/graficos/GraficoUnete'
+import GraficoRadar from '../components/graficos/GraficoRadar'
 import GraficoStatsPartido from '../components/graficos/GraficoStatsPartido'
 import SolicitudesUnete from '../components/graficos/SolicitudesUnete'
 import GraficoEstadisticas from '../components/graficos/GraficoEstadisticas'
@@ -62,6 +68,7 @@ const SECCIONES = [
 const PLANTILLAS = [
   { id: 'siguenos', seccion: 'partido', label: '¡Síguenos!', boton: 'síguenos', desc: 'La imagen «¡Síguenos!» de RZ Hub, lista para descargar.', ayuda: 'Imagen ya terminada: descárgala o compártela tal cual.' },
   { id: 'resultado', seccion: 'partido', label: 'Final de partido', boton: 'resultado', desc: 'El marcador y los goleadores de un partido jugado, sobre una foto.', ayuda: 'Elige un partido jugado y se rellena solo (equipos, marcador, goleadores del Real Zaragoza, competición). Sube la foto y arrástrala.' },
+  { id: 'portada-datos', seccion: 'partido', label: 'Los datos del partido', boton: 'portada', desc: 'Portada del carrusel de datos de un partido, con los escudos y la foto.', ayuda: 'Elige el partido: escudos, colores y competición salen solos. Sube la foto, pon su crédito y arrástrala para encuadrarla.' },
   { id: 'stats-partido', seccion: 'partido', label: 'Estadísticas del partido', boton: 'estadísticas', desc: 'Posesión, remates, xG y demás del partido, el Real Zaragoza contra el rival.', ayuda: 'Elige el partido y la parte: las estadísticas salen solas de Flashscore. Marca las que quieras enseñar (de 4 a 10). Sin foto.' },
   { id: 'notas-partido', seccion: 'partido', label: 'Las notas', boton: 'notas', desc: 'Para abrir la votación de las notas de un partido.', ayuda: 'Para abrir las notas de un partido jugado: el marcador y los escudos salen solos (la caja del rival coge el color de su escudo). Sube la foto y arrástrala.' },
   { id: 'horario', seccion: 'partido', label: 'Horario', boton: 'horario', desc: 'Día y hora confirmados del próximo partido, en casa o fuera.', ayuda: 'Horario confirmado del partido: día y hora en grande. Sale solo la versión en casa (estadio y lema) o fuera (km y ruta desde Zaragoza). Sube una foto y arrástrala.' },
@@ -86,8 +93,12 @@ const PLANTILLAS = [
   { id: 'estadisticas', seccion: 'datos', label: 'Estadísticas', boton: 'estadísticas', desc: 'Ficha de números de un jugador sobre su foto.', ayuda: 'Sube la foto, rellena los datos y descárgalo. Arrastra la foto en la vista previa para encuadrarla.' },
   { id: 'barras', seccion: 'datos', label: 'Barras', boton: 'barras', desc: 'Ránking de hasta 8 equipos con barras por una métrica.', ayuda: 'Ránking de hasta 8 equipos a todo el ancho: la barra crece con el número. Elige cuál va en amarillo.' },
   { id: 'ranking-equipos', seccion: 'datos', label: 'Ránking equipos', boton: 'ránking', desc: 'Hasta 6 equipos con escudo y su número, con foto.', ayuda: 'Hasta 6 equipos con escudo y su número. Sube una foto para la derecha y arrástrala.' },
+  { id: 'ultimos-partidos', seccion: 'datos', label: 'Últimos partidos', boton: 'últimos partidos', desc: 'Los últimos 2-5 partidos con el marcador grande y el resumen de goles y puntos.', ayuda: 'Elige cuántos partidos y si solo liga: marcadores, casa o fuera, goles, puntos y textos salen solos (puedes cambiarlos). Sube la foto de la izquierda.' },
+  { id: 'resultados-escudos', seccion: 'datos', label: 'Resultados', boton: 'resultados', desc: 'Los partidos del Real Zaragoza en casillas con el escudo del rival y el resultado.', ayuda: 'Filtra por casa o fuera, competición y tramo (vuelta o últimos partidos): salen solos de los partidos jugados. Quita los que no quieras y sube la foto de la izquierda.' },
+  { id: 'escudos-cifras', seccion: 'datos', label: 'Escudos y cifras', boton: 'escudos y cifras', desc: 'Hasta 5 equipos con el escudo grande y su cifra (rachas, goles, puntos…).', ayuda: 'Rellénalo con la clasificación (también rachas actuales: sin perder, victorias seguidas, porterías a cero…) o a mano. Elige cuál va en amarillo y sube la foto de la izquierda.' },
   { id: 'ranking-jugadores', seccion: 'datos', label: 'Ránking jugadores', boton: 'ránking', desc: 'Hasta 5 jugadores y su número, con foto.', ayuda: 'Elige hasta 5 jugadores y su número. Sube una foto para la derecha y arrástrala para encuadrarla.' },
   { id: 'mapa-calor', seccion: 'datos', label: 'Mapa de calor', boton: 'mapa de calor', desc: 'Por dónde se movió un jugador en un partido.', ayuda: 'Elige el partido y el jugador: su mapa de calor sale solo sobre el campo, con sus minutos y su nota. Los datos son de SofaScore.' },
+  { id: 'radar', seccion: 'datos', label: 'Radar', boton: 'radar', desc: 'Un jugador contra otro o contra la media de su posición, en un radar con sus estadísticas.', ayuda: 'Elige un jugador y con quién compararlo (otro jugador o la media de su posición). Todo sale de las estadísticas de Flashscore de cada partido, sumadas y por 90 minutos.' },
   { id: 'versus', seccion: 'datos', label: 'Versus', boton: 'versus', desc: 'Dos jugadores frente a frente con sus estadísticas.', ayuda: 'Dos jugadores frente a frente con sus estadísticas. Sube una foto para la derecha y arrástrala.' },
   { id: 'por-partido', seccion: 'datos', label: 'Por partido', boton: 'por partido', desc: 'Un valor por partido (minutos, goles, notas) con el escudo del rival.', ayuda: 'Hasta 8 filas con el escudo del rival y un valor grande (minutos, goles, notas…). Los minutos de un jugador se rellenan solos con las alineaciones guardadas. La foto va a la izquierda.' },
   { id: 'dato', seccion: 'datos', label: 'El dato', boton: 'dato', desc: 'Un número enorme con su explicación y una foto.', ayuda: 'Un número enorme con su etiqueta y una explicación (lo que va entre **asteriscos** sale en negrita). La foto va a la izquierda.' },
@@ -98,17 +109,18 @@ const PLANTILLAS = [
   { id: 'portada', seccion: 'redes', label: 'Portada', boton: 'portada', desc: 'Título enorme con jugadores recortados sobre una foto.', ayuda: 'Título enorme a tu gusto (CONVOCADOS, FICHAJES…) con jugadores recortados encima de una foto. Sube los recortes en PNG sin fondo y arrástralos en la vista previa.' },
   { id: 'carrusel', seccion: 'redes', label: 'Carrusel', boton: 'carrusel', desc: 'Varias diapositivas: portada, textos con datos y cierre.', ayuda: 'Para explicar algo en varias diapositivas: portada con foto y título y detrás las que quieras con texto y un dato destacado. Descárgalas o compártelas todas de una vez.' },
   { id: 'herramienta', seccion: 'redes', label: 'Herramienta', boton: 'herramienta', desc: 'Presenta una herramienta de la web con su captura.', ayuda: 'Para presentar una herramienta de la web (nueva o no): elige cuál y se rellena sola. Sube una captura (de ordenador o de móvil) y arrástrala para encuadrarla.' },
+  { id: 'unete', seccion: 'redes', label: 'Únete al equipo', boton: 'únete', desc: 'Para buscar colaboradores y mandarlos a rzhub.es/unete.', ayuda: 'Anima a la gente a colaborar con RZ Hub (redacción, fotos, diseño, vídeo, datos) y la manda a rzhub.es/unete. Sin foto: cambia los textos si quieres y descárgalo.' },
   { id: 'novedad', seccion: 'redes', label: 'Novedad web', boton: 'novedad', desc: 'Una mejora de la web con su captura real.', ayuda: 'Una mejora de la web por imagen: elígela de "Mejoras en la web" y la captura real se pone sola (si está guardada). Descárgala.' },
 ]
 const EDITORES = {
-  'resultado': GraficoResultado, 'stats-partido': GraficoStatsPartido, 'notas-partido': GraficoNotasPartido, 'horario': GraficoHorario, 'donde-ver': GraficoDondeVer, 'partido': GraficoPartido,
+  'resultado': GraficoResultado, 'stats-partido': GraficoStatsPartido, 'portada-datos': GraficoPortadaDatos, 'notas-partido': GraficoNotasPartido, 'horario': GraficoHorario, 'donde-ver': GraficoDondeVer, 'partido': GraficoPartido,
   'rival': GraficoRival, 'previa': GraficoPrevia, 'porra': GraficoPorra, 'mi-prediccion': GraficoMiPrediccion, 'ganadores-porra': GraficoGanadoresPorra,
   'on-tour': GraficoOnTour, 'cara-a-cara': GraficoCaraACara, 'rival-copa': GraficoRivalCopa, 'sorteo-copa': GraficoSorteoCopa, 'convocatoria': GraficoConvocatoria,
   'finde': GraficoFinde, 'clasificacion': GraficoClasificacion, 'superordenador': GraficoSuperordenador, 'calendario': GraficoCalendario, 'estadisticas': GraficoEstadisticas,
-  'barras': GraficoBarras, 'ranking-equipos': GraficoRankingEquipos, 'ranking-jugadores': GraficoRankingJugadores, 'mapa-calor': GraficoMapaCalor, 'siguenos': GraficoSiguenos, 'simulacion': GraficoSimulacion, 'versus': GraficoVersus,
+  'barras': GraficoBarras, 'ranking-equipos': GraficoRankingEquipos, 'escudos-cifras': GraficoEscudosCifras, 'resultados-escudos': GraficoResultadosEscudos, 'ultimos-partidos': GraficoUltimosPartidos, 'ranking-jugadores': GraficoRankingJugadores, 'mapa-calor': GraficoMapaCalor, 'siguenos': GraficoSiguenos, 'simulacion': GraficoSimulacion, 'versus': GraficoVersus, 'radar': GraficoRadar,
   'por-partido': GraficoPorPartido, 'dato': GraficoDato, 'comparativa': GraficoComparativa, 'microobjetivos': GraficoMicroobjetivos, 'jugador': GraficoJugador, 'noticia': GraficoNoticia,
   'mercado': GraficoMercado, 'portada': GraficoPortada, 'carrusel': GraficoCarrusel, 'herramienta': GraficoHerramienta,
-  'novedad': GraficoNovedad,
+  'novedad': GraficoNovedad, 'unete': GraficoUnete,
 }
 
 function IconoSeccion({ tipo }) {

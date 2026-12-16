@@ -17,6 +17,7 @@ import { execFileSync } from 'node:child_process'
 //   --forzar       vuelve a sacarlos aunque ya estén
 //   --mid <id>     solo ese partido (el ?mid= de su enlace de Flashscore)
 //   --porra <id>   con --mid: ese partido de la porra (lo usa GitHub Actions tras cerrar)
+//   --desde <fecha> desde esa fecha en vez de DESDE (para rellenar partidos antiguos)
 //   --solo-equipo  solo las estadísticas de equipo (posesión, remates…), sin las de cada jugador
 //   --auto         para la tarea programada (cada 5 min): el partido que empezó
 //                  hace entre 1h35 y 8 h, en cuanto Flashscore lo da por
@@ -29,7 +30,7 @@ import { createClient } from '@supabase/supabase-js'
 
 const CALENDARIO = 'https://aupazaragoza.com/assets/data/calendario_rz_2026_27.json'
 // Primer partido con estadísticas guardadas (no se sacan los anteriores).
-const DESDE = '2026-11-21'
+const DESDE = process.argv.includes('--desde') ? process.argv[process.argv.indexOf('--desde') + 1] : '2026-11-21'
 const args = process.argv.slice(2)
 const opcion = n => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : null }
 const ultimos = Number(opcion('--ultimos') || 0)
@@ -223,7 +224,12 @@ for (const p of partidos) {
   await lista.first().waitFor({ timeout: 20000 }).catch(() => {})
   const n = await lista.count()
   const filasGuardar = []
+  let sinFichaSeguidos = 0
   for (let i = 0; i < n; i++) {
+    // Partidos sin estadísticas individuales en Flashscore (eliminatorias de
+    // Copa con equipos pequeños): si los 3 primeros no tienen ficha, no se
+    // pierde tiempo con el resto.
+    if (sinFichaSeguidos >= 3 && !filasGuardar.length) { console.log('  sin estadísticas individuales en Flashscore'); break }
     // Si un clic ha sacado de la página (jugador sin ficha que enlaza a su perfil), se vuelve.
     if (!pagina.url().includes('/alineaciones/')) {
       await pagina.goto(url, { waitUntil: 'networkidle' })
@@ -277,7 +283,7 @@ for (const p of partidos) {
       await pagina.waitForTimeout(400)
     }
     if (!ficha?.nombre || !ficha.minutos) {
-      if (!ficha?.nombre) console.log(`  sin ficha: ${textoFila.join(' ')}`)
+      if (!ficha?.nombre) { console.log(`  sin ficha: ${textoFila.join(' ')}`); sinFichaSeguidos++ }
       continue
     }
     const porAlias = alias[sinTildes(ficha.nombre)]
