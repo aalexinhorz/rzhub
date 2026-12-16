@@ -2,6 +2,7 @@ import { createElement, useEffect, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import useAuth from '../hooks/useAuth'
 import SEO from '../components/SEO'
+import GraficoStatsPartido from '../components/graficos/GraficoStatsPartido'
 import SolicitudesUnete from '../components/graficos/SolicitudesUnete'
 import GraficoEstadisticas from '../components/graficos/GraficoEstadisticas'
 import GraficoClasificacion from '../components/graficos/GraficoClasificacion'
@@ -61,6 +62,7 @@ const SECCIONES = [
 const PLANTILLAS = [
   { id: 'siguenos', seccion: 'partido', label: '¡Síguenos!', boton: 'síguenos', desc: 'La imagen «¡Síguenos!» de RZ Hub, lista para descargar.', ayuda: 'Imagen ya terminada: descárgala o compártela tal cual.' },
   { id: 'resultado', seccion: 'partido', label: 'Final de partido', boton: 'resultado', desc: 'El marcador y los goleadores de un partido jugado, sobre una foto.', ayuda: 'Elige un partido jugado y se rellena solo (equipos, marcador, goleadores del Real Zaragoza, competición). Sube la foto y arrástrala.' },
+  { id: 'stats-partido', seccion: 'partido', label: 'Estadísticas del partido', boton: 'estadísticas', desc: 'Posesión, remates, xG y demás del partido, el Real Zaragoza contra el rival.', ayuda: 'Elige el partido y la parte: las estadísticas salen solas de Flashscore. Marca las que quieras enseñar (de 4 a 10). Sin foto.' },
   { id: 'notas-partido', seccion: 'partido', label: 'Las notas', boton: 'notas', desc: 'Para abrir la votación de las notas de un partido.', ayuda: 'Para abrir las notas de un partido jugado: el marcador y los escudos salen solos (la caja del rival coge el color de su escudo). Sube la foto y arrástrala.' },
   { id: 'horario', seccion: 'partido', label: 'Horario', boton: 'horario', desc: 'Día y hora confirmados del próximo partido, en casa o fuera.', ayuda: 'Horario confirmado del partido: día y hora en grande. Sale solo la versión en casa (estadio y lema) o fuera (km y ruta desde Zaragoza). Sube una foto y arrástrala.' },
   { id: 'donde-ver', seccion: 'partido', label: 'Dónde verlo', boton: 'dónde verlo', desc: 'Día, hora y los canales donde se ve el próximo partido.', ayuda: 'El partido con su día y hora y, en grande, los canales donde se ve (salen solos de la televisión guardada en «Partidos y horarios»). Sin foto: todo gráfico.' },
@@ -99,7 +101,7 @@ const PLANTILLAS = [
   { id: 'novedad', seccion: 'redes', label: 'Novedad web', boton: 'novedad', desc: 'Una mejora de la web con su captura real.', ayuda: 'Una mejora de la web por imagen: elígela de "Mejoras en la web" y la captura real se pone sola (si está guardada). Descárgala.' },
 ]
 const EDITORES = {
-  'resultado': GraficoResultado, 'notas-partido': GraficoNotasPartido, 'horario': GraficoHorario, 'donde-ver': GraficoDondeVer, 'partido': GraficoPartido,
+  'resultado': GraficoResultado, 'stats-partido': GraficoStatsPartido, 'notas-partido': GraficoNotasPartido, 'horario': GraficoHorario, 'donde-ver': GraficoDondeVer, 'partido': GraficoPartido,
   'rival': GraficoRival, 'previa': GraficoPrevia, 'porra': GraficoPorra, 'mi-prediccion': GraficoMiPrediccion, 'ganadores-porra': GraficoGanadoresPorra,
   'on-tour': GraficoOnTour, 'cara-a-cara': GraficoCaraACara, 'rival-copa': GraficoRivalCopa, 'sorteo-copa': GraficoSorteoCopa, 'convocatoria': GraficoConvocatoria,
   'finde': GraficoFinde, 'clasificacion': GraficoClasificacion, 'superordenador': GraficoSuperordenador, 'calendario': GraficoCalendario, 'estadisticas': GraficoEstadisticas,

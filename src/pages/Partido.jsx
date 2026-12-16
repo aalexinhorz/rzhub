@@ -18,6 +18,7 @@ import { preguntasProximoPartido } from '../lib/seoPaginas'
 import SacaTuPrediccion from '../components/SacaTuPrediccion'
 import SimuladorPartido from '../components/SimuladorPartido'
 import EncuestaPasa from '../components/EncuestaPasa'
+import EstadisticasPartido from '../components/EstadisticasPartido'
 import './Partido.css'
 
 const FOTO_DEFECTO = 'https://gqslryreaiqmvnyyhwzf.supabase.co/storage/v1/object/public/photoplayers/fallback-dark.png'
@@ -48,7 +49,7 @@ async function cargarPartido(slug) {
   const anyo = Number((p.fecha || p.kickoff || '').slice(0, 4))
   const mes = Number((p.fecha || p.kickoff || '').slice(5, 7))
   const temporada = mes >= 7 ? `${anyo}-${String(anyo + 1).slice(2)}` : `${anyo - 1}-${String(anyo).slice(2)}`
-  const [{ data: rival }, { data: notasPartido }, { data: videos }, opinion, { data: liga }, { data: predicciones }] = await Promise.all([
+  const [{ data: rival }, { data: notasPartido }, { data: videos }, opinion, { data: liga }, { data: predicciones }, { data: statsEquipo }] = await Promise.all([
     supabase.from('rivales').select('id, nombre, estadio, historia, fundacion').eq('nombre', p.rival).maybeSingle(),
     jugado ? supabase.from('partidos').select('*').eq('fecha', p.fecha).maybeSingle() : Promise.resolve({ data: null }),
     supabase.from('videos_canal')
@@ -65,6 +66,8 @@ async function cargarPartido(slug) {
       ? supabase.from('prediccion_liga').select('jornada, simulaciones, partidos_rz').eq('temporada', temporada)
         .lt('jornada', p.jornada).order('jornada', { ascending: false }).limit(1)
       : Promise.resolve({ data: null }),
+    // Estadísticas de equipo de Flashscore (scripts/flashscore-stats.mjs).
+    jugado ? supabase.from('stats_equipo_partido').select('periodos').eq('porra_partido_id', p.id).maybeSingle() : Promise.resolve({ data: null }),
   ])
   const filaPrediccion = predicciones?.[0]
   const delPartido = filaPrediccion?.partidos_rz?.find(x => x.jornada === p.jornada)
@@ -144,7 +147,7 @@ async function cargarPartido(slug) {
   const postPartido = (videos || []).find(v => v.canal_handle === 'alexinhorz' && v.published_at >= p.kickoff) || null
   const notas = notasPartido ? { partido: notasPartido, abierta: calcularVentana(notasPartido, null).abierta, medias } : null
 
-  return { p, anterior, siguiente, rival, historial, notas, jugadores, ganadores, previa, postPartido, opinion, onceProbable, onceRival, clasificacion, prediccion }
+  return { p, anterior, siguiente, rival, historial, notas, jugadores, ganadores, previa, postPartido, opinion, onceProbable, onceRival, clasificacion, prediccion, statsEquipo: statsEquipo?.periodos?.partido ? statsEquipo.periodos : null }
 }
 
 /* ------------------------------ piezas ------------------------------ */
@@ -735,7 +738,7 @@ export default function Partido({ slugForzado, modoProximo = false }) {
     )
   }
 
-  const { p, anterior, siguiente, rival, historial, notas, jugadores, ganadores, previa, postPartido, opinion, onceProbable, onceRival, clasificacion, prediccion } = datos
+  const { p, anterior, siguiente, rival, historial, notas, jugadores, ganadores, previa, postPartido, opinion, onceProbable, onceRival, clasificacion, prediccion, statsEquipo } = datos
   const { local, visitante, zaragozaLocal } = nombresPartido(p)
   const estadio = zaragozaLocal ? ESTADIO_ZARAGOZA : rival?.estadio
   const marcador = p.finalizado ? marcadorPartido(p) : null
@@ -750,6 +753,7 @@ export default function Partido({ slugForzado, modoProximo = false }) {
   const pestanas = [
     { id: 'once', label: 'Once', visible: empezado || !!p.alineacion },
     { id: 'previa', label: 'Previa', visible: true },
+    { id: 'stats', label: 'Estadísticas', visible: !!statsEquipo },
     { id: 'notas', label: 'Notas', visible: !!notas },
     { id: 'rival', label: 'El Rival', visible: true },
   ].filter(t => t.visible)
@@ -823,6 +827,7 @@ export default function Partido({ slugForzado, modoProximo = false }) {
           <div className="mc-principal">
             {pestana === 'once' && <TabOnce p={p} jugadores={jugadores} notas={notas} />}
             {pestana === 'previa' && <TabPrevia p={p} previa={previa} porraAbierta={porraAbierta} onceProbable={onceProbable} onceRival={onceRival} clasificacion={clasificacion} prediccion={prediccion} />}
+            {pestana === 'stats' && <EstadisticasPartido periodos={statsEquipo} local={local} visitante={visitante} zaragozaLocal={zaragozaLocal} escudoLocal={escudoLocal} escudoVisitante={escudoVisitante} />}
             {pestana === 'notas' && <TabNotas notas={notas} jugadores={jugadores} />}
             {pestana === 'rival' && <TabRival p={p} rival={rival} historial={historial} escudoRival={escudoRival} onceRival={onceRival} />}
           </div>

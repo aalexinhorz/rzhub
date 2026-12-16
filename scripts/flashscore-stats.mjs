@@ -17,6 +17,7 @@ import { execFileSync } from 'node:child_process'
 //   --forzar       vuelve a sacarlos aunque ya estén
 //   --mid <id>     solo ese partido (el ?mid= de su enlace de Flashscore)
 //   --porra <id>   con --mid: ese partido de la porra (lo usa GitHub Actions tras cerrar)
+//   --solo-equipo  solo las estadísticas de equipo (posesión, remates…), sin las de cada jugador
 //   --auto         para la tarea programada (cada 5 min): el partido que empezó
 //                  hace entre 1h35 y 8 h, en cuanto Flashscore lo da por
 //                  FINALIZADO (sin esperar a la porra); y otra vez una hora
@@ -36,6 +37,7 @@ const soloMid = opcion('--mid')
 const soloPorra = opcion('--porra') // con --mid: ese partido de la porra y ese id de Flashscore, sin mirar aupazaragoza
 const forzar = args.includes('--forzar')
 const auto = args.includes('--auto')
+const soloEquipo = args.includes('--solo-equipo')
 const MIN = 60_000
 
 if (!process.env.VITE_SUPABASE_URL || !process.env.SUPABASE_SERVICE_KEY) {
@@ -131,6 +133,45 @@ const pasarAvisos = async () => {
 }
 
 
+// Estadísticas de equipo (pestaña ESTADÍSTICAS: partido, 1.ª y 2.ª parte) →
+// stats_equipo_partido.periodos = { partido|primera|segunda: [{ seccion,
+// etiqueta, rz, rival }] }, ya con el lado del Real Zaragoza.
+const PERIODOS = { partido: 'general', primera: '1er-tiempo', segunda: '2o-tiempo' }
+async function sacarEquipo(base, p) {
+  const periodos = {}
+  for (const [clave, ruta] of Object.entries(PERIODOS)) {
+    await pagina.goto(base.replace(/\/\?mid=/, `/resumen/estadisticas/${ruta}/?mid=`), { waitUntil: 'networkidle' }).catch(() => {})
+    await pasarAvisos()
+    await pagina.locator('[data-testid="wcl-statistics"]').first().waitFor({ timeout: 15000 }).catch(() => {})
+    const filas = await pagina.evaluate(() => {
+      const limpio = el => (el?.innerText || '').replace(/\s+/g, ' ').trim()
+      const out = []
+      document.querySelectorAll('[data-testid="wcl-statistics"]').forEach(f => {
+        const seccion = limpio(f.closest('.section')?.querySelector('.sectionHeader')) || 'Principales'
+        const fila = f.querySelector('[class*="labelRow"]')
+        if (!fila) return
+        out.push({
+          seccion, etiqueta: limpio(fila.querySelector('[data-testid="wcl-simple-text-01"]')),
+          local: limpio(fila.children[0]), visitante: limpio(fila.querySelector('[class*="awayValue"]')),
+        })
+      })
+      return out
+    })
+    // El visitante viene al revés en las de porcentaje: "(306/379) 81%" → "81% (306/379)".
+    const orden = v => v.replace(/^(\(\d+\/\d+\))\s*(\d+%)$/, '$2 $1')
+    if (filas.length) periodos[clave] = filas.filter(f => f.etiqueta).map(f => ({ ...f, local: orden(f.local), visitante: orden(f.visitante) })).map(({ seccion, etiqueta, local, visitante }) => ({
+      seccion: seccion.charAt(0) + seccion.slice(1).toLowerCase(), etiqueta,
+      rz: p.zaragozaFuera ? visitante : local, rival: p.zaragozaFuera ? local : visitante,
+    }))
+  }
+  if (!periodos.partido) { console.log(`  sin estadísticas de equipo: ${p.fecha} ${p.oficial.rival}`); return }
+  const { error } = await supabase.from('stats_equipo_partido').upsert({
+    porra_partido_id: p.oficial.id, flashscore_mid: p.mid, fecha: p.fecha, rival: p.oficial.rival, sede: p.oficial.sede,
+    goles_zaragoza: p.oficial.goles_zaragoza, goles_rival: p.oficial.goles_rival, periodos, actualizado: new Date().toISOString(),
+  }, { onConflict: 'porra_partido_id' })
+  console.log(error ? `  error guardando las de equipo: ${error.message}` : `  equipo: ${periodos.partido.length} estadísticas (${Object.keys(periodos).join(', ')})`)
+}
+
 const sinCasar = new Set()
 for (const p of partidos) {
   // /partido/<mid>/ redirige a la ficha del partido con su enlace completo.
@@ -150,6 +191,9 @@ for (const p of partidos) {
     const [gl, gv] = [Number(m[1]), Number(m[2])]
     p.oficial = { ...p.oficial, goles_zaragoza: p.zaragozaFuera ? gv : gl, goles_rival: p.zaragozaFuera ? gl : gv }
   }
+  await sacarEquipo(base, p)
+  if (soloEquipo) { console.log(`OK ${p.fecha} ${p.oficial.rival}`); continue }
+
   // Goles y asistencias del Real Zaragoza: no están en la ficha del jugador,
   // salen del resumen (cada gol cambia el marcador y lleva la asistencia
   // entre paréntesis; los de penalti, "(Penalti)" sin enlace).

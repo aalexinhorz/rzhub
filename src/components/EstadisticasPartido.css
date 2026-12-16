@@ -1,0 +1,28 @@
+.ep { display: flex; flex-direction: column; gap: 14px; }
+.ep-cabecera { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 14px; background: #0a1730; border: 1px solid rgba(255, 255, 255, 0.1); }
+.ep-equipo { display: flex; align-items: center; gap: 10px; min-width: 0; font-weight: 800; font-size: 15px; color: #ffffff; }
+.ep-equipo span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ep-equipo img { width: 32px; height: 32px; object-fit: contain; flex: none; }
+.ep-equipo--der { justify-content: flex-end; text-align: right; }
+.ep-periodos { display: flex; gap: 4px; padding: 4px; border-radius: 999px; background: rgba(255, 255, 255, 0.06); }
+.ep-periodos button { padding: 7px 12px; border: 0; border-radius: 999px; background: transparent; color: #a9bcdc; font: 700 12.5px Archivo, sans-serif; cursor: pointer; white-space: nowrap; }
+.ep-periodos button.is-active { background: #ffc800; color: #060d1a; }
+
+.ep-seccion { background: #0a1730; border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 14px; padding: 16px; }
+.ep-seccion .mc-subtitulo { margin-top: 0; }
+.ep-seccion ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.ep-fila__valores { display: grid; grid-template-columns: minmax(64px, auto) 1fr minmax(64px, auto); align-items: baseline; gap: 8px; font-size: 14px; color: #c9d6ee; font-variant-numeric: tabular-nums; }
+.ep-fila__valores > span:last-child { text-align: right; }
+.ep-fila__valores .es-mejor { color: #ffffff; font-weight: 800; }
+.ep-fila__etiqueta { text-align: center; color: #d6e0f2; font-size: 13px; font-weight: 600; }
+.ep-barra { display: flex; gap: 3px; height: 6px; margin-top: 6px; }
+.ep-barra i { display: block; height: 100%; border-radius: 3px; background: rgba(255, 255, 255, 0.1); transition: width 0.3s; }
+.ep-barra i.es-rz { background: #ffc800; }
+.ep-barra i.es-rival { background: #7fb2ff; }
+.ep-fuente { margin: 0; text-align: right; color: #7e93bf; font-size: 11px; }
+
+@media (max-width: 560px) {
+  .ep-cabecera { grid-template-columns: 1fr 1fr; }
+  .ep-periodos { grid-column: 1 / -1; grid-row: 2; justify-content: center; }
+  .ep-equipo { font-size: 13px; }
+}
