@@ -1,6 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { compartirVarios, contextoGrafico, descargarVarios, ESCALA, slug } from '../../lib/graficosComun'
-import { ANCHO, ALTO, ZONA_FOTO, dibujarCierreCarrusel, dibujarDiapositivaCarrusel, dibujarPortadaCarrusel } from '../../lib/graficoCarrusel'
+import { ANCHO, ALTO, ZONA_FOTO, dibujarCierreCarrusel, dibujarDiapositivaCarrusel } from '../../lib/graficoCarrusel'
+import { dibujarPortada } from '../../lib/graficoPortada'
+import { CampoTitular, TipografiaTitular } from './TitularPortada'
+import { useTipoTitular } from '../../lib/useTipoTitular'
 import { leerLocal, useFotoArrastrable, useGuardarLocal } from '../../lib/graficosHooks'
 import AccionesGrafico from './AccionesGrafico'
 import { CampoFoto } from './comunes'
@@ -15,8 +18,20 @@ const CIERRE = {
   texto: 'Y no te pierdas más contenidos como este', ajusteFoto: { zoom: 1, dx: 0, dy: 0 },
 }
 // El cierre de antes ("Somos RZ Hub") se cambia por el nuevo.
+// Un carrusel preparado puede llegar en el enlace (#carrusel=<base64url del JSON>):
+// se carga en el editor para retocarlo y se quita del enlace.
+function deEnlace() {
+  const m = window.location.hash.match(/carrusel=([\w-]+)/)
+  if (!m) return null
+  try {
+    const bin = atob(m[1].replace(/-/g, '+').replace(/_/g, '/'))
+    const d = JSON.parse(new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0))))
+    window.history.replaceState(null, '', window.location.pathname + window.location.search)
+    return d?.diapos ? { ...INICIAL, ...d } : null
+  } catch { return null }
+}
 function leerCarrusel() {
-  const d = leerLocal('redaccion_grafico_carrusel', INICIAL)
+  const d = deEnlace() || leerLocal('redaccion_grafico_carrusel', INICIAL)
   return { ...d, diapos: (d.diapos || []).map(x => (x.tipo === 'cierre' && x.etiqueta === undefined ? { ...CIERRE } : x)) }
 }
 const INICIAL = {
@@ -62,6 +77,9 @@ export default function GraficoCarrusel({ logo, fuentesListas }) {
   const ajusteCierre = datos.diapos.find(d => d.tipo === 'cierre')?.ajusteFoto || { zoom: 1, dx: 0, dy: 0 }
   const setAjusteCierre = ajusteFoto => setDatos(d => ({ ...d, diapos: d.diapos.map(x => (x.tipo === 'cierre' ? { ...x, ajusteFoto } : x)) }))
   const fotoCierre = useFotoArrastrable(ZONA_FOTO, ajusteCierre, setAjusteCierre)
+  // La portada tiene el aspecto de Portada (tipografía editable, *destacado* en caja).
+  const { tipo: tipoPortada, cargadas } = useTipoTitular(datos.tipoPortada)
+  void cargadas
   const [actual, setActual] = useState(0) // 0 = portada
   const [aviso, setAviso] = useState('')
   const recursos = useMemo(() => ({ foto, logo, fotoCierre: fotoCierre.foto }), [foto, logo, fotoCierre.foto])
@@ -70,7 +88,7 @@ export default function GraficoCarrusel({ logo, fuentesListas }) {
 
   const dibujar = (canvas, i) => {
     const g = contextoGrafico(canvas)
-    if (i === 0) dibujarPortadaCarrusel(g, datos, recursos)
+    if (i === 0) dibujarPortada(g, { titulo: datos.titulo, entradilla: datos.subtitulo, destacado: datos.destacado, tipo: tipoPortada, flechas: true, credito: datos.credito, ajusteFoto: datos.ajusteFoto, velo: datos.velo }, recursos)
     else if (datos.diapos[i - 1].tipo === 'cierre') dibujarCierreCarrusel(g, datos.diapos[i - 1], recursos)
     else dibujarDiapositivaCarrusel(g, datos.diapos[i - 1], recursos, { indice: i, total, desliza: 'Desliza' })
   }
@@ -80,7 +98,7 @@ export default function GraficoCarrusel({ logo, fuentesListas }) {
     if (c) dibujar(c, indice)
   }) // tras cada render: dibujar es barato
 
-  const base = `rzhub-${slug(datos.titulo.replace(/\*/g, ''))}`
+  const base = `rzhub-${slug(datos.titulo.replace(/[*_]/g, ''))}`
   const nombre = i => `${base}-${String(i + 1).padStart(2, '0')}.jpg`
   const todas = () => Array.from({ length: total }, (_, i) => {
     const c = document.createElement('canvas')
@@ -146,13 +164,18 @@ export default function GraficoCarrusel({ logo, fuentesListas }) {
           <>
             <fieldset>
               <legend>Portada</legend>
-              <label className="graficos-campo">Etiqueta<input value={datos.etiqueta} onChange={e => cambiar({ etiqueta: e.target.value })} placeholder="Te lo explicamos" /></label>
-              <label className="graficos-campo">Título<input value={datos.titulo} onChange={e => cambiar({ titulo: e.target.value })} /></label>
+              <CampoTitular etiqueta="Título" titulo={datos.titulo} onTitulo={titulo => cambiar({ titulo })} destacado={datos.destacado} onDestacado={destacado => cambiar({ destacado })} filas={2} />
               <label className="graficos-campo">Subtítulo<textarea rows={3} value={datos.subtitulo} onChange={e => cambiar({ subtitulo: e.target.value })} /></label>
-              <label className="graficos-campo">Texto de deslizar<input value={datos.desliza} onChange={e => cambiar({ desliza: e.target.value })} placeholder="Vacío: solo la flecha" /></label>
-              <p className="graficos-nota">En el título, lo que va entre *asteriscos* sale en amarillo.</p>
+              <p className="graficos-nota">La portada tiene el mismo aspecto que la plantilla Portada, con las flechas de «desliza» abajo.</p>
             </fieldset>
+            <TipografiaTitular tipo={tipoPortada} onChange={t => cambiar({ tipoPortada: t })} />
             <CampoFoto foto={foto} retoque={retoque} elegirFoto={elegirFoto} ajuste={datos.ajusteFoto} setAjuste={setAjuste} credito={datos.credito} onCredito={credito => cambiar({ credito })} />
+            {foto && (
+              <label className="graficos-campo">
+                Oscuro de abajo: {datos.velo ?? 100} %
+                <input type="range" min="0" max="100" step="5" value={datos.velo ?? 100} onChange={e => cambiar({ velo: Number(e.target.value) })} />
+              </label>
+            )}
           </>
         ) : esCierre ? (
           <>

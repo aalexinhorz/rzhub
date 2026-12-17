@@ -93,56 +93,81 @@ export function flechasDesliza(g, cx, cy) {
 }
 
 /**
- * datos: { titulo, destacado ('caja' | 'color'), tipo (tipografía, ver TIPO_TITULAR), flechas (bool), credito, ajusteFoto, velo (0-100) }
+ * datos: { titulo, destacado ('caja' | 'color'), tipo (tipografía, ver TIPO_TITULAR), flechas (bool), credito, ajusteFoto, velo (0-100),
+ *          entradilla y fuente (opcionales, para Noticia), alto (1350 o 1920 para stories) }
  * recursos: { foto, logo }
  */
+export const zonaFotoDe = alto => ({ x: 0, y: 0, w: ANCHO, h: alto || ALTO })
+
 export function dibujarPortada(g, datos, recursos) {
+  const H = datos.alto || ALTO
+  const stories = H > ALTO
   g.imageSmoothingEnabled = true
   g.imageSmoothingQuality = 'high'
   g.save()
   g.textBaseline = 'alphabetic'
   g.fillStyle = '#011947'
-  g.fillRect(0, 0, ANCHO, ALTO)
+  g.fillRect(0, 0, ANCHO, H)
   if (hayImagen(recursos.foto)) {
     const { zoom = 1, dx = 0, dy = 0 } = datos.ajusteFoto || {}
-    const e = encajeEn(recursos.foto, ZONA_FOTO, zoom, dx, dy)
+    const e = encajeEn(recursos.foto, zonaFotoDe(H), zoom, dx, dy)
     g.drawImage(recursos.foto, e.x, e.y, e.w, e.h)
   }
   // Degradado azul de abajo, el mismo de Portada 3 (suave, sin corte).
   const o = Math.max(0, Math.min(100, datos.velo ?? 100)) / 100
-  const abajo = g.createLinearGradient(0, ALTO * 0.38, 0, ALTO * 0.86)
+  const conTextos = !!(datos.entradilla || datos.fuente)
+  const abajo = g.createLinearGradient(0, H * (conTextos ? 0.3 : 0.38), 0, H * 0.86)
   abajo.addColorStop(0, 'rgba(10,40,130,0)')
   abajo.addColorStop(0.2, `rgba(10,40,130,${0.12 * o})`)
   abajo.addColorStop(0.42, `rgba(10,40,130,${0.45 * o})`)
   abajo.addColorStop(0.68, `rgba(10,40,130,${0.85 * o})`)
   abajo.addColorStop(1, `rgba(10,40,135,${o})`)
   g.fillStyle = abajo
-  g.fillRect(0, 0, ANCHO, ALTO)
+  g.fillRect(0, 0, ANCHO, H)
 
-  // Logo arriba a la izquierda, con algo de sombra por si la foto es clara.
+  // Logo arriba a la izquierda, con algo de sombra por si la foto es clara
+  // (en stories, más abajo: Instagram tapa la parte de arriba).
   const logo = recursos.logo
   if (hayImagen(logo)) {
     const h = 64
     g.save()
     g.shadowColor = 'rgba(0,0,0,0.4)'; g.shadowBlur = 16
-    g.drawImage(logo, 48, 44, (h * logo.naturalWidth) / logo.naturalHeight, h)
+    g.drawImage(logo, 48, stories ? 170 : 44, (h * logo.naturalWidth) / logo.naturalHeight, h)
     g.restore()
   }
 
-  // Flechitas.
-  const yF = 1295
+  // Flechitas (en stories, por encima de la barra de responder).
+  const yF = stories ? H - 270 : 1295
   if (datos.flechas !== false) flechasDesliza(g, ANCHO / 2, yF)
 
-  // Titular, de abajo arriba: la última línea, justo encima de las flechitas.
-  // Lo destacado va en una caja (texto azul) o solo con el color destacado.
+  // Línea pequeña de abajo: fuente y crédito de la foto.
+  const pie = [datos.fuente && `FUENTE: ${datos.fuente}`, datos.credito && `FOTO: ${datos.credito}`].filter(Boolean).join('  ·  ').toUpperCase()
+
+  // Titular, de abajo arriba. Sin entradilla ni fuente, como siempre: la
+  // última línea justo encima de las flechitas y el crédito entre medias.
   const tipo = { ...TIPO_TITULAR, ...(datos.tipo || {}) }
   const caja = datos.destacado !== 'color'
-  const t = repartir(g, palabras(datos.titulo, tipo.mayusculas), tipo, 132, 40, 4, caja)
+  const t = repartir(g, palabras(datos.titulo, tipo.mayusculas), tipo, 132, 40, stories ? 5 : 4, caja)
   const padX = caja ? PAD_X * t.tam : 0, padY = PAD_Y * t.tam
   const conCaja = caja && t.lineas.some(l => l.some(w => w.destacado))
   const paso = Math.max(t.tam * (tipo.interlineado / 100), conCaja ? t.cap + 2 * padY + 0.05 * t.tam : 0)
   const ultimaCaja = conCaja && t.lineas[t.lineas.length - 1].some(w => w.destacado)
-  const yUltima = (datos.flechas !== false ? yF - 70 : 1250) - (ultimaCaja ? padY : 0)
+  const fondoTexto = datos.flechas !== false ? yF - 70 : H - (stories ? 300 : 100)
+  let yUltima = fondoTexto - (ultimaCaja ? padY : 0)
+  let yPie = null
+  if (conTextos) {
+    // Entradilla (y el pie) debajo del titular.
+    let y = datos.flechas !== false ? yF - 40 : H - (stories ? 280 : 80)
+    if (pie) { yPie = y; y -= 52 }
+    if (datos.entradilla) {
+      g.font = `500 30px ${TEXTO}`
+      const ls = partirLineas(g, datos.entradilla, ANCHO - 2 * M - 40).slice(0, stories ? 5 : 3)
+      const y0 = y - (ls.length - 1) * 40
+      ls.forEach((l, i) => texto(g, l, ANCHO / 2, y0 + i * 40, `500 30px ${TEXTO}`, 'rgba(255,255,255,0.9)', 'center'))
+      y = y0 - 34 - 30
+    }
+    yUltima = y - (ultimaCaja ? padY : 0)
+  }
   const espaciado = `${tipo.espaciado || 0}px`
   t.lineas.forEach((l, i) => {
     const y = yUltima - (t.lineas.length - 1 - i) * paso
@@ -162,10 +187,23 @@ export function dibujarPortada(g, datos, recursos) {
       x += t.esp
     })
   })
-  // Crédito de la foto, centrado entre el titular y las flechas.
-  if (datos.credito) {
-    const yC = datos.flechas !== false ? (yUltima + (ultimaCaja ? padY : 0) + yF - 13) / 2 + 6 : yUltima + (ultimaCaja ? padY : 0) + 40
-    texto(g, `FOTO: ${datos.credito.toUpperCase()}`, ANCHO / 2, yC, `600 15px ${TEXTO}`, 'rgba(255,255,255,0.7)', 'center', '1px')
+  // Pie (fuente y crédito): con entradilla, debajo de ella; si no, centrado
+  // entre el titular y las flechas.
+  if (pie) {
+    const yC = yPie ?? (datos.flechas !== false ? (yUltima + (ultimaCaja ? padY : 0) + yF - 13) / 2 + 6 : yUltima + (ultimaCaja ? padY : 0) + 40)
+    texto(g, pie, ANCHO / 2, yC, `600 15px ${TEXTO}`, 'rgba(255,255,255,0.7)', 'center', '1px')
   }
   g.restore()
+}
+
+// Parte un texto en líneas del ancho dado.
+function partirLineas(g, t, ancho) {
+  const out = []
+  let linea = ''
+  for (const p of String(t || '').split(/\s+/).filter(Boolean)) {
+    const prueba = linea ? `${linea} ${p}` : p
+    if (linea && g.measureText(prueba).width > ancho) { out.push(linea); linea = p } else linea = prueba
+  }
+  if (linea) out.push(linea)
+  return out
 }

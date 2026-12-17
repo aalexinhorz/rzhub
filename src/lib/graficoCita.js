@@ -3,27 +3,40 @@
 // que va entre *asteriscos*, en amarillo), el autor en amarillo y de dónde
 // sale debajo. Medidas de la referencia.
 
-import { AMARILLO, TEXTO, TITULOS, creditoLateral, fondoLiso, fotoEn, logoArriba, tamPorCap, texto, veloVertical } from './graficosPrueba'
+import { AMARILLO, TEXTO, creditoLateral, fondoLiso, fotoEn, logoArriba, tamPorCap, texto, veloVertical } from './graficosPrueba'
 import { AZUL_OSCURO } from './graficosTexto'
+import { cssFuente } from './fuentesEditables'
+
+// Tipografía de serie de la frase (Humane Bold, mayúsculas de 92 px y
+// 113 px de línea a línea, como la referencia).
+export const TIPO_CITA = {
+  familia: 'Humane', peso: 700, pesoAlt: 400, tamano: 0, interlineado: 86, espaciado: 0,
+  mayusculas: true, cursiva: false, color: '#ffffff', colorDestacado: AMARILLO,
+}
 
 export const ANCHO = 1080
 export const ALTO = 1350
 export const ZONA_FOTO = { x: 0, y: 0, w: ANCHO, h: ALTO }
-const CAP = 92, PASO = 113 // mayúsculas de la frase y de línea a línea
+const CAP = 92 // mayúsculas de la frase (tamaño automático)
 const ANCHO_FRASE = 860
 const BASE_ULTIMA = 1208
 
-// Palabras de la frase con su marca de destacado.
-function palabras(t) {
+// Palabras de la frase con sus marcas: *destacado* y _peso alternativo_.
+function palabras(t, mayusculas) {
   const out = []
-  String(t || '').toUpperCase().replace(/«/g, '“').replace(/»/g, '”').split('*').forEach((trozo, i) => {
-    trozo.split(/\s+/).filter(Boolean).forEach(p => out.push({ p, destacado: i % 2 === 1 }))
-  })
+  let txt = String(t || '').replace(/«/g, '“').replace(/»/g, '”')
+  if (mayusculas) txt = txt.toUpperCase()
+  let destacado = false, alt = false, trozo = ''
+  const cerrar = () => { trozo.split(/\s+/).filter(Boolean).forEach(p => out.push({ p, destacado, alt })); trozo = '' }
+  for (const c of txt) {
+    if (c === '*') { cerrar(); destacado = !destacado } else if (c === '_') { cerrar(); alt = !alt } else trozo += c
+  }
+  cerrar()
   return out
 }
 
 /**
- * datos: { frase, autor, fuente, fondo, velo, credito, ajusteFoto }
+ * datos: { frase, tipo (tipografía, ver TIPO_CITA), autor, fuente, fondo, velo, credito, ajusteFoto }
  * recursos: { foto, logo }
  */
 export function dibujarCita(g, datos, recursos) {
@@ -38,33 +51,39 @@ export function dibujarCita(g, datos, recursos) {
   logoArriba(g, recursos.logo)
   creditoLateral(g, datos.credito, 1052, 560)
 
-  // Frase: de abajo arriba, hasta 4 líneas; si no cabe, más pequeña.
-  let tam = tamPorCap(g, 700, TITULOS, CAP)
-  const tam0 = tam
-  const pals = palabras(datos.frase)
-  let lineas
+  // Frase: de abajo arriba, hasta 4 líneas. Tamaño automático: el que da
+  // mayúsculas de 92 px (o menos si no cabe); fijo: el elegido.
+  const tipo = { ...TIPO_CITA, ...(datos.tipo || {}) }
+  const tipoDe = w => (w.alt ? { ...tipo, peso: tipo.pesoAlt } : tipo)
+  g.font = cssFuente(tipo, 100)
+  const cap100 = g.measureText('H').actualBoundingBoxAscent || 70
+  const fijo = tipo.tamano > 0
+  let tam = fijo ? tipo.tamano : Math.round((CAP / cap100) * 100)
+  const pals = palabras(datos.frase, tipo.mayusculas)
+  if ('letterSpacing' in g) g.letterSpacing = `${tipo.espaciado || 0}px`
+  let lineas, esp
   for (;;) {
-    g.font = `700 ${tam}px ${TITULOS}`
-    const esp = g.measureText(' ').width
+    g.font = cssFuente(tipo, tam)
+    esp = g.measureText(' ').width
     lineas = [[]]
     let w = 0
     for (const p of pals) {
+      g.font = cssFuente(tipoDe(p), tam)
       const a = g.measureText(p.p).width
       const l = lineas[lineas.length - 1]
       if (l.length && w + esp + a > ANCHO_FRASE) { lineas.push([{ ...p, a }]); w = a } else { l.push({ ...p, a }); w += (l.length > 1 ? esp : 0) + a }
     }
     lineas = lineas.filter(l => l.length)
-    if (lineas.length <= 4 || tam < 50) break
+    if (fijo || lineas.length <= 4 || tam < 40) break
     tam -= 4
   }
-  const k = tam / tam0
-  const paso = PASO * k, cap = CAP * k
-  g.font = `700 ${tam}px ${TITULOS}`
-  const esp = g.measureText(' ').width
+  if ('letterSpacing' in g) g.letterSpacing = '0px'
+  const paso = tam * (tipo.interlineado / 100), cap = (cap100 * tam) / 100
+  const espaciado = `${tipo.espaciado || 0}px`
   lineas.forEach((l, i) => {
     const y = BASE_ULTIMA - (lineas.length - 1 - i) * paso
     let x = ANCHO / 2 - (l.reduce((s, p) => s + p.a, 0) + esp * (l.length - 1)) / 2
-    l.forEach(p => { texto(g, p.p, x, y, `700 ${tam}px ${TITULOS}`, p.destacado ? AMARILLO : '#ffffff', 'left'); x += p.a + esp })
+    l.forEach(p => { texto(g, p.p, x, y, cssFuente(tipoDe(p), tam), p.destacado ? tipo.colorDestacado : tipo.color, 'left', espaciado); x += p.a + esp })
   })
 
   // Insignia de comillas: 45 px por encima de la primera línea.
