@@ -7,6 +7,12 @@ import GraficoResultadosEscudos from '../components/graficos/GraficoResultadosEs
 import GraficoEscudosCifras from '../components/graficos/GraficoEscudosCifras'
 import GraficoPortadaDatos from '../components/graficos/GraficoPortadaDatos'
 import GraficoUnete from '../components/graficos/GraficoUnete'
+import GraficoPortada2 from '../components/graficos/GraficoPortada2'
+import GraficoPortada3 from '../components/graficos/GraficoPortada3'
+import GraficoTresCifras from '../components/graficos/GraficoTresCifras'
+import GraficoCita from '../components/graficos/GraficoCita'
+import GraficoMinutos from '../components/graficos/GraficoMinutos'
+import GraficoDueloCifras from '../components/graficos/GraficoDueloCifras'
 import GraficoRadar from '../components/graficos/GraficoRadar'
 import GraficoStatsPartido from '../components/graficos/GraficoStatsPartido'
 import { PLANTILLAS, SECCIONES } from '../lib/plantillasGraficos'
@@ -69,12 +75,13 @@ const EDITORES = {
   'barras': GraficoBarras, 'ranking-equipos': GraficoRankingEquipos, 'escudos-cifras': GraficoEscudosCifras, 'resultados-escudos': GraficoResultadosEscudos, 'ultimos-partidos': GraficoUltimosPartidos, 'ranking-jugadores': GraficoRankingJugadores, 'mapa-calor': GraficoMapaCalor, 'siguenos': GraficoSiguenos, 'simulacion': GraficoSimulacion, 'versus': GraficoVersus, 'radar': GraficoRadar,
   'por-partido': GraficoPorPartido, 'dato': GraficoDato, 'comparativa': GraficoComparativa, 'microobjetivos': GraficoMicroobjetivos, 'jugador': GraficoJugador, 'noticia': GraficoNoticia,
   'mercado': GraficoMercado, 'portada': GraficoPortada, 'carrusel': GraficoCarrusel, 'herramienta': GraficoHerramienta,
-  'novedad': GraficoNovedad, 'unete': GraficoUnete,
+  'novedad': GraficoNovedad, 'unete': GraficoUnete, 'portada-2': GraficoPortada2, 'portada-3': GraficoPortada3, 'tres-cifras': GraficoTresCifras, 'cita': GraficoCita, 'minutos': GraficoMinutos, 'duelo-cifras': GraficoDueloCifras,
 }
 
 function IconoSeccion({ tipo }) {
   const p = { width: 22, height: 22, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2.2, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true }
   if (tipo === 'barras') return <svg {...p}><path d="M5 20V11M12 20V4M19 20v-6" /></svg>
+  if (tipo === 'probeta') return <svg {...p}><path d="M9 3h6M10 3v6L4.5 18.5A1.7 1.7 0 0 0 6 21h12a1.7 1.7 0 0 0 1.5-2.5L14 9V3M7 15h10" /></svg>
   if (tipo === 'megafono') return <svg {...p}><path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1zM15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" /></svg>
   return <svg {...p}><circle cx="12" cy="12" r="9" /><path d="M12 7l4 3-1.5 4.5h-5L8 10z" /></svg>
 }

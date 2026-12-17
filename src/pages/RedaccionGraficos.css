@@ -336,5 +336,9 @@
 .partidos-lista__info em { color: #fbbf24; font-style: normal; }
 .partidos-lista__comp { color: #ffc800; font-size: 11px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; }
 /* Formato stories (1080×1920): más estrecho para que quepa en pantalla */
+.graficos-canvas--34 { aspect-ratio: 1080 / 1440; }
 .graficos-canvas--stories { aspect-ratio: 1080 / 1920; max-width: 440px; margin: 0 auto; display: block; }
 .graficos-ambas { width: 100%; margin-top: 10px; }
+.graficos-campo input[type="color"] { height: 44px; padding: 4px; cursor: pointer; }
+.graficos-campo input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+.graficos-campo input[type="color"]::-webkit-color-swatch { border: none; border-radius: 6px; }

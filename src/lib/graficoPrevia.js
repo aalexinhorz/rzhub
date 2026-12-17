@@ -3,7 +3,7 @@
 // defecto a la izquierda) con su nombre encima, y en el panel el rival en
 // cifras (posición, puntos, goles y racha), sus goleadores y sus bajas.
 
-import { encajeEn, siluetaBlanca } from './graficosComun'
+import { encajeEn } from './graficosComun'
 import { tarjeta } from './graficoListas'
 import { AMARILLO, AZUL_OSCURO, TEXTO, TITULOS, ajustar, creditoVertical, hayImagen, imagen, logoRz, texto } from './graficosTexto'
 
@@ -126,20 +126,6 @@ export function dibujarGraficoPrevia(g, datos, recursos) {
 
   // ── Panel ──
   g.translate(datos.fotoDerecha ? 0 : ANCHO_FOTO, 0)
-  // Escudo del rival en blanco, muy tenue, de fondo.
-  if (hayImagen(recursos.escudoRival)) {
-    const e = recursos.escudoRival
-    const lado = 520
-    const s = Math.min(lado / e.naturalWidth, lado / e.naturalHeight)
-    const w = e.naturalWidth * s
-    const h = e.naturalHeight * s
-    const k = g.getTransform().a
-    g.save()
-    g.globalAlpha = 0.05
-    g.drawImage(siluetaBlanca(e, Math.round(w * k), Math.round(h * k)), PANEL - w * 0.62, 640 - h / 2, w, h)
-    g.restore()
-  }
-
   // Cabecera: escudo con antetítulo y datos al lado; debajo, el nombre.
   imagen(g, recursos.escudoRival, M + 52, 124, 104)
   const xLado = M + 130

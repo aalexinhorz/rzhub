@@ -1,161 +1,171 @@
-// "Portada" para redes (1080×1350, 4:5): un título enorme (CONVOCADOS,
-// FICHAJES…), un subtítulo y, abajo, un panel con la foto de fondo y los
-// recortes de jugadores (PNG sin fondo) que asoman por encima del panel.
-// Dos temas: claro (fondo blanco, título azul) y azul (título amarillo).
+// "Portada" (1080×1350): foto a toda página que se funde en azul abajo
+// (el degradado de Portada 3), logo arriba a la izquierda, titular enorme
+// centrado con tipografía editable (las *palabras entre asteriscos* con el
+// color destacado) y las flechas de "desliza" debajo.
 
 import { encajeEn } from './graficosComun'
-import { AMARILLO, AZUL, AZUL_OSCURO, TEXTO, TITULOS, ajustar, hayImagen, logoRz, texto } from './graficosTexto'
+import { TEXTO, hayImagen, texto } from './graficosTexto'
+import { cssFuente } from './fuentesEditables'
+
+// Tipografía de serie del titular.
+export const TIPO_TITULAR = {
+  familia: 'Archivo', peso: 800, pesoAlt: 300, tamano: 126, interlineado: 76, espaciado: -5,
+  mayusculas: true, cursiva: false, color: '#ffffff', colorDestacado: '#012260', colorCaja: '#ffc803', // caja azul (1,34,96) con letra amarilla (255,200,3)
+}
 
 export const ANCHO = 1080
 export const ALTO = 1350
-const Y_PANEL = 490
-export const ZONA_FOTO = { x: 0, y: Y_PANEL, w: ANCHO, h: ALTO - Y_PANEL }
-export const MAX_RECORTES = 5
+export const ZONA_FOTO = { x: 0, y: 0, w: ANCHO, h: ALTO }
+const M = 60
+const ANCHO_TITULO = ANCHO - 2 * M
 
-const TEMAS = {
-  claro: { fondo: ['#ffffff', '#e9eef7'], titulo: AZUL, subtitulo: AZUL_OSCURO },
-  azul: { fondo: ['#002261', AZUL_OSCURO], titulo: AMARILLO, subtitulo: '#ffffff' },
+// "_Pau Sans_ y la *vuelta al once*" -> palabras con sus marcas: entre
+// *asteriscos*, destacado; entre _barras bajas_, con el peso alternativo.
+function palabras(t, mayusculas) {
+  const out = []
+  const txt = String(t || '')
+  let destacado = false, alt = false, trozo = ''
+  const cerrar = () => { trozo.split(/\s+/).filter(Boolean).forEach(p => out.push({ p, destacado, alt })); trozo = '' }
+  for (const c of mayusculas ? txt.toUpperCase() : txt) {
+    if (c === '*') { cerrar(); destacado = !destacado } else if (c === '_') { cerrar(); alt = !alt } else trozo += c
+  }
+  cerrar()
+  return out
 }
 
-// Recorte con la parte de abajo fundida a transparente, para que no se vea
-// el corte recto si se sube. Se guarda solo el último tamaño de cada imagen.
-const fundidos = new WeakMap()
-function recorteFundido(img, w, h) {
-  const previo = fundidos.get(img)
-  if (previo && previo.width === w && previo.height === h) return previo
-  const c = document.createElement('canvas')
-  c.width = w
-  c.height = h
-  const x = c.getContext('2d')
-  x.imageSmoothingQuality = 'high'
-  x.drawImage(img, 0, 0, w, h)
-  x.globalCompositeOperation = 'destination-in'
-  const m = x.createLinearGradient(0, h * 0.78, 0, h)
-  m.addColorStop(0, '#000')
-  m.addColorStop(1, 'rgba(0,0,0,0)')
-  x.fillStyle = m
-  x.fillRect(0, 0, w, h) // por encima del 78 % el degradado se queda en opaco
-  fundidos.set(img, c)
-  return c
+// Tipografía de una palabra (la del titular o, si va entre _barras bajas_, con el peso alternativo).
+const tipoDe = (tipo, w) => (w.alt ? { ...tipo, peso: tipo.pesoAlt } : tipo)
+
+// Ancho de una línea; con caja, cada tramo destacado suma su relleno.
+const anchoLinea = (l, esp, padX) => l.reduce((s, w, i) => s + w.a + (i ? esp : 0) + (padX && w.destacado && (i === 0 || !l[i - 1].destacado) ? 2 * padX : 0), 0)
+const PAD_X = 0.09, PAD_Y = 0.07 // relleno de la caja, en proporción al tamaño
+
+// Reparte las palabras en líneas. Con tamaño automático, el mayor (de max a
+// min) con el que cabe en maxLineas; con tamaño fijo, ese (solo baja si una
+// palabra sola no cabe).
+function repartir(g, pals, tipo, max, min, maxLineas, caja) {
+  const fijo = tipo.tamano > 0
+  let tam = fijo ? tipo.tamano : max, lineas = []
+  if ('letterSpacing' in g) g.letterSpacing = `${tipo.espaciado || 0}px`
+  for (; tam >= min; tam -= 2) {
+    g.font = cssFuente(tipo, tam)
+    const esp = g.measureText(' ').width
+    const padX = caja ? PAD_X * tam : 0
+    lineas = [[]]
+    let cabe = true
+    for (const pal of pals) {
+      g.font = cssFuente(tipoDe(tipo, pal), tam)
+      const w = { ...pal, a: g.measureText(pal.p).width }
+      g.font = cssFuente(tipo, tam)
+      if (anchoLinea([w], esp, padX) > ANCHO_TITULO) { cabe = false; break }
+      const l = lineas[lineas.length - 1]
+      if (l.length && anchoLinea([...l, w], esp, padX) > ANCHO_TITULO) lineas.push([w]); else l.push(w)
+    }
+    if (cabe && (fijo || lineas.length <= maxLineas)) break
+  }
+  g.font = cssFuente(tipo, tam)
+  const esp = g.measureText(' ').width
+  const cap = g.measureText('H').actualBoundingBoxAscent
+  if ('letterSpacing' in g) g.letterSpacing = '0px'
+  return { lineas: lineas.filter(l => l.length), tam, esp, cap }
 }
 
-/** Rectángulo que ocupa un recorte en el gráfico (para dibujarlo y para arrastrarlo). */
-export function cajaRecorte(r) {
-  const w = r.alto * r.img.naturalWidth / r.img.naturalHeight
-  return { x: r.x - w / 2, y: r.yBase - r.alto, w, h: r.alto }
-}
-
-/** Posiciones de partida de n recortes: repartidos a lo ancho y apoyados abajo. */
-export function colocarRecortes(n) {
-  const paso = n > 1 ? Math.min(250, 820 / (n - 1)) : 0
-  const x0 = ANCHO / 2 - paso * (n - 1) / 2
-  return Array.from({ length: n }, (_, i) => ({ x: x0 + paso * i, yBase: ALTO + 10, alto: n > 3 ? 820 : 880 }))
+// Cuatro flechas "»" macizas de "desliza", centradas en (cx, cy): cada una
+// de 22×26 px, cada 27 px, más opacas de izquierda a derecha (medidas de la
+// referencia).
+export function flechasDesliza(g, cx, cy) {
+  const paso = 27, n = 4, ancho = (n - 1) * paso + 22
+  const x0 = cx - ancho / 2, y0 = cy - 13
+  const alfas = [0.42, 0.52, 0.68, 0.95]
+  g.save()
+  g.lineJoin = 'miter'
+  for (let i = 0; i < n; i++) {
+    const x = x0 + i * paso
+    g.beginPath()
+    g.moveTo(x, y0); g.lineTo(x + 12, y0); g.lineTo(x + 22, y0 + 13)
+    g.lineTo(x + 12, y0 + 26); g.lineTo(x, y0 + 26); g.lineTo(x + 10, y0 + 13); g.closePath()
+    g.fillStyle = `rgba(222,222,222,${alfas[i]})`
+    g.fill()
+    g.strokeStyle = 'rgba(235,235,235,0.85)'; g.lineWidth = 1.2
+    g.stroke()
+  }
+  g.restore()
 }
 
 /**
- * datos: { tema, pastilla, titulo, subtitulo, credito, ajusteFoto }
- * recursos: { foto, logo, recortes: [{ img, x, yBase, alto }] }
+ * datos: { titulo, destacado ('caja' | 'color'), tipo (tipografía, ver TIPO_TITULAR), flechas (bool), credito, ajusteFoto, velo (0-100) }
+ * recursos: { foto, logo }
  */
-export function dibujarGraficoPortada(g, datos, recursos) {
-  const tema = TEMAS[datos.tema] || TEMAS.claro
+export function dibujarPortada(g, datos, recursos) {
   g.imageSmoothingEnabled = true
   g.imageSmoothingQuality = 'high'
   g.save()
   g.textBaseline = 'alphabetic'
-
-  // Fondo.
-  const f = g.createLinearGradient(0, 0, 0, Y_PANEL)
-  f.addColorStop(0, tema.fondo[0])
-  f.addColorStop(1, tema.fondo[1])
-  g.fillStyle = f
+  g.fillStyle = '#011947'
   g.fillRect(0, 0, ANCHO, ALTO)
-
-  // Pastilla, título y subtítulo.
-  const titulo = (datos.titulo || '').toUpperCase()
-  const t = titulo ? ajustar(g, titulo, n => `700 ${n}px ${TITULOS}`, 360, ANCHO - 100, 120) : 0
-  const yTitulo = 382
-  if (datos.pastilla) {
-    const p = datos.pastilla.toUpperCase()
-    const fuente = `700 22px ${TEXTO}`
-    g.font = fuente
-    if ('letterSpacing' in g) g.letterSpacing = '3px'
-    const w = g.measureText(p).width + 44
-    if ('letterSpacing' in g) g.letterSpacing = '0px'
-    g.font = `700 ${t}px ${TITULOS}`
-    const alto = titulo ? g.measureText('H').actualBoundingBoxAscent : 0
-    const yP = titulo ? yTitulo - alto - 30 - 46 : 60
-    g.fillStyle = AMARILLO
-    g.beginPath()
-    g.roundRect(ANCHO / 2 - w / 2, yP, w, 46, 23)
-    g.fill()
-    texto(g, p, ANCHO / 2 + 1.5, yP + 31, fuente, AZUL_OSCURO, 'center', '3px')
-  }
-  if (titulo) texto(g, titulo, ANCHO / 2, yTitulo, `700 ${t}px ${TITULOS}`, tema.titulo, 'center', '2px')
-  if (datos.subtitulo) {
-    const s = datos.subtitulo.toUpperCase()
-    const ts = ajustar(g, s, n => `700 ${n}px ${TEXTO}`, 42, ANCHO - 120, 20)
-    texto(g, s, ANCHO / 2, yTitulo + 66, `700 ${ts}px ${TEXTO}`, tema.subtitulo, 'center', '-0.5px')
-  }
-
-  // Panel de la foto: esquina de arriba a la izquierda muy redondeada y
-  // un filo amarillo encima.
-  const z = ZONA_FOTO
-  const radio = [120, 0, 0, 0]
-  g.save()
-  g.beginPath()
-  g.roundRect(z.x, z.y, z.w + 20, z.h + 20, radio)
-  g.fillStyle = AZUL_OSCURO
-  g.fill()
-  g.clip()
   if (hayImagen(recursos.foto)) {
     const { zoom = 1, dx = 0, dy = 0 } = datos.ajusteFoto || {}
-    const e = encajeEn(recursos.foto, z, zoom, dx, dy)
+    const e = encajeEn(recursos.foto, ZONA_FOTO, zoom, dx, dy)
     g.drawImage(recursos.foto, e.x, e.y, e.w, e.h)
-  } else {
-    const v = g.createLinearGradient(0, z.y, 0, ALTO)
-    v.addColorStop(0, AZUL)
-    v.addColorStop(1, AZUL_OSCURO)
-    g.fillStyle = v
-    g.fillRect(z.x, z.y, z.w, z.h)
   }
-  g.restore()
-  g.save()
-  g.beginPath()
-  g.roundRect(z.x, z.y, z.w + 20, z.h + 20, radio)
-  g.strokeStyle = AMARILLO
-  g.lineWidth = 10
-  g.stroke()
-  g.restore()
-
-  // Recortes de jugadores: pueden salirse del panel por arriba.
-  for (const r of recursos.recortes || []) {
-    if (!hayImagen(r.img)) continue
-    const c = cajaRecorte(r)
-    g.save()
-    g.shadowColor = 'rgba(0,0,0,0.35)'
-    g.shadowBlur = 40
-    g.shadowOffsetY = 10
-    const k = g.getTransform().a
-    g.drawImage(recorteFundido(r.img, Math.max(1, Math.round(c.w * k)), Math.max(1, Math.round(c.h * k))), c.x, c.y, c.w, c.h)
-    g.restore()
-  }
-
-  // Fundido abajo para que los cortes de los recortes no se vean y el logo
-  // se lea.
-  const abajo = g.createLinearGradient(0, ALTO - 300, 0, ALTO)
-  abajo.addColorStop(0, 'rgba(1,25,71,0)')
-  abajo.addColorStop(0.65, 'rgba(1,25,71,0.75)')
-  abajo.addColorStop(1, 'rgba(1,25,71,0.95)')
+  // Degradado azul de abajo, el mismo de Portada 3 (suave, sin corte).
+  const o = Math.max(0, Math.min(100, datos.velo ?? 100)) / 100
+  const abajo = g.createLinearGradient(0, ALTO * 0.38, 0, ALTO * 0.86)
+  abajo.addColorStop(0, 'rgba(10,40,130,0)')
+  abajo.addColorStop(0.2, `rgba(10,40,130,${0.12 * o})`)
+  abajo.addColorStop(0.42, `rgba(10,40,130,${0.45 * o})`)
+  abajo.addColorStop(0.68, `rgba(10,40,130,${0.85 * o})`)
+  abajo.addColorStop(1, `rgba(10,40,135,${o})`)
   g.fillStyle = abajo
-  g.fillRect(0, ALTO - 300, ANCHO, 300)
+  g.fillRect(0, 0, ANCHO, ALTO)
 
-  logoRz(g, recursos.logo, ANCHO / 2 - 95, ALTO - 118, 190, true)
-  if (datos.credito) {
+  // Logo arriba a la izquierda, con algo de sombra por si la foto es clara.
+  const logo = recursos.logo
+  if (hayImagen(logo)) {
+    const h = 64
     g.save()
-    g.translate(ANCHO - 24, ALTO - 30)
-    g.rotate(-Math.PI / 2)
-    texto(g, datos.credito.toUpperCase(), 0, 0, `600 14px ${TEXTO}`, 'rgba(255,255,255,0.85)', 'left', '1px')
+    g.shadowColor = 'rgba(0,0,0,0.4)'; g.shadowBlur = 16
+    g.drawImage(logo, 48, 44, (h * logo.naturalWidth) / logo.naturalHeight, h)
     g.restore()
+  }
+
+  // Flechitas.
+  const yF = 1295
+  if (datos.flechas !== false) flechasDesliza(g, ANCHO / 2, yF)
+
+  // Titular, de abajo arriba: la última línea, justo encima de las flechitas.
+  // Lo destacado va en una caja (texto azul) o solo con el color destacado.
+  const tipo = { ...TIPO_TITULAR, ...(datos.tipo || {}) }
+  const caja = datos.destacado !== 'color'
+  const t = repartir(g, palabras(datos.titulo, tipo.mayusculas), tipo, 132, 40, 4, caja)
+  const padX = caja ? PAD_X * t.tam : 0, padY = PAD_Y * t.tam
+  const conCaja = caja && t.lineas.some(l => l.some(w => w.destacado))
+  const paso = Math.max(t.tam * (tipo.interlineado / 100), conCaja ? t.cap + 2 * padY + 0.05 * t.tam : 0)
+  const ultimaCaja = conCaja && t.lineas[t.lineas.length - 1].some(w => w.destacado)
+  const yUltima = (datos.flechas !== false ? yF - 70 : 1250) - (ultimaCaja ? padY : 0)
+  const espaciado = `${tipo.espaciado || 0}px`
+  t.lineas.forEach((l, i) => {
+    const y = yUltima - (t.lineas.length - 1 - i) * paso
+    let x = ANCHO / 2 - anchoLinea(l, t.esp, padX) / 2
+    l.forEach((w, j) => {
+      if (caja && w.destacado && (j === 0 || !l[j - 1].destacado)) {
+        let fin = j, ancho = 0
+        while (fin < l.length && l[fin].destacado) { ancho += l[fin].a + (fin > j ? t.esp : 0); fin++ }
+        g.fillStyle = tipo.colorDestacado
+        g.fillRect(x, y - t.cap - padY, ancho + 2 * padX, t.cap + 2 * padY)
+        x += padX
+      }
+      const color = !w.destacado ? tipo.color : caja ? tipo.colorCaja : tipo.colorDestacado
+      texto(g, w.p, x, y, cssFuente(tipoDe(tipo, w), t.tam), color, 'left', espaciado)
+      x += w.a
+      if (caja && w.destacado && (j === l.length - 1 || !l[j + 1].destacado)) x += padX
+      x += t.esp
+    })
+  })
+  // Crédito de la foto, centrado entre el titular y las flechas.
+  if (datos.credito) {
+    const yC = datos.flechas !== false ? (yUltima + (ultimaCaja ? padY : 0) + yF - 13) / 2 + 6 : yUltima + (ultimaCaja ? padY : 0) + 40
+    texto(g, `FOTO: ${datos.credito.toUpperCase()}`, ANCHO / 2, yC, `600 15px ${TEXTO}`, 'rgba(255,255,255,0.7)', 'center', '1px')
   }
   g.restore()
 }

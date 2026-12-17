@@ -38,10 +38,10 @@ function Retoque({ retoque }) {
   )
 }
 
-export function CampoFoto({ foto, retoque, elegirFoto, ajuste, setAjuste, credito, onCredito }) {
+export function CampoFoto({ foto, retoque, elegirFoto, ajuste, setAjuste, credito, onCredito, titulo = 'Foto' }) {
   return (
     <fieldset>
-      <legend>Foto</legend>
+      <legend>{titulo}</legend>
       <label className="graficos-archivo">
         <input type="file" accept="image/*" onChange={elegirFoto} />
         <span>{foto ? 'Cambiar foto' : 'Subir foto'}</span>
