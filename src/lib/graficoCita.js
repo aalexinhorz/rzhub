@@ -7,10 +7,10 @@ import { AMARILLO, TEXTO, creditoLateral, fondoLiso, fotoEn, logoArriba, tamPorC
 import { AZUL_OSCURO } from './graficosTexto'
 import { cssFuente } from './fuentesEditables'
 
-// Tipografía de serie de la frase (Humane Bold, mayúsculas de 92 px y
-// 113 px de línea a línea, como la referencia).
+// Tipografía de serie de la frase: Archivo Bold, peso alternativo Regular,
+// tamaño automático, interlineado 99 % y espaciado −6,5 px.
 export const TIPO_CITA = {
-  familia: 'Humane', peso: 700, pesoAlt: 400, tamano: 0, interlineado: 86, espaciado: 0,
+  familia: 'Archivo', peso: 700, pesoAlt: 400, tamano: 0, interlineado: 99, espaciado: -6.5,
   mayusculas: true, cursiva: false, color: '#ffffff', colorDestacado: AMARILLO,
 }
 
@@ -108,11 +108,11 @@ export function dibujarCita(g, datos, recursos) {
   // Autor y fuente.
   if (datos.autor) {
     const t = tamPorCap(g, 800, TEXTO, 18)
-    texto(g, datos.autor.toUpperCase(), ANCHO / 2, 1268, `800 ${t}px ${TEXTO}`, AMARILLO, 'center', '0.5px')
+    texto(g, datos.autor.toUpperCase(), ANCHO / 2, 1268, `800 ${t}px ${TEXTO}`, AMARILLO, 'center', '-1px')
   }
   if (datos.fuente) {
     const t = tamPorCap(g, 500, TEXTO, 18)
-    texto(g, datos.fuente.toUpperCase(), ANCHO / 2, 1301, `500 ${t}px ${TEXTO}`, '#ffffff', 'center', '0.5px')
+    texto(g, datos.fuente.toUpperCase(), ANCHO / 2, 1301, `500 ${t}px ${TEXTO}`, '#ffffff', 'center', '-1px')
   }
   g.restore()
 }

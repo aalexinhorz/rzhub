@@ -47,7 +47,7 @@ export function dibujarPortadaDatos(g, datos, recursos) {
   const tam = Math.min(...lineas.map(l => ajustar(g, l, s => `700 ${s}px ${TITULOS}`, 170, anchoTit, 70)), 170)
   const salto = tam * 0.82
   const yUlt = 352
-  lineas.forEach((l, i) => texto(g, l, M, yUlt - (lineas.length - 1 - i) * salto, `700 ${tam}px ${TITULOS}`, AMARILLO, 'left', '0.5px'))
+  lineas.forEach((l, i) => texto(g, l, M, yUlt - (lineas.length - 1 - i) * salto, `700 ${tam}px ${TITULOS}`, AMARILLO, 'left', '-1px'))
   // "FOTO:" siempre, en Archivo light, y el nombre que se escriba en semibold
   // (si se escribe con "Foto:" delante, no se repite).
   const nombre = (datos.credito || '').replace(/^\s*foto\s*:?\s*/i, '').trim().toUpperCase()

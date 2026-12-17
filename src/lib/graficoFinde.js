@@ -79,7 +79,7 @@ function tarjeta(g, p, imgs, y, h) {
     }
     const alto = lineas.length * n * 1.15
     lineas.forEach((l, i) => texto(g, l, xIni, cy - alto / 2 + n * 0.88 + i * n * 1.15, fuenteNombre(n),
-      propio ? (primer ? AZUL : AMARILLO) : tinta, alinear, '0.5px'))
+      propio ? (primer ? AZUL : AMARILLO) : tinta, alinear, '-1px'))
   }
   const propioLocal = p.local
   nombre(p.nombreLocal, propioLocal, xEscL + lado / 2 + 18 * kA, 'left')

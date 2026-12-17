@@ -3,6 +3,8 @@ import { FUENTES, NOMBRE_PESO, fuenteDe, pesoValido } from '../../lib/fuentesEdi
 // Panel de tipografía (como en Figma o Photoshop) para un texto de la
 // plantilla. `valor` es { familia, peso, tamano (0 = automático),
 // interlineado (%), espaciado (px), mayusculas, cursiva, color, colorDestacado }.
+// Al cambiar de fuente, el tamaño vuelve a automático (cada fuente tiene un ancho
+// distinto: con el mismo tamaño, Humane se quedaría pequeña).
 export default function EditorFuente({ titulo = 'Tipografía', valor, porDefecto, onChange, maxTamano = 220 }) {
   const f = fuenteDe(valor.familia)
   const cambiar = c => onChange({ ...valor, ...c })
@@ -12,7 +14,7 @@ export default function EditorFuente({ titulo = 'Tipografía', valor, porDefecto
       <div className="graficos-fila">
         <label className="graficos-campo">
           Fuente
-          <select value={f.familia} onChange={e => cambiar({ familia: e.target.value, peso: pesoValido(e.target.value, valor.peso) })}>
+          <select value={f.familia} onChange={e => cambiar({ familia: e.target.value, peso: pesoValido(e.target.value, valor.peso), tamano: 0 })}>
             {FUENTES.map(x => <option key={x.familia} value={x.familia}>{x.familia}</option>)}
           </select>
         </label>

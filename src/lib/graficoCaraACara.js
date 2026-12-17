@@ -150,7 +150,7 @@ export function dibujarCaraACara(g, datos, recursos) {
     texto(g, marcador, x + w / 2, y + h - 54 - 34, `700 ${Math.min(126, w * 0.86)}px ${TITULOS}`, color, 'center')
     const d = String(p.fecha || '')
     const fecha = d ? `${MESES[Number(d.slice(5, 7)) - 1]}-${d.slice(0, 4)}` : ''
-    texto(g, fecha, x + w / 2, y + h - 18, `800 22px ${TEXTO}`, r === 'e' ? AZUL_OSCURO : '#ffffff', 'center', '0.5px')
+    texto(g, fecha, x + w / 2, y + h - 18, `800 22px ${TEXTO}`, r === 'e' ? AZUL_OSCURO : '#ffffff', 'center', '-1px')
   })
 
   // Título con los dos escudos y balance.

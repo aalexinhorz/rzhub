@@ -6,6 +6,7 @@
 import { encajeEn } from './graficosComun'
 import { TEXTO, hayImagen, texto } from './graficosTexto'
 import { cssFuente } from './fuentesEditables'
+import { circuloDe, fotoCirculo } from './graficosPrueba'
 
 // Tipografía de serie del titular.
 export const TIPO_TITULAR = {
@@ -43,7 +44,7 @@ const PAD_X = 0.09, PAD_Y = 0.07 // relleno de la caja, en proporción al tamañ
 // Reparte las palabras en líneas. Con tamaño automático, el mayor (de max a
 // min) con el que cabe en maxLineas; con tamaño fijo, ese (solo baja si una
 // palabra sola no cabe).
-function repartir(g, pals, tipo, max, min, maxLineas, caja) {
+function repartir(g, pals, tipo, max, min, maxLineas, caja, altoMax = Infinity) {
   const fijo = tipo.tamano > 0
   let tam = fijo ? tipo.tamano : max, lineas = []
   if ('letterSpacing' in g) g.letterSpacing = `${tipo.espaciado || 0}px`
@@ -61,7 +62,10 @@ function repartir(g, pals, tipo, max, min, maxLineas, caja) {
       const l = lineas[lineas.length - 1]
       if (l.length && anchoLinea([...l, w], esp, padX) > ANCHO_TITULO) lineas.push([w]); else l.push(w)
     }
-    if (cabe && (fijo || lineas.length <= maxLineas)) break
+    // En automático, además, que el bloque no pase de altoMax (así una fuente
+    // estrecha como Humane crece hasta llenar el ancho sin comerse la foto).
+    const alto = lineas.length * tam * ((tipo.interlineado || 100) / 100)
+    if (cabe && (fijo || (lineas.length <= maxLineas && alto <= altoMax))) break
   }
   g.font = cssFuente(tipo, tam)
   const esp = g.measureText(' ').width
@@ -136,6 +140,9 @@ export function dibujarPortada(g, datos, recursos) {
     g.restore()
   }
 
+  // Foto en círculo con borde blanco (opcional), arriba a la derecha.
+  if (datos.circulo && !stories) fotoCirculo(g, recursos.fotoCirculo, datos.ajusteCirculo, circuloDe(datos))
+
   // Flechitas (en stories, por encima de la barra de responder).
   const yF = stories ? H - 270 : 1295
   if (datos.flechas !== false) flechasDesliza(g, ANCHO / 2, yF)
@@ -147,7 +154,9 @@ export function dibujarPortada(g, datos, recursos) {
   // última línea justo encima de las flechitas y el crédito entre medias.
   const tipo = { ...TIPO_TITULAR, ...(datos.tipo || {}) }
   const caja = datos.destacado !== 'color'
-  const t = repartir(g, palabras(datos.titulo, tipo.mayusculas), tipo, 132, 40, stories ? 5 : 4, caja)
+  // Tamaño automático: el mayor (hasta 400 px) con el que el titular llena el
+  // ancho en hasta 4 líneas sin pasar de ~540 px de alto (700 en stories).
+  const t = repartir(g, palabras(datos.titulo, tipo.mayusculas), tipo, 400, 40, stories ? 5 : 4, caja, stories ? 700 : 540)
   const padX = caja ? PAD_X * t.tam : 0, padY = PAD_Y * t.tam
   const conCaja = caja && t.lineas.some(l => l.some(w => w.destacado))
   const paso = Math.max(t.tam * (tipo.interlineado / 100), conCaja ? t.cap + 2 * padY + 0.05 * t.tam : 0)

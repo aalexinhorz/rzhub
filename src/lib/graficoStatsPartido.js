@@ -94,7 +94,7 @@ export function dibujarGraficoStatsPartido(g, datos, recursos) {
     }
   })
 
-  if (datos.pie) texto(g, datos.pie, ANCHO / 2, 1222, `500 17px ${TEXTO}`, 'rgba(255,255,255,0.55)', 'center', '0.5px')
+  if (datos.pie) texto(g, datos.pie, ANCHO / 2, 1222, `500 17px ${TEXTO}`, 'rgba(255,255,255,0.55)', 'center', '-1px')
   if (recursos.logo) logoRz(g, recursos.logo, ANCHO / 2 - 70, 1250, 140)
   g.restore()
 }

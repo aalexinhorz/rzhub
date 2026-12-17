@@ -53,7 +53,7 @@ export function dibujarResultadosEscudos(g, datos, recursos) {
   const titulo = (datos.titulo || '').toUpperCase()
   if (titulo) {
     const t = ajustar(g, titulo, s => `700 ${s}px ${TITULOS}`, 128, PANEL - 2 * M, 56)
-    texto(g, titulo, centro, 268, `700 ${t}px ${TITULOS}`, '#ffffff', 'center', '0.5px')
+    texto(g, titulo, centro, 268, `700 ${t}px ${TITULOS}`, '#ffffff', 'center', '-1px')
   }
 
   // Cuadrícula: más columnas cuantos más partidos; la última fila, centrada.

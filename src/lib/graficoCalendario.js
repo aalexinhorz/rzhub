@@ -175,7 +175,7 @@ export function dibujarGraficoCalendario(g, datos, recursos) {
       }
       const tinta = p.enCasa ? '#ffffff' : AZUL_OSCURO
       texto(g, numero, x + anchoCelda - 12, y + 30, `800 20px ${TEXTO}`, tinta, 'right')
-      if (p.etiqueta) texto(g, p.etiqueta, x + 12, y + 30, `800 17px ${TEXTO}`, tinta, 'left', '0.5px')
+      if (p.etiqueta) texto(g, p.etiqueta, x + 12, y + 30, `800 17px ${TEXTO}`, tinta, 'left', '-1px')
       const caja = Math.min(anchoCelda * 0.62, altoCelda * 0.5)
       if (!imagen(g, recursos.escudos?.[p.rival], x + anchoCelda / 2, y + altoCelda * 0.47, caja)) {
         texto(g, (p.rival || '?').slice(0, 3).toUpperCase(), x + anchoCelda / 2, y + altoCelda * 0.52, `700 ${Math.round(caja * 0.6)}px ${TITULOS}`, tinta, 'center')

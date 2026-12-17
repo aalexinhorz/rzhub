@@ -49,7 +49,7 @@ export function dibujarEscudosCifras(g, datos, recursos) {
   const titulo = (datos.titulo || '').toUpperCase()
   if (titulo) {
     const t = ajustar(g, titulo, s => `700 ${s}px ${TITULOS}`, 150, PANEL - 2 * M, 60)
-    texto(g, titulo, centro, 268, `700 ${t}px ${TITULOS}`, '#ffffff', 'center', '0.5px')
+    texto(g, titulo, centro, 268, `700 ${t}px ${TITULOS}`, '#ffffff', 'center', '-1px')
   }
   if (datos.subtitulo) {
     const sub = datos.subtitulo.toUpperCase()

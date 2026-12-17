@@ -4,6 +4,8 @@ import { ANCHO, ALTO, TIPO_TITULAR, ZONA_FOTO, dibujarPortada } from '../../lib/
 import { leerLocal, useFotoArrastrable, useGuardarLocal } from '../../lib/graficosHooks'
 import AccionesGrafico from './AccionesGrafico'
 import { CampoFoto } from './comunes'
+import { CampoCirculo } from './CamposPrueba'
+import { arrastreConCirculo, circuloDe, zonaCirculo } from '../../lib/graficosPrueba'
 import { CampoTitular, TipografiaTitular } from './TitularPortada'
 import { useTipoTitular } from '../../lib/useTipoTitular'
 
@@ -20,12 +22,15 @@ export default function GraficoPortada({ logo, fuentesListas }) {
   useGuardarLocal('redaccion_grafico_portada2', datos)
   const cambiar = c => setDatos(d => ({ ...d, ...c }))
   const setAjuste = ajusteFoto => cambiar({ ajusteFoto })
-  const { foto, elegirFoto, handlers, retoque } = useFotoArrastrable(ZONA_FOTO, datos.ajusteFoto, setAjuste)
+  const { foto, elegirFoto, handlers: arrastreFondo, retoque } = useFotoArrastrable(ZONA_FOTO, datos.ajusteFoto, setAjuste)
+  const circ = circuloDe(datos)
+  const fc = useFotoArrastrable(zonaCirculo(circ), datos.ajusteCirculo || { zoom: 1, dx: 0, dy: 0 }, ajusteCirculo => cambiar({ ajusteCirculo }))
+  const handlers = arrastreConCirculo(arrastreFondo, datos.circulo && fc.foto ? fc.handlers : null, circ, datos.circulo && datos.moverCirculo ? pos => cambiar({ circuloPos: { ...(datos.circuloPos || {}), ...pos } }) : null)
   const { tipo, cargadas } = useTipoTitular(datos.tipo)
 
   useEffect(() => {
     const c = canvasRef.current
-    if (c) dibujarPortada(contextoGrafico(c), { ...datos, tipo }, { logo, foto })
+    if (c) dibujarPortada(contextoGrafico(c), { ...datos, tipo }, { logo, foto, fotoCirculo: fc.foto })
   }) // tras cada render: dibujar es barato
   void fuentesListas; void cargadas
 
@@ -44,6 +49,7 @@ export default function GraficoPortada({ logo, fuentesListas }) {
         </fieldset>
         <TipografiaTitular tipo={tipo} onChange={t => cambiar({ tipo: t })} />
         <CampoFoto foto={foto} retoque={retoque} elegirFoto={elegirFoto} ajuste={datos.ajusteFoto} setAjuste={setAjuste} credito={datos.credito} onCredito={credito => cambiar({ credito })} />
+        <CampoCirculo datos={datos} cambiar={cambiar} fc={fc} />
         {foto && (
           <label className="graficos-campo">
             Oscuro de abajo: {datos.velo ?? 100} %

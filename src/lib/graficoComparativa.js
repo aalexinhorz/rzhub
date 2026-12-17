@@ -30,7 +30,7 @@ function pastilla(g, t, cx, y, color, anchoMax) {
   const w = Math.min(anchoMax, g.measureText(txt).width + 44)
   g.fillStyle = color
   g.beginPath(); g.roundRect(cx - w / 2, y, w, 52, 6); g.fill()
-  texto(g, txt, cx, y + 26 + tam * 0.36, fuente(tam), AZUL_OSCURO, 'center', '0.5px')
+  texto(g, txt, cx, y + 26 + tam * 0.36, fuente(tam), AZUL_OSCURO, 'center', '-1px')
 }
 
 function linea(g, t, cx, y, anchoMax) {

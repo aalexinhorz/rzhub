@@ -13,6 +13,10 @@ import GraficoTresCifras from '../components/graficos/GraficoTresCifras'
 import GraficoCita from '../components/graficos/GraficoCita'
 import GraficoMinutos from '../components/graficos/GraficoMinutos'
 import GraficoDueloCifras from '../components/graficos/GraficoDueloCifras'
+import GraficoRacha from '../components/graficos/GraficoRacha'
+import GraficoTopTabla from '../components/graficos/GraficoTopTabla'
+import GraficoTablaCompleta from '../components/graficos/GraficoTablaCompleta'
+import { GraficoDatoPartido, GraficoFilaResultados, GraficoFinalCaja, GraficoFinalFecha, GraficoFinalGoleadores, GraficoGolesTotal, GraficoTuit, GraficoUltimosN } from '../components/graficos/GraficosPrueba2'
 import GraficoRadar from '../components/graficos/GraficoRadar'
 import GraficoStatsPartido from '../components/graficos/GraficoStatsPartido'
 import { PLANTILLAS, SECCIONES } from '../lib/plantillasGraficos'
@@ -75,7 +79,7 @@ const EDITORES = {
   'barras': GraficoBarras, 'ranking-equipos': GraficoRankingEquipos, 'escudos-cifras': GraficoEscudosCifras, 'resultados-escudos': GraficoResultadosEscudos, 'ultimos-partidos': GraficoUltimosPartidos, 'ranking-jugadores': GraficoRankingJugadores, 'mapa-calor': GraficoMapaCalor, 'siguenos': GraficoSiguenos, 'simulacion': GraficoSimulacion, 'versus': GraficoVersus, 'radar': GraficoRadar,
   'por-partido': GraficoPorPartido, 'dato': GraficoDato, 'comparativa': GraficoComparativa, 'microobjetivos': GraficoMicroobjetivos, 'jugador': GraficoJugador, 'noticia': GraficoNoticia,
   'mercado': GraficoMercado, 'portada': GraficoPortada, 'carrusel': GraficoCarrusel, 'herramienta': GraficoHerramienta,
-  'novedad': GraficoNovedad, 'unete': GraficoUnete, 'portada-2': GraficoPortada2, 'portada-3': GraficoPortada3, 'tres-cifras': GraficoTresCifras, 'cita': GraficoCita, 'minutos': GraficoMinutos, 'duelo-cifras': GraficoDueloCifras,
+  'novedad': GraficoNovedad, 'unete': GraficoUnete, 'portada-2': GraficoPortada2, 'portada-3': GraficoPortada3, 'tres-cifras': GraficoTresCifras, 'cita': GraficoCita, 'minutos': GraficoMinutos, 'duelo-cifras': GraficoDueloCifras, 'racha': GraficoRacha, 'top-tabla': GraficoTopTabla, 'tabla-completa': GraficoTablaCompleta, 'dato-partido': GraficoDatoPartido, 'final-fecha': GraficoFinalFecha, 'ultimos-n': GraficoUltimosN, 'final-caja': GraficoFinalCaja, 'tuit': GraficoTuit, 'fila-resultados': GraficoFilaResultados, 'goles-total': GraficoGolesTotal, 'final-goleadores': GraficoFinalGoleadores,
 }
 
 function IconoSeccion({ tipo }) {

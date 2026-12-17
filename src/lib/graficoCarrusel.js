@@ -122,7 +122,7 @@ export function dibujarPortadaCarrusel(g, datos, recursos) {
   g.fillStyle = arriba
   g.fillRect(0, 0, ANCHO, 230)
   logoRz(g, recursos.logo, M, 56, 150, true)
-  if (datos.credito) texto(g, `FOTO: ${datos.credito.toUpperCase()}`, ANCHO - M, 92, `600 15px ${TEXTO}`, 'rgba(255,255,255,0.85)', 'right', '0.5px')
+  if (datos.credito) texto(g, `FOTO: ${datos.credito.toUpperCase()}`, ANCHO - M, 92, `600 15px ${TEXTO}`, 'rgba(255,255,255,0.85)', 'right', '-1px')
 
   // De abajo arriba: pie, subtítulo, título y etiqueta.
   pie(g, datos, false)
@@ -222,7 +222,7 @@ export function dibujarDiapositivaCarrusel(g, diapo, recursos, extra) {
       g.font = `800 34px ${TEXTO}`
       const ls = partir(g, diapo.etiquetaNumero.toUpperCase(), ANCHO - M - 40 - xE).slice(0, 3)
       const y0 = yCaja + altoCaja / 2 - (ls.length - 1) * 21 + 12
-      ls.forEach((l, i) => texto(g, l, xE, y0 + i * 42, `800 34px ${TEXTO}`, AZUL_OSCURO, 'left', '0.5px'))
+      ls.forEach((l, i) => texto(g, l, xE, y0 + i * 42, `800 34px ${TEXTO}`, AZUL_OSCURO, 'left', '-1px'))
     }
   }
   pie(g, { desliza: extra.desliza }, extra.indice === extra.total - 1)
@@ -286,7 +286,7 @@ export function dibujarCierreCarrusel(g, diapo, recursos) {
     g.roundRect(x, y, w, hPastilla, hPastilla / 2)
     g.fill()
     dibujarIcono(g, 'seguir', x + 30, y + hPastilla / 2 - 23, 46, AZUL_OSCURO, 2.2)
-    texto(g, e, x + 30 + 46 + 16, y + hPastilla / 2 + 12, `800 34px ${TEXTO}`, AZUL_OSCURO, 'left', '0.5px')
+    texto(g, e, x + 30 + 46 + 16, y + hPastilla / 2 + 12, `800 34px ${TEXTO}`, AZUL_OSCURO, 'left', '-1px')
     y += hPastilla + 70
   }
   if (titulo) {

@@ -32,3 +32,5 @@
 .ideas-acciones { display: flex; flex-wrap: wrap; gap: 6px; }
 .ideas-subida { color: #a9bcdc; }
 .ideas-ocultas { display: flex; align-items: center; gap: 8px; color: #a9bcdc; font-size: 13px; cursor: pointer; }
+
+.ideas-recomendado { font-style: normal; font-weight: 600; color: #a9bcdc; font-size: 0.85em; }

@@ -214,7 +214,7 @@ export function dibujarMapaCalor(g, datos, recursos) {
   if (datos.subtitulo) {
     const sub = datos.subtitulo.toUpperCase()
     const ts = ajustar(g, sub, n => `800 ${n}px ${TEXTO}`, 30, ANCHO - 2 * M, 16)
-    texto(g, sub, M, 300, `800 ${ts}px ${TEXTO}`, '#ffffff', 'left', '0.5px')
+    texto(g, sub, M, 300, `800 ${ts}px ${TEXTO}`, '#ffffff', 'left', '-1px')
   }
 
   // Campo con el mapa de calor.

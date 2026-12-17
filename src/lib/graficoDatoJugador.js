@@ -75,7 +75,7 @@ function marco(g, datos, recursos) {
   }
   g.restore()
   if (datos.credito) {
-    texto(g, `FOTO: ${datos.credito.toUpperCase()}`, 30, 1150, `600 14px ${TEXTO}`, 'rgba(255,255,255,0.85)', 'left', '0.5px')
+    texto(g, `FOTO: ${datos.credito.toUpperCase()}`, 30, 1150, `600 14px ${TEXTO}`, 'rgba(255,255,255,0.85)', 'left', '-1px')
   }
 }
 
@@ -90,7 +90,7 @@ function seccion(g, datos, y, centrada) {
   const x = centrada ? PANEL / 2 - (46 + w) / 2 : M
   g.fillStyle = AMARILLO
   g.fillRect(x, y - 13, 30, 9)
-  texto(g, s, x + 46, y, `700 19px ${TEXTO}`, t.tinta, 'left', '0.5px')
+  texto(g, s, x + 46, y, `700 19px ${TEXTO}`, t.tinta, 'left', '-1px')
   if (centrada) return
   g.fillStyle = t.raya
   g.fillRect(x + 46 + w + 20, y - 11, PANEL - M - (x + 46 + w + 20), 5)

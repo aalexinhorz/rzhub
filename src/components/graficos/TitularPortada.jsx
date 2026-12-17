@@ -44,5 +44,5 @@ export function CampoTitular({ etiqueta = 'Titular', titulo, onTitulo, destacado
 }
 
 export function TipografiaTitular({ tipo, onChange }) {
-  return <EditorFuente titulo="Tipografía del titular" valor={tipo} porDefecto={TIPO_TITULAR} onChange={onChange} />
+  return <EditorFuente titulo="Tipografía del titular" valor={tipo} porDefecto={TIPO_TITULAR} onChange={onChange} maxTamano={400} />
 }

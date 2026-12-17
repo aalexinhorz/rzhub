@@ -59,7 +59,7 @@ export function dibujarBarras(g, datos, recursos) {
   if (datos.subtitulo) {
     const sub = datos.subtitulo.toUpperCase()
     const ts = ajustar(g, sub, n => `700 ${n}px ${TEXTO}`, 28, anchoTitulo, 16)
-    texto(g, sub, M, 334, `700 ${ts}px ${TEXTO}`, AMARILLO, 'left', '0.5px')
+    texto(g, sub, M, 334, `700 ${ts}px ${TEXTO}`, AMARILLO, 'left', '-1px')
   }
 
   // Filas.
@@ -118,7 +118,7 @@ export function dibujarBarras(g, datos, recursos) {
   if (datos.seccion) {
     g.fillStyle = AMARILLO
     g.fillRect(M, yPie - 13, 30, 9)
-    texto(g, datos.seccion.toUpperCase(), M + 46, yPie, `700 20px ${TEXTO}`, '#ffffff', 'left', '0.5px')
+    texto(g, datos.seccion.toUpperCase(), M + 46, yPie, `700 20px ${TEXTO}`, '#ffffff', 'left', '-1px')
   }
   texto(g, 'rzhub.es', ANCHO - M, yPie, `800 24px ${TEXTO}`, AMARILLO, 'right')
   g.restore()

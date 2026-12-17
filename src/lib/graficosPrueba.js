@@ -26,8 +26,9 @@ export function veloVertical(g, x, w, y0, y1, o, fondo, hastaAbajo = true) {
   gr.addColorStop(0.68, `rgba(${c},${0.85 * o})`)
   gr.addColorStop(1, `rgba(${c},${o})`)
   g.fillStyle = gr
-  g.fillRect(x, y0, w, (hastaAbajo ? Math.max(y1, y0) : y1) - y0)
-  if (hastaAbajo) { g.fillStyle = `rgba(${c},${o})`; g.fillRect(x, y1, w, 4000) }
+  // Hasta abajo, el mismo degradado (pasado y1 se queda en su último color):
+  // así no queda una raya donde se juntarían dos rellenos.
+  g.fillRect(x, y0, w, hastaAbajo ? 4000 : y1 - y0)
 }
 
 // Velo horizontal suave: de x0 (transparente) a x1 (opaco), dentro de la franja.
@@ -106,4 +107,53 @@ export function unirArrastres(...hs) {
   const out = {}
   for (const ev of ['onPointerDown', 'onPointerMove', 'onPointerUp', 'onPointerCancel']) out[ev] = e => hs.forEach(h => h[ev]?.(e))
   return out
+}
+
+// Foto en un círculo con borde blanco (como el jugador destacado de 433),
+// arriba a la derecha. zona: el cuadrado que lo contiene (para encuadrar y arrastrar).
+export const CIRCULO = { cx: 822, cy: 330, r: 235 }
+export const zonaCirculo = (c = CIRCULO) => ({ x: c.cx - c.r, y: c.cy - c.r, w: 2 * c.r, h: 2 * c.r })
+export function fotoCirculo(g, foto, ajuste, c = CIRCULO) {
+  if (!hayImagen(foto)) return
+  const z = zonaCirculo(c)
+  g.save()
+  g.beginPath(); g.arc(c.cx, c.cy, c.r, 0, Math.PI * 2); g.clip()
+  const { zoom = 1, dx = 0, dy = 0 } = ajuste || {}
+  const e = encajeEn(foto, z, zoom, dx, dy)
+  g.drawImage(foto, e.x, e.y, e.w, e.h)
+  g.restore()
+  g.save()
+  g.strokeStyle = '#ffffff'; g.lineWidth = 5
+  g.beginPath(); g.arc(c.cx, c.cy, c.r, 0, Math.PI * 2); g.stroke()
+  g.restore()
+}
+
+// Dónde está el círculo: el de serie o el que se haya movido.
+export const circuloDe = datos => ({ ...CIRCULO, ...(datos?.circuloPos || {}) })
+
+// Une el arrastre de la foto de fondo y la del círculo: al pulsar dentro del
+// círculo empieza solo la del círculo (o, con «mover», el propio círculo);
+// fuera, la de fondo. Al mover y soltar se avisa a todos (cada uno solo se
+// mueve si lo arrastras); así no hace falta recordar nada entre pintadas.
+let moviendo = null // { x, y, cx, cy } al empezar a mover el círculo
+export function arrastreConCirculo(fondo, circulo, c = CIRCULO, mover = null) {
+  const punto = e => { const k = 1080 / e.currentTarget.clientWidth; return { x: e.nativeEvent.offsetX * k, y: e.nativeEvent.offsetY * k } }
+  const dentro = e => { const p = punto(e); return Math.hypot(p.x - c.cx, p.y - c.cy) <= c.r }
+  const ambos = ev => e => { fondo[ev]?.(e); circulo?.[ev]?.(e) }
+  return {
+    onPointerDown: e => {
+      if (mover && dentro(e)) { e.currentTarget.setPointerCapture(e.pointerId); moviendo = { x: e.clientX, y: e.clientY, cx: c.cx, cy: c.cy }; return }
+      ;(circulo && dentro(e) ? circulo : fondo).onPointerDown?.(e)
+    },
+    onPointerMove: e => {
+      if (moviendo && mover) {
+        const k = 1080 / e.currentTarget.clientWidth
+        mover({ cx: Math.round(moviendo.cx + (e.clientX - moviendo.x) * k), cy: Math.round(moviendo.cy + (e.clientY - moviendo.y) * k) })
+        return
+      }
+      ambos('onPointerMove')(e)
+    },
+    onPointerUp: e => { moviendo = null; ambos('onPointerUp')(e) },
+    onPointerCancel: e => { moviendo = null; ambos('onPointerCancel')(e) },
+  }
 }
