@@ -49,7 +49,7 @@ async function cargarPartido(slug) {
   const anyo = Number((p.fecha || p.kickoff || '').slice(0, 4))
   const mes = Number((p.fecha || p.kickoff || '').slice(5, 7))
   const temporada = mes >= 7 ? `${anyo}-${String(anyo + 1).slice(2)}` : `${anyo - 1}-${String(anyo).slice(2)}`
-  const [{ data: rival }, { data: notasPartido }, { data: videos }, opinion, { data: liga }, { data: predicciones }, { data: statsEquipo }] = await Promise.all([
+  const [{ data: rival }, { data: notasPartido }, { data: videos }, opinion, { data: liga }, { data: predicciones }, { data: statsEquipo }, { data: articulos }] = await Promise.all([
     supabase.from('rivales').select('id, nombre, estadio, historia, fundacion').eq('nombre', p.rival).maybeSingle(),
     jugado ? supabase.from('partidos').select('*').eq('fecha', p.fecha).maybeSingle() : Promise.resolve({ data: null }),
     supabase.from('videos_canal')
@@ -68,6 +68,9 @@ async function cargarPartido(slug) {
       : Promise.resolve({ data: null }),
     // Estadísticas de equipo de Flashscore (scripts/flashscore-stats.mjs).
     jugado ? supabase.from('stats_equipo_partido').select('periodos').eq('porra_partido_id', p.id).maybeSingle() : Promise.resolve({ data: null }),
+    // Previa y crónica de RZ Hub escritas en Redacción y unidas a este partido.
+    supabase.from('noticias').select('titulo, slug, excerpt, imagen_url, autor, categoria, created_at')
+      .eq('porra_partido_id', p.id).eq('publicada', true).in('categoria', ['Previa', 'Crónica']).order('created_at', { ascending: false }),
   ])
   const filaPrediccion = predicciones?.[0]
   const delPartido = filaPrediccion?.partidos_rz?.find(x => x.jornada === p.jornada)
@@ -147,7 +150,7 @@ async function cargarPartido(slug) {
   const postPartido = (videos || []).find(v => v.canal_handle === 'alexinhorz' && v.published_at >= p.kickoff) || null
   const notas = notasPartido ? { partido: notasPartido, abierta: calcularVentana(notasPartido, null).abierta, medias } : null
 
-  return { p, anterior, siguiente, rival, historial, notas, jugadores, ganadores, previa, postPartido, opinion, onceProbable, onceRival, clasificacion, prediccion, statsEquipo: statsEquipo?.periodos?.partido ? statsEquipo.periodos : null }
+  return { p, anterior, siguiente, rival, historial, notas, jugadores, ganadores, previa, postPartido, opinion, onceProbable, onceRival, clasificacion, prediccion, statsEquipo: statsEquipo?.periodos?.partido ? statsEquipo.periodos : null, articuloPrevia: (articulos || []).find(a => a.categoria === 'Previa') || null, articuloCronica: (articulos || []).find(a => a.categoria === 'Crónica') || null }
 }
 
 /* ------------------------------ piezas ------------------------------ */
@@ -164,6 +167,21 @@ function Chip({ etiqueta, valor, icono }) {
         <span className="mc-chip__valor">{valor}</span>
       </span>
     </span>
+  )
+}
+
+// Previa o crónica de RZ Hub (escrita en Redacción y unida al partido).
+function ArticuloPartido({ articulo, etiqueta }) {
+  return (
+    <Link to={`/noticias/${articulo.slug}`} className="mc-articulo">
+      {articulo.imagen_url && <img className="mc-articulo__img" src={articulo.imagen_url} alt="" loading="lazy" />}
+      <span className="mc-articulo__texto">
+        <span className="mc-articulo__etiqueta">{etiqueta} · RZ Hub{articulo.autor ? ` · por ${articulo.autor}` : ''}</span>
+        <span className="mc-articulo__titulo">{articulo.titulo}</span>
+        {articulo.excerpt && <span className="mc-articulo__entradilla">{articulo.excerpt}</span>}
+        <span className="mc-articulo__leer">Leer {etiqueta.toLowerCase()} →</span>
+      </span>
+    </Link>
   )
 }
 
@@ -439,10 +457,11 @@ function PrediccionPartido({ prediccion, p }) {
   )
 }
 
-function TabPrevia({ p, previa, porraAbierta, onceProbable, onceRival, clasificacion, prediccion }) {
+function TabPrevia({ p, previa, porraAbierta, onceProbable, onceRival, clasificacion, prediccion, articulo }) {
   const { local, visitante } = nombresPartido(p)
   return (
     <div className="mc-tab-stack">
+      {articulo && <ArticuloPartido articulo={articulo} etiqueta="La previa" />}
       {porraAbierta && (
         <Link to="/porra" className="mc-cta">
           <img className="mc-cta__camiseta" src="/images/porra-camiseta-recorte.webp" alt="Camiseta oficial del Real Zaragoza, premio de la Porra" width="56" height="56" />
@@ -738,7 +757,7 @@ export default function Partido({ slugForzado, modoProximo = false }) {
     )
   }
 
-  const { p, anterior, siguiente, rival, historial, notas, jugadores, ganadores, previa, postPartido, opinion, onceProbable, onceRival, clasificacion, prediccion, statsEquipo } = datos
+  const { p, anterior, siguiente, rival, historial, notas, jugadores, ganadores, previa, postPartido, opinion, onceProbable, onceRival, clasificacion, prediccion, statsEquipo, articuloPrevia, articuloCronica } = datos
   const { local, visitante, zaragozaLocal } = nombresPartido(p)
   const estadio = zaragozaLocal ? ESTADIO_ZARAGOZA : rival?.estadio
   const marcador = p.finalizado ? marcadorPartido(p) : null
@@ -825,8 +844,9 @@ export default function Partido({ slugForzado, modoProximo = false }) {
 
         <div className="mc-grid">
           <div className="mc-principal">
+            {pestana === 'once' && articuloCronica && <ArticuloPartido articulo={articuloCronica} etiqueta="La crónica" />}
             {pestana === 'once' && <TabOnce p={p} jugadores={jugadores} notas={notas} />}
-            {pestana === 'previa' && <TabPrevia p={p} previa={previa} porraAbierta={porraAbierta} onceProbable={onceProbable} onceRival={onceRival} clasificacion={clasificacion} prediccion={prediccion} />}
+            {pestana === 'previa' && <TabPrevia p={p} previa={previa} porraAbierta={porraAbierta} onceProbable={onceProbable} onceRival={onceRival} clasificacion={clasificacion} prediccion={prediccion} articulo={articuloPrevia} />}
             {pestana === 'stats' && <EstadisticasPartido periodos={statsEquipo} local={local} visitante={visitante} zaragozaLocal={zaragozaLocal} escudoLocal={escudoLocal} escudoVisitante={escudoVisitante} />}
             {pestana === 'notas' && <TabNotas notas={notas} jugadores={jugadores} />}
             {pestana === 'rival' && <TabRival p={p} rival={rival} historial={historial} escudoRival={escudoRival} onceRival={onceRival} />}

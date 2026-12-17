@@ -1,7 +1,21 @@
 import { useState } from 'react'
-import { STATS_EQUIPO, STATS_JUGADOR, formatoEquipo, formatoValor, statEquipo, statJugador, useDatosGraficos, valorEquipo, valorJugador } from '../../lib/datosGraficos'
+import { COMPETICIONES, STATS_EQUIPO, STATS_JUGADOR, combinarJugadores, useCompeticion, formatoEquipo, formatoValor, statEquipo, statJugador, useDatosGraficos, valorEquipo, valorJugador } from '../../lib/datosGraficos'
 
 const sinComillas = n => (n || '').replace(/["“”]/g, '').trim()
+
+/** Liga, Copa o las dos (para todas las plantillas a la vez; se recuerda). */
+export function SelectCompeticion() {
+  const [comp, setComp] = useCompeticion()
+  return (
+    <label className="graficos-campo">
+      Competición
+      <select value={comp} onChange={e => setComp(e.target.value)}>
+        {Object.entries(COMPETICIONES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+      </select>
+    </label>
+  )
+}
+export const NOTA_COPA = 'En Copa: goles y asistencias del resumen de Flashscore y minutos de las alineaciones (todos los partidos); el resto de estadísticas de Flashscore, solo donde las hay (Burgos y Tudelano no tienen); tarjetas, no.'
 
 // Selectores de estadística (src/lib/datosGraficos.js) para rellenar las
 // plantillas solas. "A mano" deja la fila como se haya escrito.
@@ -83,60 +97,73 @@ export function RellenarEquipos({ cantidad, onRellenar }) {
 }
 
 /**
- * "Rellenar con datos" para una cifra suelta: un jugador del Real Zaragoza
- * o un equipo de la liga y una estadística.
- * onRellenar({ numero, etiqueta, detalle, nombre, playerId, equipo })
+ * "Rellenar con datos" para una cifra: de 1 a 4 jugadores del Real Zaragoza
+ * o equipos de la liga y una estadística. Con varios, se suman (los "por 90"
+ * y porcentajes, con todos sus minutos e intentos juntos).
+ * onRellenar({ numero, etiqueta, detalle, nombre, playerIds: [], equipos: [] })
  */
-export function RellenarCifra({ onRellenar, titulo = 'Rellenar con datos', boton = 'Rellenar' }) {
+export function RellenarCifra({ onRellenar, titulo = 'Rellenar con datos', boton = 'Rellenar', max = 4 }) {
   const datos = useDatosGraficos()
   const [tipo, setTipo] = useState('jugador')
-  const [quien, setQuien] = useState('')
+  const [quienes, setQuienes] = useState([''])
   const [id, setId] = useState('')
   const jugadores = (datos?.jugadores || []).slice().sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'))
   const equipos = (datos?.equipos || []).slice().sort((a, b) => a.equipo.localeCompare(b.equipo, 'es'))
+  const elegidos = quienes.filter(Boolean)
   const rellenar = () => {
-    if (!datos) return
+    if (!datos || !elegidos.length) return
     if (tipo === 'jugador') {
-      const j = datos.jugadores.find(x => String(x.player_id) === quien)
+      const js = elegidos.map(q => datos.jugadores.find(x => String(x.player_id) === q)).filter(Boolean)
       const st = statJugador(id)
-      if (!j || !st) return
-      const minutos = j.aupa?.minutos ?? j.minutos
-      onRellenar({ numero: formatoValor(valorJugador(j, st), st), etiqueta: st.etiqueta, detalle: `${minutos}'`, nombre: j.nombre, playerId: j.player_id })
+      if (!js.length || !st) return
+      const j = combinarJugadores(js)
+      const minutos = js.reduce((t, x) => t + (x.aupa?.minutos ?? x.minutos ?? 0), 0)
+      onRellenar({ numero: formatoValor(valorJugador(j, st), st), etiqueta: st.etiqueta, detalle: `${minutos}'`, nombre: js.map(x => x.corto || x.nombre).join(' + '), playerIds: js.map(x => x.player_id), equipos: [] })
     } else {
-      const t = datos.equipos.find(x => x.equipo === quien)
+      const ts = elegidos.map(q => datos.equipos.find(x => x.equipo === q)).filter(Boolean)
       const st = statEquipo(id)
-      if (!t || !st) return
-      const lado = st.campo.startsWith('casa.') ? t.casa : st.campo.startsWith('fuera.') ? t.fuera : t
-      onRellenar({ numero: formatoEquipo(valorEquipo(t, st), st), etiqueta: st.etiqueta, detalle: `${lado?.pj ?? t.pj}PJ`, nombre: sinComillas(t.equipo), equipo: sinComillas(t.equipo) })
+      if (!ts.length || !st) return
+      const total = ts.reduce((t, x) => t + (valorEquipo(x, st) || 0), 0)
+      const valor = ts.length > 1 && (st.campo.endsWith('pj') || st.campo === 'pos') ? total / ts.length : total
+      const pj = ts.reduce((t, x) => t + ((st.campo.startsWith('casa.') ? x.casa?.pj : st.campo.startsWith('fuera.') ? x.fuera?.pj : x.pj) || 0), 0)
+      const nombres = ts.map(x => sinComillas(x.equipo))
+      onRellenar({ numero: formatoEquipo(valor, st), etiqueta: st.etiqueta, detalle: `${pj}PJ`, nombre: nombres.join(' + '), playerIds: [], equipos: nombres })
     }
   }
+  const cambiarQuien = (i, v) => setQuienes(q => q.map((x, k) => (k === i ? v : x)))
   return (
     <fieldset>
       <legend>{titulo}</legend>
-      <div className="graficos-fila">
-        <label className="graficos-campo">
-          De
-          <select value={tipo} onChange={e => { setTipo(e.target.value); setQuien(''); setId('') }}>
-            <option value="jugador">Un jugador del Real Zaragoza</option>
-            <option value="equipo">Un equipo de la liga</option>
-          </select>
-        </label>
-        <label className="graficos-campo">
-          {tipo === 'jugador' ? 'Jugador' : 'Equipo'}
-          <select value={quien} onChange={e => setQuien(e.target.value)}>
-            <option value="">—</option>
-            {tipo === 'jugador'
-              ? jugadores.map(j => <option key={j.player_id} value={String(j.player_id)}>{j.nombre}</option>)
-              : equipos.map(t => <option key={t.equipo} value={t.equipo}>{sinComillas(t.equipo)}</option>)}
-          </select>
-        </label>
-      </div>
+      <label className="graficos-campo">
+        De
+        <select value={tipo} onChange={e => { setTipo(e.target.value); setQuienes(['']); setId('') }}>
+          <option value="jugador">Jugadores del Real Zaragoza</option>
+          <option value="equipo">Equipos de la liga</option>
+        </select>
+      </label>
+      {tipo === 'jugador' && <SelectCompeticion />}
+      {quienes.map((q, i) => (
+        <div className="graficos-fila" key={i}>
+          <label className="graficos-campo">
+            {tipo === 'jugador' ? `Jugador ${i + 1}` : `Equipo ${i + 1}`}
+            <select value={q} onChange={e => cambiarQuien(i, e.target.value)}>
+              <option value="">—</option>
+              {tipo === 'jugador'
+                ? jugadores.map(j => <option key={j.player_id} value={String(j.player_id)}>{j.nombre}</option>)
+                : equipos.map(t => <option key={t.equipo} value={t.equipo}>{sinComillas(t.equipo)}</option>)}
+            </select>
+          </label>
+          {quienes.length > 1 && <button type="button" className="graficos-mini-boton" onClick={() => setQuienes(qs => qs.filter((_, k) => k !== i))}>Quitar</button>}
+        </div>
+      ))}
+      {quienes.length < max && <button type="button" className="graficos-mini-boton" onClick={() => setQuienes(qs => [...qs, ''])}>+ Añadir {tipo === 'jugador' ? 'jugador' : 'equipo'}</button>}
       <div className="graficos-fila">
         {tipo === 'jugador'
           ? <SelectStatJugador value={id} onChange={setId} aMano="—" />
           : <SelectStatEquipo value={id} onChange={setId} aMano="—" />}
-        <button type="button" className="graficos-volver" disabled={!datos || !quien || !id} onClick={rellenar}>{datos ? boton : 'Cargando datos…'}</button>
+        <button type="button" className="graficos-volver" disabled={!datos || !elegidos.length || !id} onClick={rellenar}>{datos ? boton : 'Cargando datos…'}</button>
       </div>
+      {elegidos.length > 1 && <p className="graficos-nota">Con varios, se suman (los «por 90» y los porcentajes, con todos sus minutos e intentos juntos).</p>}
     </fieldset>
   )
 }

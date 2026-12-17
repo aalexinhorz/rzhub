@@ -4,7 +4,7 @@
 // en casa y fuera). Cada plantilla elige una estadística del catálogo y se
 // rellena sola; todo se puede retocar a mano después.
 
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useSyncExternalStore } from 'react'
 import { supabase } from '../hooks/useAuth'
 import { calcularClasificacion } from './clasificacion'
 import { acumular, leerValor } from './statsAcumuladas'
@@ -60,7 +60,9 @@ export function valorJugador(j, stat) {
   const f = stat.fuente
   if (f.startsWith('aupa.')) {
     if (!j.aupa) return null
-    return f.slice(5).split('+').reduce((s, k) => s + (Number(j.aupa[k]) || 0), 0)
+    const campos = f.slice(5).split('+')
+    if (campos.every(k => j.aupa[k] == null)) return null // p. ej., tarjetas en Copa: no las tenemos
+    return campos.reduce((s, k) => s + (Number(j.aupa[k]) || 0), 0)
   }
   if (f === '_nota') return j.notaN ? j.notaSuma / j.notaN : null
   const a = j.stats?.[f]
@@ -174,51 +176,142 @@ function tablaEquipos(liga) {
   return tabla.map(t => ({ ...t, ...lado[t.equipo], ...rachas(partidos[t.equipo] || []), gfpj: t.pj ? t.gf / t.pj : 0, gcpj: t.pj ? t.gc / t.pj : 0 }))
 }
 
+// ── Competición (liga, Copa o las dos): la elegida se recuerda ──
+export const COMPETICIONES = { liga: 'Solo liga', copa: 'Solo Copa del Rey', todas: 'Liga y Copa' }
+const CLAVE_COMP = 'rzhub_graficos_competicion'
+let competicion = (() => { try { return COMPETICIONES[localStorage.getItem(CLAVE_COMP)] ? localStorage.getItem(CLAVE_COMP) : 'liga' } catch { return 'liga' } })()
+const oyentes = new Set()
+export function setCompeticion(c) {
+  competicion = c
+  try { localStorage.setItem(CLAVE_COMP, c) } catch { /* sin almacenamiento */ }
+  oyentes.forEach(f => f())
+}
+export function useCompeticion() {
+  const c = useSyncExternalStore(f => { oyentes.add(f); return () => oyentes.delete(f) }, () => competicion)
+  return [c, setCompeticion]
+}
+
 // ── Carga (una vez por sesión) ──
 let cache = null
 let promesa = null
+const sinTildes = t => (t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim()
 async function cargar() {
-  const [{ data: filas }, { data: aupa }, { data: players }, { data: liga }] = await Promise.all([
+  const [{ data: filas }, { data: aupa }, { data: players }, { data: liga }, { data: partidos }, { data: golesFs }] = await Promise.all([
     supabase.from('stats_jugador_partido').select('player_id, nombre_flashscore, minutos, posicion, rating, stats, fecha, rival, sede, porra_partido_id').order('fecha'),
     supabase.from('estadisticas_jugadores').select('*'),
     supabase.from('players').select('id, name, short_name').or('is_zaragoza.eq.true,is_cantera.eq.true'),
     supabase.from('liga_calendario').select('*'),
+    supabase.from('porra_partidos').select('id, competicion, goleadores').eq('finalizado', true),
+    supabase.from('stats_equipo_partido').select('porra_partido_id, goleadores'),
   ])
   const nombres = Object.fromEntries((players || []).map(p => [p.id, p.name]))
+  const cortos = Object.fromEntries((players || []).map(p => [p.id, p.short_name || p.name]))
+  const esCopa = Object.fromEntries((partidos || []).map(p => [p.id, !!p.competicion]))
   const porAupa = Object.fromEntries((aupa || []).map(a => [a.player_id, a]))
-  const notas = {}
-  for (const f of filas || []) {
-    if (f.player_id && f.rating != null && f.minutos) {
-      const n = (notas[f.player_id] ||= { s: 0, n: 0 })
-      n.s += Number(f.rating); n.n++
-    }
+  // Goles y asistencias de Copa: los del resumen de Flashscore de cada
+  // partido (stats_equipo_partido.goleadores, que también tienen los partidos
+  // sin fichas de jugadores); si un partido no los tiene, los de la porra.
+  const idDeNombre = n => (players || []).find(p => sinTildes(p.name) === sinTildes(n) || sinTildes(p.short_name) === sinTildes(n))?.id
+  const golesPorPartido = Object.fromEntries((golesFs || []).filter(x => Array.isArray(x.goleadores)).map(x => [x.porra_partido_id, x.goleadores]))
+  const golesCopa = {}, asistCopa = {}
+  for (const p of partidos || []) {
+    if (!p.competicion) continue
+    const fs = golesPorPartido[p.id]
+    if (fs) {
+      for (const g of fs) {
+        if (g.propia) continue
+        if (g.player_id) golesCopa[g.player_id] = (golesCopa[g.player_id] || 0) + 1
+        if (g.asistente_id) asistCopa[g.asistente_id] = (asistCopa[g.asistente_id] || 0) + 1
+      }
+    } else for (const g of p.goleadores || []) { const id = idDeNombre(g); if (id) golesCopa[id] = (golesCopa[id] || 0) + 1 }
   }
-  const jugadores = acumular(filas || [], nombres).filter(j => j.player_id).map(j => ({
-    ...j, aupa: porAupa[j.player_id] || null, notaSuma: notas[j.player_id]?.s || 0, notaN: notas[j.player_id]?.n || 0,
-    corto: (players || []).find(p => p.id === j.player_id)?.short_name || j.nombre,
-  }))
-  // Jugadores con datos de AupaZaragoza pero sin partidos en Flashscore.
-  for (const a of aupa || []) {
-    if (!jugadores.some(j => j.player_id === a.player_id) && nombres[a.player_id]) {
-      jugadores.push({ clave: `p${a.player_id}`, player_id: a.player_id, nombre: nombres[a.player_id], minutos: a.minutos || 0, minutosStats: 0, partidos: a.partidos_jugados || 0, stats: {}, aupa: a, notaSuma: 0, notaN: 0, grupo: null })
+
+  const conjunto = filtro => {
+    const sub = (filas || []).filter(f => filtro(esCopa[f.porra_partido_id]))
+    const notas = {}
+    for (const f of sub) {
+      if (f.player_id && f.rating != null && f.minutos) { const n = (notas[f.player_id] ||= { s: 0, n: 0 }); n.s += Number(f.rating); n.n++ }
     }
+    return { sub, notas }
   }
-  return { jugadores, filas: filas || [], equipos: tablaEquipos(liga || []) }
+  // "Oficial" de Copa (lo que AupaZaragoza da en liga): partidos, minutos,
+  // goles y asistencias (Flashscore); sin tarjetas.
+  const oficialCopa = (id, sub) => {
+    const mias = sub.filter(f => f.player_id === id && f.minutos)
+    return { partidos_jugados: mias.length, titular: null, minutos: mias.reduce((t, f) => t + f.minutos, 0), goles: golesCopa[id] || 0, asistencias: asistCopa[id] || 0, amarillas: null, rojas: null, doble_amarilla: null }
+  }
+  const sumar = (a, b) => {
+    if (!a) return b
+    const r = {}
+    for (const k of ['partidos_jugados', 'titular', 'minutos', 'goles', 'asistencias', 'amarillas', 'rojas', 'doble_amarilla']) r[k] = a[k] == null && b[k] == null ? null : (Number(a[k]) || 0) + (Number(b[k]) || 0)
+    return r
+  }
+  const construir = comp => {
+    const { sub, notas } = conjunto(c => (comp === 'liga' ? !c : comp === 'copa' ? c : true))
+    const copaSub = comp === 'liga' ? [] : conjunto(c => c).sub
+    const js = acumular(sub, nombres).filter(j => j.player_id).map(j => {
+      const of = comp === 'liga' ? porAupa[j.player_id] || null
+        : comp === 'copa' ? oficialCopa(j.player_id, copaSub)
+        : sumar(porAupa[j.player_id] || null, oficialCopa(j.player_id, copaSub))
+      return { ...j, aupa: of, notaSuma: notas[j.player_id]?.s || 0, notaN: notas[j.player_id]?.n || 0, corto: cortos[j.player_id] || j.nombre }
+    })
+    // Con datos oficiales de liga pero sin partidos en Flashscore.
+    if (comp !== 'copa') {
+      for (const a of aupa || []) {
+        if (!js.some(j => j.player_id === a.player_id) && nombres[a.player_id]) {
+          js.push({ clave: `p${a.player_id}`, player_id: a.player_id, nombre: nombres[a.player_id], corto: cortos[a.player_id], minutos: a.minutos || 0, minutosStats: 0, partidos: a.partidos_jugados || 0, stats: {}, aupa: comp === 'liga' ? a : sumar(a, oficialCopa(a.player_id, copaSub)), notaSuma: 0, notaN: 0, grupo: null })
+        }
+      }
+    }
+    return js
+  }
+  const filasDe = comp => (filas || []).filter(f => (comp === 'todas' ? true : comp === 'copa' ? esCopa[f.porra_partido_id] : !esCopa[f.porra_partido_id]))
+  return {
+    porComp: { liga: construir('liga'), copa: construir('copa'), todas: construir('todas') },
+    filasComp: { liga: filasDe('liga'), copa: filasDe('copa'), todas: filasDe('todas') },
+    esCopa, filas: filas || [], equipos: tablaEquipos(liga || []),
+  }
 }
 
-/** { jugadores, filas, equipos } o null mientras carga. */
+/** { jugadores (de la competición elegida), filas, equipos, competicion } o null mientras carga. */
 export function useDatosGraficos() {
   const [d, setD] = useState(cache)
+  const [comp] = useCompeticion()
   useEffect(() => {
     if (cache) return
     promesa ||= cargar().then(r => (cache = r))
     promesa.then(setD)
   }, [])
-  return d
+  return d ? { ...d, jugadores: d.porComp[comp], filasCompeticion: d.filasComp[comp], competicion: comp } : null
 }
 
 /** Jugador acumulado a partir del id del selector de Gráficos ("z38") o de players.id. */
 export const jugadorDe = (datos, id) => {
   const n = Number(String(id || '').replace(/^z/, ''))
   return n ? datos?.jugadores.find(j => j.player_id === n) || null : null
+}
+
+/**
+ * Varios jugadores como si fueran uno (para sumar "Jardí + Sans"): totales
+ * sumados, y los "por 90" y porcentajes con todos sus minutos e intentos.
+ */
+export function combinarJugadores(js) {
+  if (js.length === 1) return js[0]
+  const stats = {}
+  for (const j of js) {
+    for (const [k, a] of Object.entries(j.stats || {})) {
+      const s = (stats[k] ||= { n: 0, num: 0, den: 0 })
+      s.n += a.n; s.num += a.num; s.den += a.den
+    }
+  }
+  const aupa = {}
+  for (const j of js) for (const [k, v] of Object.entries(j.aupa || {})) if (typeof v === 'number') aupa[k] = (aupa[k] || 0) + v
+  return {
+    nombre: js.map(j => j.nombre).join(' + '),
+    minutos: js.reduce((s, j) => s + (j.minutos || 0), 0),
+    minutosStats: js.reduce((s, j) => s + (j.minutosStats || 0), 0),
+    partidos: js.reduce((s, j) => s + (j.partidos || 0), 0),
+    stats, aupa: Object.keys(aupa).length ? aupa : null,
+    notaSuma: js.reduce((s, j) => s + (j.notaSuma || 0), 0), notaN: js.reduce((s, j) => s + (j.notaN || 0), 0),
+  }
 }

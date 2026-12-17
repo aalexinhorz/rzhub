@@ -4,7 +4,7 @@ import { ANCHO, ALTO, dibujarVersus, zonaFotoRecta } from '../../lib/graficoList
 import { leerLocal, useEquiposGraficos, useFotoArrastrable, useFotosManuales, useGuardarLocal, useRecursosJugadores } from '../../lib/graficosHooks'
 import { formatoValor, jugadorDe, statJugador, useDatosGraficos, valorJugador } from '../../lib/datosGraficos'
 import AccionesGrafico from './AccionesGrafico'
-import { SelectStatJugador } from './DesdeDatos'
+import { NOTA_COPA, SelectCompeticion, SelectStatJugador } from './DesdeDatos'
 import { CampoDisposicion, CampoFoto, CamposTexto, SelectorJugador } from './comunes'
 
 // Plantilla "Versus": dos jugadores frente a frente con hasta 5 estadísticas.
@@ -81,6 +81,8 @@ export default function GraficoVersus({ logo, fuentesListas }) {
         ))}
         <fieldset>
           <legend>Estadísticas</legend>
+          <SelectCompeticion />
+          {datosG?.competicion !== 'liga' && <p className="graficos-nota">{NOTA_COPA}</p>}
           {datos.filas.map((f, i) => (
             <div className="graficos-fila" key={i}>
               <SelectStatJugador value={f.stat} onChange={id => elegirStat(i, id)} etiqueta={`Fila ${i + 1}`} />

@@ -6,6 +6,7 @@
 // foto, que se funde con el azul, y la etiqueta de sección.
 
 import { encajeEn } from './graficosComun'
+import { proporcionTarjeta, tarjeta as tarjetaLineup } from './graficoListas'
 import { AMARILLO, AZUL_OSCURO, TEXTO, TITULOS, ajustar, creditoVertical, fondoAzul, hayImagen, imagen, logoRz, texto } from './graficosTexto'
 
 export const ANCHO = 1080
@@ -40,35 +41,6 @@ function linea(g, t, cx, y, anchoMax) {
   texto(g, txt, cx, y, fuente(tam), '#ffffff', 'center', '1px')
 }
 
-// Tarjeta de jugador: foto sobre azul y el nombre en una franja del color.
-function tarjeta(g, jugador, cx, cy, color) {
-  const w = 126, h = 156, x = cx - w / 2, y = cy - h / 2
-  g.save()
-  g.shadowColor = 'rgba(0,0,0,0.4)'; g.shadowBlur = 18; g.shadowOffsetY = 6
-  g.fillStyle = '#0a3a9a'
-  g.beginPath(); g.roundRect(x, y, w, h, 10); g.fill()
-  g.restore()
-  g.save()
-  g.beginPath(); g.roundRect(x, y, w, h, 10); g.clip()
-  const fondoT = g.createLinearGradient(0, y, 0, y + h)
-  fondoT.addColorStop(0, '#1453c4'); fondoT.addColorStop(1, '#06265f')
-  g.fillStyle = fondoT; g.fillRect(x, y, w, h)
-  if (hayImagen(jugador.foto)) {
-    const f = jugador.foto
-    const s = Math.max((w - 10) / f.naturalWidth, (h - 32) / f.naturalHeight)
-    g.drawImage(f, cx - f.naturalWidth * s / 2, y + h - 32 - f.naturalHeight * s, f.naturalWidth * s, f.naturalHeight * s)
-  }
-  g.fillStyle = color
-  g.fillRect(x, y + h - 32, w, 32)
-  const fuente = tam => `800 ${tam}px ${TEXTO}`
-  const nombre = (jugador.nombre || '').toUpperCase()
-  const tam = ajustar(g, nombre, fuente, 16, w - 12, 10)
-  texto(g, nombre, cx, y + h - 10, fuente(tam), AZUL_OSCURO, 'center', '0.5px')
-  g.restore()
-  g.strokeStyle = color; g.lineWidth = 2
-  g.beginPath(); g.roundRect(x, y, w, h, 10); g.stroke()
-}
-
 function lado(g, d, r, izq, conImagenes, yBase) {
   const color = colorDe(d.color)
   const cx = izq ? 280 : 800
@@ -96,8 +68,28 @@ function lado(g, d, r, izq, conImagenes, yBase) {
   }
   const xImg = izq ? 425 : 655
   const yImg = yBase - 95
-  if (d.imagen === 'escudo' && hayImagen(r.escudo)) imagen(g, r.escudo, xImg, yImg, 124)
-  if (d.imagen === 'jugador' && r.jugador) tarjeta(g, r.jugador, xImg, yImg, color)
+  // De 1 a 4 escudos o tarjetas: uno, como siempre; dos, uno junto a otro
+  // (un poco montados); tres o cuatro, en cuadrícula de 2×2, más pequeños.
+  const items = d.imagen === 'escudo' ? (r.escudos || []).filter(hayImagen) : d.imagen === 'jugador' ? (r.jugadores || []) : []
+  const n = items.length
+  if (!n) return
+  const k = n === 1 ? 1 : n === 2 ? 0.7 : 0.6
+  const paso = d.imagen === 'escudo' ? 124 * k + 10 : 120 * k + 8
+  const alto = d.imagen === 'escudo' ? 124 * k + 10 : 120 * k * proporcionTarjeta + 8
+  items.forEach((it, i) => {
+    const col = n === 1 ? 0 : i % 2, fila = n <= 2 ? 0 : Math.floor(i / 2)
+    const enFila = n <= 2 ? n : (fila === 0 ? 2 : n - 2)
+    const dx = n === 1 ? 0 : (col - (enFila - 1) / 2) * paso
+    const dy = n <= 2 ? 0 : (fila - 0.5) * alto
+    // Con varias, el grupo se aparta un poco del VS.
+    const cx = xImg + dx + (n > 1 ? (izq ? -12 : 12) : 0), cy = yImg + dy
+    if (d.imagen === 'escudo') imagen(g, it, cx, cy, 124 * k)
+    else {
+      // La tarjeta del Lineup de la web (la misma que en Ránking de jugadores).
+      const w = 120 * k, h = w * proporcionTarjeta
+      tarjetaLineup(g, cx - w / 2, cy - h / 2, w, { foto: it.foto, escudo: r.escudoEquipo, nombre: it.nombre, esZaragoza: d.equipoJugador !== undefined ? (d.equipoJugador || 'real-zaragoza') === 'real-zaragoza' : true })
+    }
+  })
 }
 
 function foto(g, datos, recursos) {

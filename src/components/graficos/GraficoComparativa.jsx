@@ -19,20 +19,36 @@ const INICIAL = {
   seccion: 'Comparativa', nota: '', credito: '', ajusteFoto: { zoom: 1, dx: 0, dy: 0 },
 }
 
-function useImagenLado(d, jugadores) {
-  const [r, setR] = useState({})
-  const jugador = d.imagen === 'jugador' ? jugadores?.find(j => j.id === d.jugadorId) : null
-  const claveEscudo = d.imagen === 'escudo' ? escudoDe(d.equipo) || '' : ''
-  const fotoJugador = jugador?.foto || ''
+// Jugadores y equipos de un lado (de 1 a 4). Los borradores de antes
+// guardaban uno solo (jugadorId / equipo).
+// El nombre del equipo a partir de su id de Gráficos ("real-zaragoza", id de rivales).
+const equipoNombre = (id, equipos) => (id === 'real-zaragoza' ? 'Real Zaragoza' : equipos.find(e => e.id === id)?.nombre || '')
+const idsDe = d => (d.jugadores?.length ? d.jugadores : d.jugadorId ? [d.jugadorId] : [])
+const equiposDe = d => (d.equipos?.length ? d.equipos : d.equipo ? [d.equipo] : [])
+
+function useImagenLado(d, jugadores, equipos) {
+  const [r, setR] = useState({ clave: '', escudos: [], fotos: [] })
+  const lista = d.imagen === 'jugador' ? idsDe(d).map(id => jugadores?.find(j => j.id === id)).filter(Boolean) : []
+  const claveEsc = d.imagen === 'escudo' ? equiposDe(d).map(e => escudoDe(e) || '').join('|') : ''
+  const claveFot = lista.map(j => j.foto || '').join('|')
+  // Escudo del equipo de los jugadores, para su tarjeta del Lineup.
+  const claveEq = d.imagen === 'jugador' ? escudoDe(equipoNombre(d.equipoJugador || 'real-zaragoza', equipos)) || '' : ''
+  const clave = `${claveEsc}#${claveFot}#${claveEq}`
   useEffect(() => {
     let activo = true
     Promise.all([
-      claveEscudo ? cargarImagen(encodeURI(claveEscudo)) : null,
-      fotoJugador ? cargarImagen(urlParaCanvas(fotoJugador), { cors: true }) : null,
-    ]).then(([escudo, foto]) => { if (activo) setR({ escudo, foto }) })
+      Promise.all(claveEsc ? claveEsc.split('|').map(src => (src ? cargarImagen(encodeURI(src)) : null)) : []),
+      Promise.all(claveFot ? claveFot.split('|').map(src => (src ? cargarImagen(urlParaCanvas(src), { cors: true }) : null)) : []),
+      claveEq ? cargarImagen(encodeURI(claveEq)) : null,
+    ]).then(([escudos, fotos, escudoEquipo]) => { if (activo) setR({ clave, escudos, fotos, escudoEquipo }) })
     return () => { activo = false }
-  }, [claveEscudo, fotoJugador])
-  return useMemo(() => ({ escudo: r.escudo, jugador: jugador ? { nombre: jugador.corto, foto: r.foto } : null }), [r, jugador])
+  }, [clave, claveEsc, claveFot, claveEq])
+  const listo = r.clave === clave
+  return {
+    escudos: listo ? r.escudos : [],
+    escudoEquipo: listo ? r.escudoEquipo : null,
+    jugadores: lista.map((j, i) => ({ nombre: j.corto, foto: listo ? r.fotos[i] : null })),
+  }
 }
 
 function CamposLado({ titulo, d, cambiar, equipos, jugadores }) {
@@ -62,36 +78,50 @@ function CamposLado({ titulo, d, cambiar, equipos, jugadores }) {
         </label>
       </div>
       <label className="graficos-campo">
-        Imagen junto al VS
+        Imágenes junto al VS
         <select value={d.imagen} onChange={e => set({ imagen: e.target.value })}>
           <option value="ninguna">Ninguna</option>
-          <option value="escudo">Escudo</option>
-          <option value="jugador">Jugador</option>
+          <option value="escudo">Escudos (de 1 a 4)</option>
+          <option value="jugador">Jugadores (de 1 a 4)</option>
         </select>
       </label>
       {d.imagen === 'escudo' && (
         <>
-          <label className="graficos-campo">Equipo<input list="comparativa-equipos" value={d.equipo} onChange={e => set({ equipo: e.target.value })} placeholder="Real Zaragoza" /></label>
-          {d.equipo && !escudoDe(d.equipo) && <p className="graficos-nota graficos-nota--aviso">No tengo escudo de «{d.equipo}»: elige un nombre de la lista.</p>}
+          {(equiposDe(d).length ? equiposDe(d) : ['']).map((e, i, arr) => (
+            <div className="graficos-fila" key={i}>
+              <label className="graficos-campo">Equipo {arr.length > 1 ? i + 1 : ''}<input list="comparativa-equipos" value={e} onChange={ev => set({ equipos: arr.map((x, k) => (k === i ? ev.target.value : x)), equipo: '' })} placeholder="Real Zaragoza" /></label>
+              {arr.length > 1 && <button type="button" className="graficos-mini-boton" onClick={() => set({ equipos: arr.filter((_, k) => k !== i), equipo: '' })}>Quitar</button>}
+            </div>
+          ))}
+          {equiposDe(d).length < 4 && <button type="button" className="graficos-mini-boton" onClick={() => set({ equipos: [...(equiposDe(d).length ? equiposDe(d) : ['']), ''], equipo: '' })}>+ Añadir equipo</button>}
+          {equiposDe(d).some(e => e && !escudoDe(e)) && <p className="graficos-nota graficos-nota--aviso">Hay algún equipo sin escudo: elige el nombre de la lista.</p>}
           <datalist id="comparativa-equipos">{equipos.map(e => <option key={e.id} value={e.nombre} />)}</datalist>
         </>
       )}
       {d.imagen === 'jugador' && (
         <label className="graficos-campo">
-          Equipo del jugador
-          <select value={d.equipoJugador || 'real-zaragoza'} onChange={e => set({ equipoJugador: e.target.value, jugadorId: '' })}>
+          Equipo de los jugadores
+          <select value={d.equipoJugador || 'real-zaragoza'} onChange={e => set({ equipoJugador: e.target.value, jugadorId: '', jugadores: [] })}>
             {equipos.map(e => <option key={e.id} value={e.id}>{e.nombre}</option>)}
           </select>
         </label>
       )}
       {d.imagen === 'jugador' && (
-        <label className="graficos-campo">
-          Jugador
-          <select value={d.jugadorId} onChange={e => set({ jugadorId: e.target.value })}>
-            <option value="">Elige…</option>
-            {(jugadores || []).map(j => <option key={j.id} value={j.id}>{j.nombre}</option>)}
-          </select>
-        </label>
+        <>
+          {(idsDe(d).length ? idsDe(d) : ['']).map((id, i, arr) => (
+            <div className="graficos-fila" key={i}>
+              <label className="graficos-campo">
+                Jugador {arr.length > 1 ? i + 1 : ''}
+                <select value={id} onChange={e => set({ jugadores: arr.map((x, k) => (k === i ? e.target.value : x)), jugadorId: '' })}>
+                  <option value="">Elige…</option>
+                  {(jugadores || []).map(j => <option key={j.id} value={j.id}>{j.nombre}</option>)}
+                </select>
+              </label>
+              {arr.length > 1 && <button type="button" className="graficos-mini-boton" onClick={() => set({ jugadores: arr.filter((_, k) => k !== i), jugadorId: '' })}>Quitar</button>}
+            </div>
+          ))}
+          {idsDe(d).length < 4 && <button type="button" className="graficos-mini-boton" onClick={() => set({ jugadores: [...(idsDe(d).length ? idsDe(d) : ['']), ''], jugadorId: '' })}>+ Añadir jugador</button>}
+        </>
       )}
     </fieldset>
   )
@@ -107,8 +137,8 @@ export default function GraficoComparativa({ logo }) { // al cargar las fuentes 
   const equipos = useEquiposGraficos()
   const jugadoresIzq = useJugadores(datos.izq.equipoJugador || 'real-zaragoza')
   const jugadoresDer = useJugadores(datos.der.equipoJugador || 'real-zaragoza')
-  const izq = useImagenLado(datos.izq, jugadoresIzq)
-  const der = useImagenLado(datos.der, jugadoresDer)
+  const izq = useImagenLado(datos.izq, jugadoresIzq, equipos)
+  const der = useImagenLado(datos.der, jugadoresDer, equipos)
   const recursos = useMemo(() => ({ foto, logo, izq, der }), [foto, logo, izq, der])
 
   useEffect(() => {
@@ -122,9 +152,9 @@ export default function GraficoComparativa({ logo }) { // al cargar las fuentes 
   // Un lado desde los datos: la cifra, la estadística en la línea, los
   // minutos o partidos al lado y la imagen (tarjeta del jugador o escudo).
   const desdeDatos = lado => r => cambiar({ [lado]: {
-    ...datos[lado], numero: r.numero, linea: r.etiqueta, detalle: r.detalle,
-    ...(r.playerId ? { imagen: 'jugador', equipoJugador: 'real-zaragoza', jugadorId: `z${r.playerId}`, pastilla: datos[lado].pastilla || r.nombre }
-      : { imagen: 'escudo', equipo: r.equipo, pastilla: datos[lado].pastilla || r.nombre }),
+    ...datos[lado], numero: r.numero, linea: r.etiqueta, detalle: r.detalle, pastilla: datos[lado].pastilla || r.nombre,
+    ...(r.playerIds.length ? { imagen: 'jugador', equipoJugador: 'real-zaragoza', jugadorId: '', jugadores: r.playerIds.map(id => `z${id}`) }
+      : { imagen: 'escudo', equipo: '', equipos: r.equipos }),
   } })
   const intercambiar = () => cambiar({ izq: datos.der, der: datos.izq })
 

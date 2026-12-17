@@ -3,6 +3,12 @@ import { useNavigate } from 'react-router-dom'
 import useAuth from '../hooks/useAuth'
 import { supabase } from '../hooks/useAuth'
 import SEO from '../components/SEO'
+import './Redaccion.css'
+
+// Categorías que van unidas a un partido (salen en su Vestuario Blanquillo).
+const CON_PARTIDO = ['Previa', 'Crónica']
+const nombrePartido = p => (p.sede === 'local' ? `Real Zaragoza - ${p.rival}` : `${p.rival} - Real Zaragoza`)
+const fechaPartido = p => new Date(p.kickoff).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', timeZone: 'Europe/Madrid' })
 
 function generarSlug(titulo) {
   return titulo
@@ -30,7 +36,7 @@ export default function Redaccion() {
   const [imagenPreview, setImagenPreview] = useState('')
   const [subiendoImagen, setSubiendoImagen] = useState(false)
   const [categoria, setCategoria] = useState('Real Zaragoza')
-  const [publicada, setPublicada] = useState(false)
+  const [, setPublicada] = useState(false)
   const [guardando, setGuardando] = useState(false)
   const [mensaje, setMensaje] = useState('')
   const [slugPersonalizado, setSlugPersonalizado] = useState('')
@@ -38,6 +44,9 @@ export default function Redaccion() {
   const [metaDescripcion, setMetaDescripcion] = useState('')
   const [ogImagen, setOgImagen] = useState('')
   const [seoAbierto, setSeoAbierto] = useState(false)
+  // Partido al que va unida una previa o una crónica (sale en su Vestuario Blanquillo).
+  const [partidoId, setPartidoId] = useState('')
+  const [partidos, setPartidos] = useState([])
 
   useEffect(() => {
     if (loading) return
@@ -47,6 +56,12 @@ export default function Redaccion() {
 
   useEffect(() => {
     if (user && profile?.es_redactor) fetchNoticias()
+  }, [user, profile])
+
+  useEffect(() => {
+    if (!user || !profile?.es_redactor) return
+    supabase.from('porra_partidos').select('id, rival, sede, jornada, competicion, kickoff, finalizado, goles_zaragoza, goles_rival').order('kickoff')
+      .then(({ data }) => setPartidos(data || []))
   }, [user, profile])
 
   useEffect(() => {
@@ -79,6 +94,7 @@ export default function Redaccion() {
     setMetaDescripcion('')
     setOgImagen('')
     setSeoAbierto(false)
+    setPartidoId('')
     slugEditadoManualmente.current = false
     setVista('editor')
   }
@@ -98,6 +114,7 @@ export default function Redaccion() {
     setMetaDescripcion(noticia.meta_descripcion || '')
     setOgImagen(noticia.og_imagen || '')
     setSeoAbierto(false)
+    setPartidoId(noticia.porra_partido_id || '')
     slugEditadoManualmente.current = true
     setVista('editor')
   }
@@ -159,6 +176,7 @@ export default function Redaccion() {
       meta_titulo: metaTitulo.trim() || titulo.trim(),
       meta_descripcion: metaDescripcion.trim() || excerpt.trim(),
       og_imagen: ogImagen.trim() || urlFinal,
+      porra_partido_id: CON_PARTIDO.includes(categoria) && partidoId ? partidoId : null,
       updated_at: new Date().toISOString(),
     }
 
@@ -186,207 +204,174 @@ export default function Redaccion() {
     fetchNoticias()
   }
 
-  if (loading || profile === null) return (
-    <div style={{ minHeight: 'calc(100vh - 60px)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-      <p style={{ fontFamily: 'sans-serif', color: '#999' }}>Cargando...</p>
-    </div>
-  )
+  // Al elegir Previa o Crónica sin partido, el que toca: el próximo o el último jugado.
+  function cambiarCategoria(c) {
+    setCategoria(c)
+    if (!CON_PARTIDO.includes(c) || partidoId) return
+    const ahora = Date.now()
+    const proximo = partidos.find(p => !p.finalizado && Date.parse(p.kickoff) > ahora - 3 * 3600_000)
+    const ultimo = [...partidos].reverse().find(p => p.finalizado)
+    const elegido = c === 'Previa' ? proximo : ultimo
+    if (elegido) setPartidoId(elegido.id)
+  }
 
+  if (loading || profile === null) return <div className="redac"><p className="redac-cargando">Cargando…</p></div>
   if (!profile.es_redactor) return null
 
   const categorias = ['Real Zaragoza', 'Mercado', 'Análisis', 'Opinión', 'Previa', 'Crónica']
   const metaTituloPreview = metaTitulo || titulo || 'Título del artículo'
   const metaDescPreview = metaDescripcion || excerpt || 'Descripción del artículo para motores de búsqueda.'
+  const partidoDe = id => partidos.find(p => p.id === id)
+  // En el selector: los 6 últimos jugados y los 4 siguientes.
+  const ahora = Date.now()
+  const jugados = partidos.filter(p => p.finalizado).slice(-6)
+  const siguientes = partidos.filter(p => !p.finalizado && Date.parse(p.kickoff) > ahora - 3 * 3600_000).slice(0, 4)
+  const opcionesPartido = [...siguientes, ...jugados.reverse()]
+  if (partidoId && !opcionesPartido.some(p => p.id === partidoId) && partidoDe(partidoId)) opcionesPartido.push(partidoDe(partidoId))
 
   return (
-    <div style={{ minHeight: 'calc(100vh - 60px)', background: '#f8f9fa' }}>
+    <div className="redac">
       <SEO title="Redacción | RZ Hub" description="Panel de redacción de RZ Hub." path="/redaccion" noindex />
-      <div style={{ maxWidth: '900px', margin: '0 auto', padding: '32px 20px' }}>
-
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '32px', flexWrap: 'wrap', gap: '12px' }}>
-          <h1 style={{ fontFamily: 'Humane, sans-serif', fontWeight: '700', fontSize: 'clamp(48px, 8vw, 72px)', textTransform: 'uppercase', color: '#0B4390', lineHeight: '1', margin: 0 }}>
-            Redacción
-          </h1>
-          {vista === 'lista' ? (
-            <button onClick={nuevaNoticia} style={{ background: '#0B4390', color: 'white', border: 'none', borderRadius: '8px', padding: '12px 24px', fontFamily: 'sans-serif', fontSize: '14px', fontWeight: '700', cursor: 'pointer' }}>
-              + Nueva noticia
-            </button>
-          ) : (
-            <button onClick={() => setVista('lista')} style={{ background: 'none', border: '2px solid #0B4390', borderRadius: '8px', padding: '10px 20px', fontFamily: 'sans-serif', fontSize: '14px', fontWeight: '700', color: '#0B4390', cursor: 'pointer' }}>
-              ← Volver
-            </button>
-          )}
-        </div>
+      <div className="redac-contenedor">
+        <header className="redac-cabecera">
+          <div>
+            <p className="redac-eyebrow">RZ Hub · Redacción</p>
+            <h1 className="redac-titulo">{vista === 'lista' ? <>Tus <span>artículos</span></> : editando ? <>Editar <span>artículo</span></> : <>Nuevo <span>artículo</span></>}</h1>
+          </div>
+          {vista === 'lista'
+            ? <button type="button" className="redac-boton" onClick={nuevaNoticia}>+ Nuevo artículo</button>
+            : <button type="button" className="redac-boton redac-boton--sec" onClick={() => setVista('lista')}>← Volver</button>}
+        </header>
 
         {vista === 'lista' && (
-          <div>
-            {noticias.length === 0 ? (
-              <div style={{ background: 'white', borderRadius: '12px', padding: '48px', textAlign: 'center', boxShadow: '0 2px 8px rgba(0,0,0,0.06)' }}>
-                <p style={{ fontFamily: 'sans-serif', color: '#999', fontSize: '15px', margin: 0 }}>No has escrito ninguna noticia todavía.</p>
-              </div>
-            ) : (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-                {noticias.map(n => (
-                  <div key={n.id} style={{ background: 'white', borderRadius: '12px', padding: '20px 24px', boxShadow: '0 2px 8px rgba(0,0,0,0.06)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '16px', flexWrap: 'wrap' }}>
-                    <div style={{ flex: 1, minWidth: '200px' }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
-                        <span style={{ background: n.publicada ? '#e8f5e9' : '#fff3e0', color: n.publicada ? '#2e7d32' : '#e65100', fontFamily: 'sans-serif', fontSize: '11px', fontWeight: '700', padding: '2px 8px', borderRadius: '4px', textTransform: 'uppercase' }}>
-                          {n.publicada ? 'Publicada' : 'Borrador'}
-                        </span>
-                        <span style={{ color: '#bbb', fontFamily: 'sans-serif', fontSize: '12px' }}>{n.categoria}</span>
+          noticias.length === 0 ? (
+            <div className="redac-tarjeta redac-vacio">Aún no has escrito ningún artículo.</div>
+          ) : (
+            <ul className="redac-lista">
+              {noticias.map(n => {
+                const pt = n.porra_partido_id && partidoDe(n.porra_partido_id)
+                return (
+                  <li key={n.id} className="redac-tarjeta redac-item">
+                    {n.imagen_url && <img src={n.imagen_url} alt="" className="redac-item__img" loading="lazy" />}
+                    <div className="redac-item__texto">
+                      <div className="redac-item__etiquetas">
+                        <span className={`redac-pill ${n.publicada ? 'es-ok' : 'es-borrador'}`}>{n.publicada ? 'Publicado' : 'Borrador'}</span>
+                        <span className="redac-pill">{n.categoria}</span>
+                        {pt && <span className="redac-pill es-partido">⚽ {nombrePartido(pt)}</span>}
                       </div>
-                      <p style={{ margin: 0, fontFamily: 'sans-serif', fontSize: '15px', fontWeight: '700', color: '#111' }}>{n.titulo}</p>
-                      <p style={{ margin: '4px 0 0', fontFamily: 'sans-serif', fontSize: '12px', color: '#999' }}>{new Date(n.created_at).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' })}</p>
+                      <p className="redac-item__titulo">{n.titulo}</p>
+                      <p className="redac-item__fecha">{new Date(n.created_at).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' })}</p>
                     </div>
-                    <div style={{ display: 'flex', gap: '8px' }}>
-                      <button onClick={() => editarNoticia(n)} style={{ background: '#f5f5f5', border: 'none', borderRadius: '6px', padding: '8px 16px', fontFamily: 'sans-serif', fontSize: '13px', fontWeight: '600', cursor: 'pointer', color: '#333' }}>
-                        Editar
-                      </button>
-                      <button onClick={() => eliminar(n.id)} style={{ background: '#fdecea', border: 'none', borderRadius: '6px', padding: '8px 16px', fontFamily: 'sans-serif', fontSize: '13px', fontWeight: '600', cursor: 'pointer', color: '#c62828' }}>
-                        Eliminar
-                      </button>
+                    <div className="redac-item__acciones">
+                      {n.publicada && <a className="redac-mini" href={`/noticias/${n.slug}`} target="_blank" rel="noopener noreferrer">Ver</a>}
+                      <button type="button" className="redac-mini" onClick={() => editarNoticia(n)}>Editar</button>
+                      <button type="button" className="redac-mini es-peligro" onClick={() => eliminar(n.id)}>Eliminar</button>
                     </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
+                  </li>
+                )
+              })}
+            </ul>
+          )
         )}
 
         {vista === 'editor' && (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+          <div className="redac-editor">
+            {mensaje && <div className={`redac-mensaje ${mensaje.includes('Error') || mensaje.includes('obligatorio') ? 'es-error' : ''}`}>{mensaje}</div>}
 
-            {mensaje && (
-              <div style={{ background: mensaje.includes('Error') ? '#fdecea' : '#e8f5e9', color: mensaje.includes('Error') ? '#c62828' : '#2e7d32', padding: '12px 16px', borderRadius: '8px', fontFamily: 'sans-serif', fontSize: '14px', fontWeight: '600' }}>
-                {mensaje}
+            <section className="redac-tarjeta">
+              <label className="redac-campo">
+                <span>Título *</span>
+                <input className="redac-input redac-input--titulo" value={titulo} onChange={e => setTitulo(e.target.value)} placeholder="Titular del artículo" />
+              </label>
+
+              <div className="redac-fila">
+                <label className="redac-campo">
+                  <span>Categoría</span>
+                  <select className="redac-input" value={categoria} onChange={e => cambiarCategoria(e.target.value)}>
+                    {categorias.map(c => <option key={c} value={c}>{c}</option>)}
+                  </select>
+                </label>
+                {CON_PARTIDO.includes(categoria) && (
+                  <label className="redac-campo">
+                    <span>Partido</span>
+                    <select className="redac-input" value={partidoId} onChange={e => setPartidoId(e.target.value)}>
+                      <option value="">— Sin partido —</option>
+                      {opcionesPartido.map(p => <option key={p.id} value={p.id}>{nombrePartido(p)} · {fechaPartido(p)}{p.finalizado ? ` (${p.goles_zaragoza}-${p.goles_rival})` : ''}</option>)}
+                    </select>
+                  </label>
+                )}
               </div>
-            )}
+              {CON_PARTIDO.includes(categoria) && <p className="redac-nota">{categoria === 'Previa' ? 'La previa sale arriba en la pestaña «Previa» del Vestuario Blanquillo de ese partido.' : 'La crónica sale en el Vestuario Blanquillo del partido jugado.'}</p>}
 
-            <div style={{ background: 'white', borderRadius: '16px', padding: '32px', boxShadow: '0 2px 8px rgba(0,0,0,0.08)' }}>
-
-              <div style={{ marginBottom: '20px' }}>
-                <label style={{ fontSize: '11px', color: '#888', fontFamily: 'sans-serif', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.5px', display: 'block', marginBottom: '8px' }}>Título *</label>
-                <input value={titulo} onChange={e => setTitulo(e.target.value)} placeholder="Titular de la noticia" style={{ width: '100%', padding: '12px', borderRadius: '8px', border: '2px solid #ddd', fontSize: '16px', fontFamily: 'sans-serif', fontWeight: '700', boxSizing: 'border-box', outline: 'none' }} />
-              </div>
-
-              <div style={{ marginBottom: '20px' }}>
-                <label style={{ fontSize: '11px', color: '#888', fontFamily: 'sans-serif', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.5px', display: 'block', marginBottom: '8px' }}>Categoría</label>
-                <select value={categoria} onChange={e => setCategoria(e.target.value)} style={{ width: '100%', padding: '12px', borderRadius: '8px', border: '2px solid #ddd', fontSize: '14px', fontFamily: 'sans-serif', boxSizing: 'border-box', outline: 'none', background: 'white' }}>
-                  {categorias.map(c => <option key={c} value={c}>{c}</option>)}
-                </select>
-              </div>
-
-              <div style={{ marginBottom: '20px' }}>
-                <label style={{ fontSize: '11px', color: '#888', fontFamily: 'sans-serif', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.5px', display: 'block', marginBottom: '8px' }}>Imagen destacada</label>
-                <div style={{ display: 'flex', gap: '12px', marginBottom: '12px', flexWrap: 'wrap' }}>
-                  <button onClick={() => fileInputRef.current.click()} style={{ background: '#0B4390', color: 'white', border: 'none', borderRadius: '8px', padding: '10px 20px', fontFamily: 'sans-serif', fontSize: '13px', fontWeight: '700', cursor: 'pointer' }}>
-                    📁 Subir desde dispositivo
-                  </button>
-                  <span style={{ fontFamily: 'sans-serif', fontSize: '13px', color: '#aaa', alignSelf: 'center' }}>o pega una URL:</span>
-                  <input value={imagenUrl} onChange={e => { setImagenUrl(e.target.value); setImagenFile(null); setImagenPreview(e.target.value) }} placeholder="https://..." style={{ flex: 1, minWidth: '200px', padding: '10px 12px', borderRadius: '8px', border: '2px solid #ddd', fontSize: '14px', fontFamily: 'sans-serif', boxSizing: 'border-box', outline: 'none' }} />
+              <div className="redac-campo">
+                <span>Imagen destacada</span>
+                <div className="redac-fila redac-fila--imagen">
+                  <button type="button" className="redac-boton redac-boton--sec" onClick={() => fileInputRef.current.click()}>📁 Subir imagen</button>
+                  <input className="redac-input" value={imagenUrl} onChange={e => { setImagenUrl(e.target.value); setImagenFile(null); setImagenPreview(e.target.value) }} placeholder="…o pega una URL" />
                 </div>
-                <input ref={fileInputRef} type="file" accept="image/*" onChange={handleImagenFile} style={{ display: 'none' }} />
+                <input ref={fileInputRef} type="file" accept="image/*" onChange={handleImagenFile} hidden />
                 {imagenPreview && (
-                  <div style={{ borderRadius: '8px', overflow: 'hidden', maxHeight: '220px', position: 'relative' }}>
-                    <img src={imagenPreview} alt="preview" style={{ width: '100%', objectFit: 'cover', maxHeight: '220px', display: 'block' }} onError={e => e.target.style.display = 'none'} />
-                    <button onClick={() => { setImagenFile(null); setImagenUrl(''); setImagenPreview('') }} style={{ position: 'absolute', top: '8px', right: '8px', background: 'rgba(0,0,0,0.6)', color: 'white', border: 'none', borderRadius: '50%', width: '28px', height: '28px', cursor: 'pointer', fontSize: '14px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                      ✕
-                    </button>
+                  <div className="redac-imagen">
+                    <img src={imagenPreview} alt="" onError={e => { e.target.style.display = 'none' }} />
+                    <button type="button" onClick={() => { setImagenFile(null); setImagenUrl(''); setImagenPreview('') }} aria-label="Quitar imagen">✕</button>
                   </div>
                 )}
               </div>
 
-              <div style={{ marginBottom: '20px' }}>
-                <label style={{ fontSize: '11px', color: '#888', fontFamily: 'sans-serif', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.5px', display: 'block', marginBottom: '8px' }}>Entradilla (resumen corto)</label>
-                <textarea value={excerpt} onChange={e => setExcerpt(e.target.value)} placeholder="Breve resumen que aparece en la portada..." rows={3} style={{ width: '100%', padding: '12px', borderRadius: '8px', border: '2px solid #ddd', fontSize: '14px', fontFamily: 'sans-serif', boxSizing: 'border-box', outline: 'none', resize: 'vertical', lineHeight: '1.6' }} />
-              </div>
+              <label className="redac-campo">
+                <span>Entradilla</span>
+                <textarea className="redac-input" value={excerpt} onChange={e => setExcerpt(e.target.value)} placeholder="Resumen corto que sale en la portada y en el Vestuario Blanquillo…" rows={3} />
+              </label>
 
-              <div style={{ marginBottom: '28px' }}>
-                <label style={{ fontSize: '11px', color: '#888', fontFamily: 'sans-serif', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.5px', display: 'block', marginBottom: '8px' }}>Contenido</label>
-                <textarea value={contenido} onChange={e => setContenido(e.target.value)} placeholder="Escribe aquí el artículo completo..." rows={16} style={{ width: '100%', padding: '12px', borderRadius: '8px', border: '2px solid #ddd', fontSize: '15px', fontFamily: 'sans-serif', boxSizing: 'border-box', outline: 'none', resize: 'vertical', lineHeight: '1.8' }} />
-              </div>
+              <label className="redac-campo">
+                <span>Contenido</span>
+                <textarea className="redac-input redac-input--cuerpo" value={contenido} onChange={e => setContenido(e.target.value)} placeholder="Escribe aquí el artículo completo…" rows={16} />
+              </label>
 
-              <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
-                <button onClick={() => guardar(false)} disabled={guardando || subiendoImagen} style={{ flex: 1, minWidth: '140px', padding: '14px', borderRadius: '8px', border: '2px solid #0B4390', background: 'white', color: '#0B4390', fontSize: '14px', fontFamily: 'sans-serif', fontWeight: '700', cursor: guardando ? 'default' : 'pointer', opacity: guardando ? 0.7 : 1 }}>
-                  Guardar borrador
-                </button>
-                <button onClick={() => guardar(true)} disabled={guardando || subiendoImagen} style={{ flex: 2, minWidth: '160px', padding: '14px', borderRadius: '8px', border: 'none', background: '#0B4390', color: 'white', fontSize: '14px', fontFamily: 'sans-serif', fontWeight: '700', cursor: guardando ? 'default' : 'pointer', opacity: guardando ? 0.7 : 1 }}>
-                  {guardando || subiendoImagen ? 'Subiendo...' : '🚀 Publicar noticia'}
-                </button>
+              <div className="redac-acciones">
+                <button type="button" className="redac-boton redac-boton--sec" onClick={() => guardar(false)} disabled={guardando || subiendoImagen}>Guardar borrador</button>
+                <button type="button" className="redac-boton" onClick={() => guardar(true)} disabled={guardando || subiendoImagen}>{guardando || subiendoImagen ? 'Subiendo…' : 'Publicar'}</button>
               </div>
-            </div>
+            </section>
 
-            {/* Panel SEO */}
-            <div style={{ background: 'white', borderRadius: '16px', boxShadow: '0 2px 8px rgba(0,0,0,0.08)', overflow: 'hidden' }}>
-              <button onClick={() => setSeoAbierto(!seoAbierto)} style={{ width: '100%', padding: '18px 24px', background: 'none', border: 'none', display: 'flex', alignItems: 'center', justifyContent: 'space-between', cursor: 'pointer', fontFamily: 'sans-serif' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                  <span style={{ fontSize: '18px' }}>🔍</span>
-                  <span style={{ fontWeight: '700', fontSize: '15px', color: '#111' }}>SEO</span>
-                  <span style={{ fontSize: '12px', color: '#aaa' }}>Meta título, descripción, slug y Open Graph</span>
-                </div>
-                <span style={{ color: '#aaa', fontSize: '18px', transform: seoAbierto ? 'rotate(180deg)' : 'rotate(0)', transition: 'transform 0.2s' }}>▼</span>
+            <section className="redac-tarjeta redac-seo">
+              <button type="button" className="redac-seo__cabecera" onClick={() => setSeoAbierto(!seoAbierto)} aria-expanded={seoAbierto}>
+                <span><b>SEO</b> · meta título, descripción, enlace y redes</span>
+                <span className={`redac-seo__flecha${seoAbierto ? ' es-abierto' : ''}`}>▾</span>
               </button>
-
               {seoAbierto && (
-                <div style={{ padding: '0 24px 28px', borderTop: '1px solid #f0f0f0' }}>
-
-                  <div style={{ background: '#f8f9fa', borderRadius: '10px', padding: '16px 18px', margin: '20px 0 24px' }}>
-                    <p style={{ margin: '0 0 8px', fontFamily: 'sans-serif', fontSize: '11px', color: '#aaa', fontWeight: '600', textTransform: 'uppercase' }}>Vista previa en Google</p>
-                    <p style={{ margin: '0 0 2px', fontFamily: 'sans-serif', fontSize: '18px', color: '#1a0dab', fontWeight: '400', lineHeight: '1.3', display: '-webkit-box', WebkitLineClamp: 1, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
-                      {metaTituloPreview}
-                    </p>
-                    <p style={{ margin: '0 0 4px', fontFamily: 'sans-serif', fontSize: '13px', color: '#006621' }}>
-                      rzhub.es/noticias/{slugPersonalizado || generarSlug(titulo) || 'slug-del-articulo'}
-                    </p>
-                    <p style={{ margin: 0, fontFamily: 'sans-serif', fontSize: '13px', color: '#545454', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
-                      {metaDescPreview}
-                    </p>
+                <div className="redac-seo__cuerpo">
+                  <div className="redac-google">
+                    <p className="redac-google__etiqueta">Así se verá en Google</p>
+                    <p className="redac-google__titulo">{metaTituloPreview}</p>
+                    <p className="redac-google__url">rzhub.es/noticias/{slugPersonalizado || generarSlug(titulo) || 'slug-del-articulo'}</p>
+                    <p className="redac-google__desc">{metaDescPreview}</p>
                   </div>
-
-                  <div style={{ marginBottom: '16px' }}>
-                    <label style={{ fontSize: '11px', color: '#888', fontFamily: 'sans-serif', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.5px', display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
-                      <span>Meta título</span>
-                      <span style={{ color: metaTituloPreview.length > 60 ? '#e65100' : '#aaa' }}>{metaTituloPreview.length}/60</span>
-                    </label>
-                    <input value={metaTitulo} onChange={e => setMetaTitulo(e.target.value)} placeholder={titulo || 'Meta título para Google...'} style={{ width: '100%', padding: '12px', borderRadius: '8px', border: '2px solid #ddd', fontSize: '14px', fontFamily: 'sans-serif', boxSizing: 'border-box', outline: 'none' }} />
-                    <p style={{ margin: '4px 0 0', fontFamily: 'sans-serif', fontSize: '12px', color: '#aaa' }}>Si no lo rellenas se usará el título del artículo. Recomendado: menos de 60 caracteres.</p>
-                  </div>
-
-                  <div style={{ marginBottom: '16px' }}>
-                    <label style={{ fontSize: '11px', color: '#888', fontFamily: 'sans-serif', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.5px', display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
-                      <span>Meta descripción</span>
-                      <span style={{ color: metaDescPreview.length > 160 ? '#e65100' : '#aaa' }}>{metaDescPreview.length}/160</span>
-                    </label>
-                    <textarea value={metaDescripcion} onChange={e => setMetaDescripcion(e.target.value)} placeholder={excerpt || 'Descripción para Google...'} rows={3} style={{ width: '100%', padding: '12px', borderRadius: '8px', border: '2px solid #ddd', fontSize: '14px', fontFamily: 'sans-serif', boxSizing: 'border-box', outline: 'none', resize: 'vertical', lineHeight: '1.6' }} />
-                    <p style={{ margin: '4px 0 0', fontFamily: 'sans-serif', fontSize: '12px', color: '#aaa' }}>Si no la rellenas se usará la entradilla. Recomendado: menos de 160 caracteres.</p>
-                  </div>
-
-                  <div style={{ marginBottom: '16px' }}>
-                    <label style={{ fontSize: '11px', color: '#888', fontFamily: 'sans-serif', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.5px', display: 'block', marginBottom: '8px' }}>Slug (URL del artículo)</label>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', background: '#f8f9fa', borderRadius: '8px', border: '2px solid #ddd', padding: '0 12px', overflow: 'hidden' }}>
-                      <span style={{ fontFamily: 'sans-serif', fontSize: '13px', color: '#aaa', whiteSpace: 'nowrap' }}>rzhub.es/noticias/</span>
-                      <input value={slugPersonalizado} onChange={handleSlugManual} placeholder={generarSlug(titulo) || 'slug-del-articulo'} style={{ flex: 1, padding: '12px 0', border: 'none', fontSize: '14px', fontFamily: 'sans-serif', background: 'transparent', outline: 'none' }} />
-                    </div>
-                    <p style={{ margin: '4px 0 0', fontFamily: 'sans-serif', fontSize: '12px', color: '#aaa' }}>Se genera automáticamente del título. Solo letras, números y guiones.</p>
-                  </div>
-
-                  <div>
-                    <label style={{ fontSize: '11px', color: '#888', fontFamily: 'sans-serif', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.5px', display: 'block', marginBottom: '8px' }}>Imagen Open Graph (redes sociales)</label>
-                    <input value={ogImagen} onChange={e => setOgImagen(e.target.value)} placeholder="URL de la imagen al compartir en redes (por defecto se usa la imagen destacada)" style={{ width: '100%', padding: '12px', borderRadius: '8px', border: '2px solid #ddd', fontSize: '14px', fontFamily: 'sans-serif', boxSizing: 'border-box', outline: 'none' }} />
-                    {(ogImagen || imagenPreview) && (
-                      <div style={{ marginTop: '10px', borderRadius: '8px', overflow: 'hidden', maxHeight: '160px' }}>
-                        <img src={ogImagen || imagenPreview} alt="OG preview" style={{ width: '100%', objectFit: 'cover', maxHeight: '160px', display: 'block' }} onError={e => e.target.style.display = 'none'} />
-                      </div>
-                    )}
-                  </div>
-
+                  <label className="redac-campo">
+                    <span className="redac-campo__doble">Meta título <i className={metaTituloPreview.length > 60 ? 'es-largo' : ''}>{metaTituloPreview.length}/60</i></span>
+                    <input className="redac-input" value={metaTitulo} onChange={e => setMetaTitulo(e.target.value)} placeholder={titulo || 'Meta título para Google…'} />
+                    <small>Si lo dejas vacío, se usa el título. Mejor menos de 60 caracteres.</small>
+                  </label>
+                  <label className="redac-campo">
+                    <span className="redac-campo__doble">Meta descripción <i className={metaDescPreview.length > 160 ? 'es-largo' : ''}>{metaDescPreview.length}/160</i></span>
+                    <textarea className="redac-input" value={metaDescripcion} onChange={e => setMetaDescripcion(e.target.value)} placeholder={excerpt || 'Descripción para Google…'} rows={3} />
+                    <small>Si la dejas vacía, se usa la entradilla. Mejor menos de 160 caracteres.</small>
+                  </label>
+                  <label className="redac-campo">
+                    <span>Enlace del artículo</span>
+                    <div className="redac-slug"><em>rzhub.es/noticias/</em><input value={slugPersonalizado} onChange={handleSlugManual} placeholder={generarSlug(titulo) || 'slug-del-articulo'} /></div>
+                    <small>Sale solo del título. Solo letras, números y guiones.</small>
+                  </label>
+                  <label className="redac-campo">
+                    <span>Imagen al compartir en redes</span>
+                    <input className="redac-input" value={ogImagen} onChange={e => setOgImagen(e.target.value)} placeholder="Por defecto, la imagen destacada" />
+                    {(ogImagen || imagenPreview) && <div className="redac-imagen redac-imagen--og"><img src={ogImagen || imagenPreview} alt="" onError={e => { e.target.style.display = 'none' }} /></div>}
+                  </label>
                 </div>
               )}
-            </div>
-
+            </section>
           </div>
         )}
-
       </div>
     </div>
   )

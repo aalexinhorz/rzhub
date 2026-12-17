@@ -3,9 +3,11 @@ import { supabase } from '../../hooks/useAuth'
 import { cargarImagen, contextoGrafico, ESCALA, slug, urlParaCanvas } from '../../lib/graficosComun'
 import { ANCHO, ALTO, dibujarGraficoRadar } from '../../lib/graficoRadar'
 import { leerLocal, useGuardarLocal } from '../../lib/graficosHooks'
-import { EJES, GRUPOS, acumular, formatoEje, mediaDe, valorEje } from '../../lib/statsAcumuladas'
+import { EJES, GRUPOS, formatoEje, mediaDe, valorEje } from '../../lib/statsAcumuladas'
+import { useDatosGraficos } from '../../lib/datosGraficos'
 import { ESCUDO_ZARAGOZA } from '../../lib/escudos'
 import AccionesGrafico from './AccionesGrafico'
+import { SelectCompeticion } from './DesdeDatos'
 
 // Plantilla "Radar": un jugador contra otro o contra la media de los de su
 // posición, con todo lo que ha guardado scripts/flashscore-stats.mjs
@@ -21,30 +23,25 @@ export default function GraficoRadar({ logo, fuentesListas }) {
   const [base, setBase] = useState(null)
   const [fotos, setFotos] = useState({})
 
+  // Datos por competición (src/lib/datosGraficos.js) y, aparte, las fotos.
+  const datosG = useDatosGraficos()
   useEffect(() => {
-    Promise.all([
-      supabase.from('stats_jugador_partido').select('player_id, nombre_flashscore, minutos, posicion, stats, fecha, flashscore_mid'),
-      supabase.from('players').select('id, name, short_name, photo'),
-    ]).then(([{ data: filas }, { data: jugadores }]) => {
-      const nombres = Object.fromEntries((jugadores || []).map(p => [p.id, p.name]))
-      const conStats = (filas || []).filter(f => f.stats?.length)
-      const fechas = [...new Set(conStats.map(f => f.fecha))].sort()
-      setBase({
-        jugadores: acumular(filas || [], nombres),
-        fotos: Object.fromEntries((jugadores || []).map(p => [p.id, p.photo])),
-        cortos: Object.fromEntries((jugadores || []).map(p => [p.id, p.short_name || p.name])),
-        partidos: new Set(conStats.map(f => f.flashscore_mid)).size,
-        desde: fechas[0],
-      })
-    })
+    supabase.from('players').select('id, short_name, name, photo').then(({ data: jugadores }) => setBase({
+      fotos: Object.fromEntries((jugadores || []).map(p => [p.id, p.photo])),
+      cortos: Object.fromEntries((jugadores || []).map(p => [p.id, p.short_name || p.name])),
+    }))
   }, [])
+  const conStats = (datosG?.filasCompeticion || []).filter(f => f.stats?.length)
+  const partidosConStats = new Set(conStats.map(f => f.porra_partido_id)).size
+  const desde = conStats.map(f => f.fecha).sort()[0]
 
-  const todos = base?.jugadores || []
+  // Solo los que tienen estadísticas de Flashscore en esa competición.
+  const todos = (datosG?.jugadores || []).filter(j => j.minutosStats > 0)
   const minimo = Number(datos.minimo) || 0
   const a = todos.find(j => j.clave === datos.a) || todos[0] || null
   const grupo = datos.grupo || a?.grupo || 'medio'
   const ejes = EJES[grupo]
-  const delGrupo = todos.filter(j => j.grupo === grupo && j.minutos >= minimo)
+  const delGrupo = todos.filter(j => j.grupo === grupo && j.minutosStats >= minimo)
   const b = datos.b === 'media'
     ? (a ? { ...mediaDe(delGrupo.filter(j => j.clave !== a.clave), 'Media'), subtitulo: GRUPOS[grupo] } : null)
     : todos.find(j => j.clave === datos.b) || null
@@ -76,11 +73,12 @@ export default function GraficoRadar({ logo, fuentesListas }) {
     return () => { activo = false }
   }, [base, idA, idB])
 
-  const pie = base ? `${base.partidos} partidos desde el ${fechaCorta(base.desde)} · Por 90' salvo los % · Cada eje llega hasta el mejor de la plantilla (mín. ${minimo}') · Datos: Flashscore` : ''
+  const competicionPie = { liga: 'En liga', copa: 'En Copa', todas: 'Liga y Copa' }[datosG?.competicion || 'liga']
+  const pie = desde ? `${competicionPie}: ${partidosConStats} partidos desde el ${fechaCorta(desde)} · Por 90' salvo los % · Cada eje llega hasta el mejor de la plantilla (mín. ${minimo}') · Datos: Flashscore` : ''
   const recursos = useMemo(() => ({ logo, ...fotos }), [logo, fotos])
   useEffect(() => {
     const c = canvasRef.current
-    if (c && a) dibujarGraficoRadar(contextoGrafico(c), {
+    if (c && a && base) dibujarGraficoRadar(contextoGrafico(c), {
       antetitulo: datos.antetitulo, ejes: filasEjes, pie,
       a: { ...a, corto: base.cortos[a.player_id], titulo: datos.nombreA || a.nombre },
       b: bVacia || !b ? null : { ...b, corto: base.cortos[b.player_id], titulo: datos.nombreB || b.nombre },
@@ -99,6 +97,7 @@ export default function GraficoRadar({ logo, fuentesListas }) {
       <form className="graficos-form" onSubmit={e => e.preventDefault()}>
         <fieldset>
           <legend>Jugadores</legend>
+          <SelectCompeticion />
           <label className="graficos-campo">
             Jugador (amarillo)
             <select value={a?.clave || ''} onChange={e => cambiar({ a: e.target.value, grupo: '', nombreA: '' })}>{opciones}</select>

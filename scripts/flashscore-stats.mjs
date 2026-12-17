@@ -193,25 +193,42 @@ for (const p of partidos) {
     p.oficial = { ...p.oficial, goles_zaragoza: p.zaragozaFuera ? gv : gl, goles_rival: p.zaragozaFuera ? gl : gv }
   }
   await sacarEquipo(base, p)
-  if (soloEquipo) { console.log(`OK ${p.fecha} ${p.oficial.rival}`); continue }
-
   // Goles y asistencias del Real Zaragoza: no están en la ficha del jugador,
   // salen del resumen (cada gol cambia el marcador y lleva la asistencia
   // entre paréntesis; los de penalti, "(Penalti)" sin enlace).
   await pagina.goto(base.replace(/\/\?mid=/, '/resumen/?mid='), { waitUntil: 'networkidle' })
   await pasarAvisos()
   await pagina.locator('.smv__participantRow').first().waitFor({ timeout: 15000 }).catch(() => {})
-  const goles = await pagina.evaluate(lado => {
+  let goles = await pagina.evaluate(lado => {
     const out = []
     document.querySelectorAll(`.smv__participantRow.smv__${lado}Participant`).forEach(fila => {
       if (!fila.querySelector('[class*="incidentHomeScore"], [class*="incidentAwayScore"]')) return
-      if (fila.querySelector('[data-testid*="own"]')) return // en propia: no cuenta para nadie del equipo
+      // En propia (con el icono o con el texto "(Propia)"): no cuenta para nadie del equipo.
+      if (fila.querySelector('[data-testid*="own"]') || /propia|own goal/i.test(fila.innerText)) { out.push({ propia: true, minuto: (fila.querySelector('.smv__timeBox')?.innerText || '').trim() || null }); return }
       const autor = fila.querySelector('.smv__playerName')?.innerText.trim()
       const asistente = fila.querySelector('.smv__assist a')?.innerText.trim() || null
-      if (autor) out.push({ autor, asistente })
+      const minuto = (fila.querySelector('.smv__timeBox')?.innerText || '').trim() || null
+      const penalti = /penalti/i.test(fila.innerText)
+      if (autor) out.push({ autor, asistente, minuto, penalti })
     })
     return out
   }, p.zaragozaFuera ? 'away' : 'home')
+  // Los goles del partido, también para Gráficos (goles y asistencias por
+  // competición, aunque Flashscore no tenga fichas de los jugadores).
+  const idDe = n => (n ? (alias[sinTildes(n)] ?? jugadorDe(n, jugadores || [])?.id ?? null) : null)
+  {
+    const { error } = await supabase.from('stats_equipo_partido').update({
+      goleadores: [
+        ...goles.filter(g => !g.propia).map(g => ({ nombre: g.autor, player_id: idDe(g.autor), minuto: g.minuto, penalti: g.penalti, asistente: g.asistente, asistente_id: idDe(g.asistente) })),
+        ...goles.filter(g => g.propia).map(g => ({ nombre: 'En propia puerta', propia: true, player_id: null, minuto: g.minuto })),
+      ],
+    }).eq('porra_partido_id', p.oficial.id)
+    console.log(error ? `  error guardando los goles: ${error.message}` : `  goles: ${goles.map(g => `${g.propia ? 'en propia' : g.autor}${g.minuto ? ` ${g.minuto}` : ''}`).join(', ') || 'ninguno'}`)
+  }
+  if (soloEquipo) { console.log(`OK ${p.fecha} ${p.oficial.rival}`); continue }
+
+
+  goles = goles.filter(g => !g.propia)
   const contar = campo => goles.reduce((m, g) => (g[campo] ? { ...m, [g[campo]]: (m[g[campo]] || 0) + 1 } : m), {})
   const golesDe = contar('autor')
   const asistDe = contar('asistente')

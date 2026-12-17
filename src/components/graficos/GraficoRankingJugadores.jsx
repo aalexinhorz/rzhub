@@ -2,8 +2,9 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { contextoGrafico, ESCALA, slug } from '../../lib/graficosComun'
 import { ANCHO, ALTO, dibujarRankingJugadores, zonaFotoRecta } from '../../lib/graficoListas'
 import { leerLocal, useEquiposGraficos, useFotoArrastrable, useFotosManuales, useGuardarLocal, useRecursosJugadores } from '../../lib/graficosHooks'
-import { supabase } from '../../hooks/useAuth'
+import { useDatosGraficos } from '../../lib/datosGraficos'
 import AccionesGrafico from './AccionesGrafico'
+import { NOTA_COPA, SelectCompeticion } from './DesdeDatos'
 import { CampoDisposicion, CampoFoto, CamposTexto, SelectorJugador } from './comunes'
 
 // Plantilla "Ránking de jugadores": hasta 5, cada uno con su tarjeta y su número.
@@ -13,27 +14,25 @@ const INICIAL = {
   ajusteFoto: { zoom: 1, dx: 0, dy: 0 }, filas: [FILA, FILA, FILA, FILA, FILA],
 }
 
-// Rellenar la lista con las estadísticas de la plantilla en liga
-// (estadisticas_jugadores, de AupaZaragoza; las actualiza
-// scripts/estadisticas-aupa.mjs).
+// Rellenar la lista con los totales de la plantilla (src/lib/datosGraficos.js):
+// en liga, los de AupaZaragoza; en Copa, goles de la porra y minutos de las
+// alineaciones (sin tarjetas).
 const STATS = {
   goles: { titulo: 'Máximos goleadores', valor: e => e.goles },
   asistencias: { titulo: 'Máximos asistentes', valor: e => e.asistencias },
-  golesAsist: { titulo: 'Goles + asistencias', valor: e => e.goles + e.asistencias },
-  tarjetas: { titulo: 'Más tarjetas', valor: e => e.amarillas + e.doble_amarilla + e.rojas },
+  golesAsist: { titulo: 'Goles + asistencias', valor: e => (e.goles || 0) + (e.asistencias || 0) },
+  tarjetas: { titulo: 'Más tarjetas', valor: e => (e.amarillas || 0) + (e.doble_amarilla || 0) + (e.rojas || 0) },
   amarillas: { titulo: 'Más tarjetas amarillas', valor: e => e.amarillas },
-  rojas: { titulo: 'Más tarjetas rojas', valor: e => e.rojas + e.doble_amarilla },
+  rojas: { titulo: 'Más tarjetas rojas', valor: e => (e.rojas || 0) + (e.doble_amarilla || 0) },
   minutos: { titulo: 'Más minutos', valor: e => e.minutos },
   partidos: { titulo: 'Más partidos jugados', valor: e => e.partidos_jugados },
 }
+const SUBTITULO = { liga: 'Real Zaragoza · Liga 26/27', copa: 'Real Zaragoza · Copa del Rey 26/27', todas: 'Real Zaragoza · Liga y Copa 26/27' }
 
-async function filasDeStat(clave) {
-  const { data } = await supabase.from('estadisticas_jugadores')
-    .select('player_id, partidos_jugados, minutos, goles, asistencias, amarillas, doble_amarilla, rojas, players!inner(name, short_name, is_zaragoza)')
-    .eq('players.is_zaragoza', true)
+function filasDeStat(clave, jugadores) {
   const v = STATS[clave].valor
-  const top = (data || []).map(e => ({ e, n: v(e) || 0 })).filter(x => x.n > 0).sort((a, b) => b.n - a.n).slice(0, 5)
-  const filas = top.map(({ e, n }) => ({ equipoId: 'real-zaragoza', jugadorId: `z${e.player_id}`, nombre: e.players.short_name || e.players.name, valor: String(n) }))
+  const top = jugadores.filter(j => j.aupa).map(j => ({ j, n: v(j.aupa) || 0 })).filter(x => x.n > 0).sort((a, b) => b.n - a.n).slice(0, 5)
+  const filas = top.map(({ j, n }) => ({ equipoId: 'real-zaragoza', jugadorId: `z${j.player_id}`, nombre: j.corto || j.nombre, valor: String(n) }))
   while (filas.length < 5) filas.push(FILA)
   return filas
 }
@@ -59,13 +58,11 @@ export default function GraficoRankingJugadores({ logo, fuentesListas }) {
     if (c) dibujarRankingJugadores(contextoGrafico(c), datos, recursos)
   }, [datos, recursos, fuentesListas])
 
-  const [cargandoStat, setCargandoStat] = useState(false)
-  const rellenar = async clave => {
-    if (!clave) return
-    setCargandoStat(true)
-    const filas = await filasDeStat(clave)
-    setCargandoStat(false)
-    cambiar({ filas, titulo: STATS[clave].titulo, subtitulo: 'Real Zaragoza · Liga 26/27' })
+  const datosG = useDatosGraficos()
+  const cargandoStat = !datosG
+  const rellenar = clave => {
+    if (!clave || !datosG) return
+    cambiar({ filas: filasDeStat(clave, datosG.jugadores), titulo: STATS[clave].titulo, subtitulo: SUBTITULO[datosG.competicion] })
   }
 
   const cambiarFila = (i, c) => setDatos(d => ({ ...d, filas: d.filas.map((f, j) => (j === i ? { ...f, ...c } : f)) }))
@@ -80,14 +77,15 @@ export default function GraficoRankingJugadores({ logo, fuentesListas }) {
         <CamposTexto datos={datos} cambiar={cambiar} ayudaExplicacion="Jugadores del Real Zaragoza con más goles y asistencias en liga." />
         <fieldset>
           <legend>Rellenar con una estadística</legend>
+          <SelectCompeticion />
           <label className="graficos-campo">
-            Estadística (liga)
+            Estadística
             <select value="" disabled={cargandoStat} onChange={e => rellenar(e.target.value)}>
               <option value="">{cargandoStat ? 'Cargando…' : 'Elige y se rellenan los 5 primeros'}</option>
               {Object.entries(STATS).map(([k, s]) => <option key={k} value={k}>{s.titulo}</option>)}
             </select>
           </label>
-          <p className="graficos-nota">Pone el título y los jugadores con su número; luego puedes cambiar lo que quieras.</p>
+          <p className="graficos-nota">Pone el título y los jugadores con su número; luego puedes cambiar lo que quieras.{datosG?.competicion !== 'liga' ? ` ${NOTA_COPA}` : ''}</p>
         </fieldset>
         <fieldset>
           <legend>Jugadores</legend>

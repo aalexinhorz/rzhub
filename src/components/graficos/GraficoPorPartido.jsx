@@ -5,7 +5,7 @@ import { ANCHO, ALTO, ZONA_FOTO, dibujarGraficoPorPartido } from '../../lib/graf
 import { leerLocal, useEquiposGraficos, useFotoArrastrable, useGuardarLocal } from '../../lib/graficosHooks'
 import { formatoValor, statJugador, useDatosGraficos, valorEnPartido } from '../../lib/datosGraficos'
 import AccionesGrafico from './AccionesGrafico'
-import { SelectStatJugador } from './DesdeDatos'
+import { SelectCompeticion, SelectStatJugador } from './DesdeDatos'
 import { CampoFoto } from './comunes'
 
 // Plantilla "Por partido": hasta 8 filas con el escudo del rival, "VS RIVAL"
@@ -95,8 +95,10 @@ export default function GraficoPorPartido({ logo }) { // al cargar las fuentes c
     const j = jugadores.find(x => String(x.id) === jugadorId)
     const st = statJugador(statId)
     if (!j || !st) return
-    const { data } = await supabase.from('porra_partidos').select('id, rival, kickoff, alineacion')
-      .eq('finalizado', true).order('kickoff', { ascending: false }).limit(8)
+    let consulta = supabase.from('porra_partidos').select('id, rival, kickoff, alineacion').eq('finalizado', true)
+    if (datosG.competicion === 'liga') consulta = consulta.is('competicion', null)
+    if (datosG.competicion === 'copa') consulta = consulta.not('competicion', 'is', null)
+    const { data } = await consulta.order('kickoff', { ascending: false }).limit(8)
     const lista = (data || []).reverse()
     let sinDato = 0
     const filas = lista.map(p => {
@@ -126,6 +128,7 @@ export default function GraficoPorPartido({ logo }) { // al cargar las fuentes c
       <form className="graficos-form" onSubmit={e => e.preventDefault()}>
         <fieldset>
           <legend>Rellenar solo</legend>
+          <SelectCompeticion />
           <div className="graficos-fila graficos-fila--equipo">
             <label className="graficos-campo">
               Jugador
@@ -137,7 +140,7 @@ export default function GraficoPorPartido({ logo }) { // al cargar las fuentes c
             <SelectStatJugador value={statId} onChange={v => setStatId(v || 'minutos')} aMano="—" soloPorPartido />
             <button type="button" className="graficos-mini-boton" disabled={!jugadorId || !datosG} onClick={rellenar}>{datosG ? 'Rellenar' : 'Cargando…'}</button>
           </div>
-          <p className={`graficos-nota${aviso ? ' graficos-nota--aviso' : ''}`}>{aviso || 'Pone esa estadística del jugador en los últimos 8 partidos (minutos, goles, xG, remates, nota de Flashscore…). También puedes escribir las filas a mano.'}</p>
+          <p className={`graficos-nota${aviso ? ' graficos-nota--aviso' : ''}`}>{aviso || 'Pone esa estadística del jugador en los últimos 8 partidos de la competición elegida (minutos, goles, xG, remates, nota de Flashscore…). También puedes escribir las filas a mano.'}</p>
         </fieldset>
         <fieldset>
           <legend>Texto</legend>
