@@ -23,11 +23,11 @@ const colorDe = img => {
 }
 // Zonas de Primera Federación, con el color del cuadrado del puesto: 1.º
 // sube directo (verde), 2.º-5.º juegan el playoff (azul), 16.º-20.º bajan
-// (rojo). El texto va en vertical a la izquierda (vacío: no sale).
+// (rojo).
 const ZONAS = [
   { desde: 1, hasta: 1, texto: '', color: '#1f9a3a' },
-  { desde: 2, hasta: 5, texto: 'Playoff', color: '#1d63c9' },
-  { desde: 16, hasta: 20, texto: 'Descenso', color: '#c8262c' },
+  { desde: 2, hasta: 5, texto: '', color: '#1d63c9' },
+  { desde: 16, hasta: 20, texto: '', color: '#c8262c' },
 ]
 
 export default function GraficoTablaCompleta({ logo, fuentesListas }) {
@@ -75,6 +75,15 @@ export default function GraficoTablaCompleta({ logo, fuentesListas }) {
           </div>
         </fieldset>
         <fieldset>
+          <legend>Tabla</legend>
+          <label className="graficos-campo">Posición
+            <select value={datos.lado || 'derecha'} onChange={e => cambiar({ lado: e.target.value })}>
+              <option value="derecha">A la derecha</option>
+              <option value="izquierda">A la izquierda</option>
+            </select>
+          </label>
+        </fieldset>
+        <fieldset>
           <legend>Tramo</legend>
           <div className="graficos-fila">
             <label className="graficos-campo graficos-campo--valor">Desde el puesto<input type="number" min="1" max="16" value={desde} onChange={e => cambiar({ desde: Number(e.target.value) })} /></label>
@@ -86,7 +95,6 @@ export default function GraficoTablaCompleta({ logo, fuentesListas }) {
           <legend>Zonas</legend>
           {zonas.map((z, i) => (
             <div key={i} className="graficos-fila">
-              <label className="graficos-campo">Texto en vertical<input value={z.texto} onChange={e => zona(i, { texto: e.target.value })} placeholder="Vacío: no sale" /></label>
               <label className="graficos-campo graficos-campo--valor">Del<input type="number" min="1" max="20" value={z.desde} onChange={e => zona(i, { desde: Number(e.target.value) })} /></label>
               <label className="graficos-campo graficos-campo--valor">Al<input type="number" min="1" max="20" value={z.hasta} onChange={e => zona(i, { hasta: Number(e.target.value) })} /></label>
               <label className="graficos-campo graficos-campo--valor">Color<input type="color" value={z.color || '#333333'} onChange={e => zona(i, { color: e.target.value })} /></label>

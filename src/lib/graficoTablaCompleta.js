@@ -2,9 +2,9 @@
 // derecha, el título con la pastilla de la temporada, la cabecera (Nº · PJ ·
 // DG · PTS) y las 20 filas: columna oscura con el puesto en gris metalizado y
 // la línea de color en el borde, y la fila del equipo de su color (oscura en
-// el centro). A la izquierda de la tabla, en vertical, las zonas (ascenso,
-// playoff, descenso). Medidas de la referencia (433), con filas de 56 px
-// para que quepan 20.
+// el centro); el cuadrado del puesto, del color de su zona (ascenso,
+// playoff, descenso). La tabla va a la derecha o a la izquierda. Medidas de
+// la referencia (433), con filas de 56 px para que quepan 20.
 
 import { imagen } from './graficosTexto'
 import { cssFuente } from './fuentesEditables'
@@ -13,8 +13,10 @@ import { AMARILLO, fondoLiso, fotoEn, logoArriba, tamPorCap, texto, veloHorizont
 export const ANCHO = 1080
 export const ALTO = 1440
 export const ZONA_FOTO = { x: 0, y: 0, w: ANCHO, h: ALTO }
-const X0 = 511, XN = 570, X1 = 1014, Y0 = 236
-const XESC = 601, XNOM = 635, ANCHO_NOM = 190, XPJ = 850, XDG = 911, XPTS = 981
+// Medidas con la tabla a la derecha; a la izquierda se desplaza entera para
+// dejar el mismo margen (66 px) al otro lado.
+const B = { X0: 511, XN: 570, X1: 1014, XESC: 601, XNOM: 635, XPJ: 850, XDG: 911, XPTS: 981 }
+const Y0 = 236, ANCHO_NOM = 190
 // Filas de 59 px como la referencia; con más de 18 equipos, de 56 para que quepan.
 const pasoDe = n => (n > 18 ? 56 : 59)
 
@@ -38,8 +40,12 @@ export function dibujarTablaCompleta(g, datos, recursos) {
   g.textBaseline = 'alphabetic'
   fondoLiso(g, ANCHO, ALTO, datos.fondo)
   fotoEn(g, recursos.foto, ZONA_FOTO, datos.ajusteFoto, datos.fondo)
+  const izq = datos.lado === 'izquierda'
+  const D = izq ? ANCHO - B.X1 - B.X0 : 0
+  const { X0, XN, X1, XESC, XNOM, XPJ, XDG, XPTS } = Object.fromEntries(Object.entries(B).map(([k, v]) => [k, v + D]))
   const o = Math.max(0, Math.min(100, datos.velo ?? 70)) / 100
-  veloHorizontal(g, 300, 760, 0, ALTO, o, datos.fondo)
+  if (izq) veloHorizontal(g, ANCHO - 300, ANCHO - 760, 0, ALTO, o, datos.fondo)
+  else veloHorizontal(g, 300, 760, 0, ALTO, o, datos.fondo)
   logoArriba(g, recursos.logo, 40, 30, 64)
 
   const filas = (datos.filas || []).slice(0, 20)
@@ -59,8 +65,8 @@ export function dibujarTablaCompleta(g, datos, recursos) {
     g.font = fp
     const w = Math.max(100, g.measureText(datos.temporada).width + 34)
     g.fillStyle = AMARILLO
-    g.beginPath(); g.roundRect(1015 - w, 131, w, 40, 20); g.fill()
-    texto(g, datos.temporada, 1015 - w / 2, 151 + 7.5, fp, '#0b0d12', 'center')
+    g.beginPath(); g.roundRect(X1 + 1 - w, 131, w, 40, 20); g.fill()
+    texto(g, datos.temporada, X1 + 1 - w / 2, 151 + 7.5, fp, '#0b0d12', 'center')
   }
   // Cabecera.
   const fc = f(16, 700)
@@ -125,24 +131,6 @@ export function dibujarTablaCompleta(g, datos, recursos) {
     g.fillStyle = datos.acento || '#4e9ba5'
     g.fillRect(X0, Y0, 3, n * PASO)
     g.restore()
-    // Zonas en vertical a la izquierda de la tabla.
-    const fz = f(15, 800)
-    const primero = filas[0].pos
-    for (const z of datos.zonas || []) {
-      // Filas visibles de la zona (el tramo puede empezar en cualquier puesto).
-      const a = Math.max(1, z.desde - primero + 1), b = Math.min(n, z.hasta - primero + 1)
-      if (!z.texto || a > b) continue
-      const cy = Y0 + ((a - 1) + b) * PASO / 2
-      // Si el texto es más largo que la zona, se encoge.
-      const largo = (b - a + 1) * PASO - 10
-      g.font = fz
-      const wz = g.measureText(may(z.texto)).width
-      const fzz = wz > largo ? cssFuente({ ...tipo, peso: 800 }, (tamPorCap(g, 800, fam, 15) * k * largo) / wz) : fz
-      g.save()
-      g.translate(X0 - 27, cy); g.rotate(Math.PI / 2)
-      texto(g, may(z.texto), 0, 6, fzz, tipo.color, 'center', '0.5px')
-      g.restore()
-    }
   }
   g.restore()
 }
