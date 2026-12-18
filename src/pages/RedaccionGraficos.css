@@ -342,3 +342,13 @@
 .graficos-campo input[type="color"] { height: 44px; padding: 4px; cursor: pointer; }
 .graficos-campo input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
 .graficos-campo input[type="color"]::-webkit-color-swatch { border: none; border-radius: 6px; }
+
+/* Mezcla de colores (retoque). */
+.graficos-mezcla-colores { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 8px; }
+.graficos-mezcla-color { position: relative; width: 26px; height: 26px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; padding: 0; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.25); }
+.graficos-mezcla-color.is-activo { border-color: #ffffff; box-shadow: 0 0 0 2px #ffc800; }
+.graficos-mezcla-color.is-tocado::after { content: ''; position: absolute; right: -3px; top: -3px; width: 8px; height: 8px; border-radius: 50%; background: #ffc800; border: 1px solid #03101f; }
+.graficos-mezcla-barra { -webkit-appearance: none; appearance: none; height: 6px; border-radius: 999px; background: var(--pista); }
+.graficos-mezcla-barra::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; border-radius: 50%; background: #ffffff; border: 2px solid #03101f; cursor: pointer; }
+.graficos-mezcla-barra::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: #ffffff; border: 2px solid #03101f; cursor: pointer; }
+.graficos-mezcla-nota { margin: 2px 0 0; color: #7e93bf; font-size: 11px; }
