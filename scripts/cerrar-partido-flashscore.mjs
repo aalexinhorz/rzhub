@@ -136,7 +136,7 @@ const resumen = await pagina.evaluate(lado => {
   const goles = []
   document.querySelectorAll(`.smv__participantRow.smv__${lado}Participant`).forEach(f => {
     if (!f.querySelector('[class*="incidentHomeScore"], [class*="incidentAwayScore"]')) return
-    goles.push({ autor: f.querySelector('.smv__playerName')?.innerText.trim() || '', enPropia: !!f.querySelector('[data-testid*="own"]') })
+    goles.push({ autor: f.querySelector('.smv__playerName')?.innerText.trim() || '', enPropia: !!f.querySelector('[data-testid*="own"], [data-icon*="own"]') || /propia puerta/i.test(f.innerText) })
   })
   const t = document.body.innerText
   const arbitro = (t.match(/ÁRBITRO:\s*\n?\s*([^\n(]+)/) || [])[1]?.trim() || null

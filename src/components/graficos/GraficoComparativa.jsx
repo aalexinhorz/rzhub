@@ -5,6 +5,7 @@ import { leerLocal, useEquiposGraficos, useFotoArrastrable, useGuardarLocal, use
 import AccionesGrafico from './AccionesGrafico'
 import { RellenarCifra } from './DesdeDatos'
 import { CampoFoto } from './comunes'
+import { OpcionesLigas } from './CamposPrueba'
 
 // Plantilla "Comparativa": dos cifras enfrentadas (jugador contra jugador,
 // temporada contra temporada, en casa contra fuera…) con escudos o tarjetas
@@ -95,7 +96,7 @@ function CamposLado({ titulo, d, cambiar, equipos, jugadores }) {
           ))}
           {equiposDe(d).length < 4 && <button type="button" className="graficos-mini-boton" onClick={() => set({ equipos: [...(equiposDe(d).length ? equiposDe(d) : ['']), ''], equipo: '' })}>+ Añadir equipo</button>}
           {equiposDe(d).some(e => e && !escudoDe(e)) && <p className="graficos-nota graficos-nota--aviso">Hay algún equipo sin escudo: elige el nombre de la lista.</p>}
-          <datalist id="comparativa-equipos">{equipos.map(e => <option key={e.id} value={e.nombre} />)}</datalist>
+          <datalist id="comparativa-equipos">{equipos.map(e => <option key={e.id} value={e.nombre} />)}<OpcionesLigas sin={equipos.map(e => e.nombre)} grupos={false} /></datalist>
         </>
       )}
       {d.imagen === 'jugador' && (

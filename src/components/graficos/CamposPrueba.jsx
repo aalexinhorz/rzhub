@@ -1,3 +1,6 @@
+import { LIGAS_ESCUDOS } from '../../lib/escudos'
+import { FUENTES, pesoValido } from '../../lib/fuentesEditables'
+import { TEXTO_LIBRE } from '../../lib/textosLibres'
 // Campos comunes de las plantillas de "Gráficos de prueba": el fondo
 // (azul RZ Hub o negro) y la fuerza del velo.
 export function CampoFondo({ datos, cambiar }) {
@@ -21,14 +24,30 @@ export function CampoFondo({ datos, cambiar }) {
   )
 }
 
-// Selector de equipo (por nombre) con los equipos de Gráficos.
+// Equipos de Primera y Segunda (con escudo) en grupos, para los selectores y
+// las listas de sugerencias. `sin`: los que ya salen en otro grupo.
+export function OpcionesLigas({ sin = [], grupos = true }) {
+  const fuera = new Set(sin)
+  return LIGAS_ESCUDOS.map(({ liga, equipos }) => {
+    const ops = equipos.filter(n => !fuera.has(n)).map(n => <option key={n} value={n}>{grupos ? n : undefined}</option>)
+    return grupos ? <optgroup key={liga} label={liga}>{ops}</optgroup> : ops
+  })
+}
+
+// Selector de equipo (por nombre) con los equipos de Gráficos y los de Primera y Segunda.
 export function SelectEquipo({ etiqueta, valor, equipos, onChange }) {
   return (
     <label className="graficos-campo">
       {etiqueta}
       <select value={valor || ''} onChange={e => onChange(e.target.value)}>
         <option value="">Sin escudo</option>
-        {equipos.map(e => <option key={e.id} value={e.nombre}>{e.nombre}</option>)}
+        <optgroup label="Primera Federación">
+          {equipos.filter(e => e.competicion !== 'Copa del Rey').map(e => <option key={e.id} value={e.nombre}>{e.nombre}</option>)}
+        </optgroup>
+        <OpcionesLigas />
+        <optgroup label="Rivales de Copa">
+          {equipos.filter(e => e.competicion === 'Copa del Rey').map(e => <option key={e.id} value={e.nombre}>{e.nombre}</option>)}
+        </optgroup>
       </select>
     </label>
   )
@@ -64,6 +83,50 @@ export function CampoCirculo({ datos, cambiar, fc }) {
           <p className="graficos-nota">{datos.moverCirculo ? 'Arrastra el círculo para cambiarlo de sitio. Desmarca «Mover el círculo» para volver a encuadrar la foto de dentro.' : 'Arrastra la foto dentro del círculo para encuadrarla (fuera del círculo se mueve la foto de fondo).'}</p>
         </>
       )}
+    </fieldset>
+  )
+}
+
+// Textos libres encima del gráfico (se arrastran por el lienzo). Los emojis
+// se escriben dentro del texto: en el Mac, Ctrl+Cmd+Espacio.
+export function CampoTextosLibres({ textos = [], onChange }) {
+  const cambiar = (i, c) => onChange(textos.map((t, j) => (j === i ? { ...t, ...c } : t)))
+  const quitar = i => onChange(textos.filter((_, j) => j !== i))
+  const anadir = () => onChange([...textos, { ...TEXTO_LIBRE, y: 360 + (textos.length % 6) * 90 }])
+  return (
+    <fieldset>
+      <legend>Textos y emojis encima</legend>
+      <p className="graficos-nota">Arrástralos por el gráfico para colocarlos donde quieras. Para un emoji, pulsa <b>Ctrl + Cmd + Espacio</b> mientras escribes (o la tecla 🌐/fn). Un texto puede ser solo un emoji, a tamaño grande.</p>
+      {textos.map((t, i) => (
+        <div key={i} className="graficos-texto-libre">
+          <div className="graficos-fila">
+            <label className="graficos-campo">Texto {i + 1}<textarea rows={2} value={t.texto} onChange={e => cambiar(i, { texto: e.target.value })} /></label>
+            <label className="graficos-campo graficos-campo--valor">Color<input type="color" value={t.color} onChange={e => cambiar(i, { color: e.target.value })} /></label>
+          </div>
+          <div className="graficos-fila">
+            <label className="graficos-campo">Fuente
+              <select value={t.familia} onChange={e => cambiar(i, { familia: e.target.value, peso: pesoValido(e.target.value, t.peso) })}>
+                {FUENTES.map(f => <option key={f.familia} value={f.familia}>{f.familia}</option>)}
+              </select>
+            </label>
+            <label className="graficos-campo">Peso
+              <select value={pesoValido(t.familia, t.peso)} onChange={e => cambiar(i, { peso: Number(e.target.value) })}>
+                {FUENTES.find(f => f.familia === t.familia)?.pesos.map(p => <option key={p} value={p}>{p}</option>)}
+              </select>
+            </label>
+          </div>
+          <label className="graficos-campo">Tamaño: {t.tam} px<input type="range" min="20" max="400" value={t.tam} onChange={e => cambiar(i, { tam: Number(e.target.value) })} /></label>
+          <label className="graficos-campo">Interlineado: {t.interlineado ?? 112} %<input type="range" min="50" max="180" value={t.interlineado ?? 112} onChange={e => cambiar(i, { interlineado: Number(e.target.value) })} /></label>
+          <label className="graficos-campo">Espaciado entre letras: {t.espaciado || 0} px<input type="range" min="-20" max="40" step="0.5" value={t.espaciado || 0} onChange={e => cambiar(i, { espaciado: Number(e.target.value) })} /></label>
+          <label className="graficos-campo">Giro: {t.giro || 0}°<input type="range" min="-45" max="45" value={t.giro || 0} onChange={e => cambiar(i, { giro: Number(e.target.value) })} /></label>
+          <div className="graficos-fila">
+            <label className="graficos-check"><input type="checkbox" checked={!!t.sombra} onChange={e => cambiar(i, { sombra: e.target.checked })} /> Sombra</label>
+            <button type="button" className="graficos-volver" onClick={() => cambiar(i, { x: 540, y: 560 })}>Al centro</button>
+            <button type="button" className="graficos-volver" onClick={() => quitar(i)}>Quitar</button>
+          </div>
+        </div>
+      ))}
+      <button type="button" className="graficos-volver" onClick={anadir}>+ Añadir texto o emoji</button>
     </fieldset>
   )
 }

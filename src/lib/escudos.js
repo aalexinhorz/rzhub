@@ -68,8 +68,8 @@ export const ESCUDOS_CLUBS = {
   'Osasuna':                   '/escudos/CA_Osasuna_2024_crest.svg',
   'CA Osasuna':                '/escudos/CA_Osasuna_2024_crest.svg',
   'Rayo Vallecano':            '/escudos/Rayo_Vallecano_logo (1).svg',
-  'Levante':                   '/escudos/Levante_Unión_Deportiva,_S.A.D._logo.svg',
-  'Levante UD':                '/escudos/Levante_Unión_Deportiva,_S.A.D._logo.svg',
+  'Levante':                   '/escudos/levante-ud.svg',
+  'Levante UD':                '/escudos/levante-ud.svg',
   'Deportivo Alavés':          '/escudos/Deportivo_Alaves_logo_(2020).svg',
   'Alavés':                    '/escudos/Deportivo_Alaves_logo_(2020).svg',
   'Elche CF':                  '/escudos/Elche_CF_logo.svg',
@@ -85,7 +85,7 @@ export const ESCUDOS_CLUBS = {
   'Valladolid':                '/escudos/valladolid.webp',
   'Real Oviedo':               '/escudos/Real_Oviedo_logo (1).svg',
   'Oviedo':                    '/escudos/Real_Oviedo_logo (1).svg',
-  'Deportivo de La Coruña':    '/escudos/RC_Deportivo_La_Coruña_logo (1).svg',
+  'Deportivo de La Coruña':    '/escudos/deportivo-la-coruna.svg',
   'Deportivo':                 '/escudos/Depor.webp',
   'Sporting de Gijón':         '/escudos/Real_Sporting_de_Gijon (1).svg',
   'Sporting':                  '/escudos/sporting.webp',
@@ -99,25 +99,25 @@ export const ESCUDOS_CLUBS = {
   'Albacete':                  '/escudos/albacete.webp',
   'Albacete BP':               '/escudos/Albacete_balompie.svg',
   'Almería':                   '/escudos/almeria.webp',
-  'UD Almería':                '/escudos/UD_Almería_logo (1).svg',
+  'UD Almería':                '/escudos/UD_Almeria_logo (1).svg',
   'Cádiz':                     '/escudos/cadiz.webp',
-  'Cádiz CF':                  '/escudos/Cádiz_CF_logo (1).svg',
+  'Cádiz CF':                  '/escudos/cadiz-cf.svg',
   'CD Castellón':              '/escudos/CD Castellon.webp',
-  'Castellón':                 '/escudos/Logo_of_CD_Castellón (1).svg',
+  'Castellón':                 '/escudos/cd-castellon.svg',
   'Córdoba CF':                '/escudos/Cordoba CF.webp',
-  'Córdoba':                   '/escudos/Córdoba_CF_logo.svg',
+  'Córdoba':                   '/escudos/cordoba-cf.svg',
   'Cultural Leonesa':          '/escudos/Cultural leonesa.webp',
   'Cultural y Deportiva Leonesa': '/escudos/Logo_of_Cultural_y_Deportiva_Leonesa.svg',
-  'Granada CF':                '/escudos/Logo_of_Granada_Club_de_Fútbol.svg',
+  'Granada CF':                '/escudos/granada-cf.svg',
   'Granada':                   '/escudos/granada.webp',
   'Las Palmas':                '/escudos/las palmas.webp',
   'UD Las Palmas':             '/escudos/UD_Las_Palmas_logo (1).svg',
   'Leganés':                   '/escudos/leganes.webp',
   'CD Leganés':                '/escudos/leganes.webp',
   'Málaga CF':                 '/escudos/Malaga CF.webp',
-  'Málaga':                    '/escudos/Málaga_CF (1).svg',
+  'Málaga':                    '/escudos/malaga-cf.svg',
   'Mirandés':                  '/escudos/mirandes.webp',
-  'CD Mirandés':               '/escudos/CD_Mirandés_logo.svg',
+  'CD Mirandés':               '/escudos/cd-mirandes.svg',
   'Racing de Santander':       '/escudos/Racing_de_Santander_logo.svg',
   'Racing':                    '/escudos/racing.webp',
   'FC Andorra':                '/escudos/Logo_FC_Andorra_-_2021 (1).svg',
@@ -142,7 +142,6 @@ export const ESCUDOS_CLUBS = {
   'Sint-Truiden':              '/escudos/STVV.webp',
   // Rivales posibles de la Copa 2026-27 (escudos de TheSportsDB, en /escudos/copa).
   'Villarreal':                '/escudos/copa/villarreal.png',
-  'Villarreal CF':             '/escudos/copa/villarreal.png',
   'CD Tenerife':               '/escudos/copa/tenerife.png',
   'Tenerife':                  '/escudos/copa/tenerife.png',
   'Zamora CF':                 '/escudos/copa/zamora.png',
@@ -154,6 +153,13 @@ export const ESCUDOS_CLUBS = {
   'Real Ávila':                '/escudos/copa/real-avila.png',
   'Real Avila':                '/escudos/copa/real-avila.png',
 }
+
+// Equipos de Primera y Segunda (temporada 2025-26) para los selectores de
+// Gráficos: el nombre es una clave de ESCUDOS_CLUBS (la del mejor escudo).
+export const LIGAS_ESCUDOS = [
+  { liga: 'Primera División', equipos: ['Deportivo Alavés', 'Athletic Club', 'Atlético de Madrid', 'FC Barcelona', 'Real Betis', 'Celta de Vigo', 'Elche CF', 'RCD Espanyol', 'Getafe CF', 'Girona FC', 'Levante UD', 'RCD Mallorca', 'CA Osasuna', 'Real Oviedo', 'Rayo Vallecano', 'Real Madrid', 'Real Sociedad', 'Sevilla FC', 'Valencia CF', 'Villarreal CF'] },
+  { liga: 'Segunda División', equipos: ['Albacete BP', 'UD Almería', 'FC Andorra', 'Burgos CF', 'Cádiz CF', 'Castellón', 'AD Ceuta', 'Córdoba', 'Cultural y Deportiva Leonesa', 'Deportivo de La Coruña', 'SD Eibar', 'Granada CF', 'SD Huesca', 'UD Las Palmas', 'CD Leganés', 'Málaga', 'CD Mirandés', 'Racing de Santander', 'Real Sociedad B', 'Sporting de Gijón', 'Real Valladolid'] },
+]
 
 const _tsdbCache = {}
 

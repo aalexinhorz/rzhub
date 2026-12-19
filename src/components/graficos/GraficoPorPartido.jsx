@@ -7,6 +7,7 @@ import { formatoValor, statJugador, useDatosGraficos, valorEnPartido } from '../
 import AccionesGrafico from './AccionesGrafico'
 import { SelectCompeticion, SelectStatJugador } from './DesdeDatos'
 import { CampoFoto } from './comunes'
+import { OpcionesLigas } from './CamposPrueba'
 
 // Plantilla "Por partido": hasta 8 filas con el escudo del rival, "VS RIVAL"
 // y un valor grande (minutos, goles, nota…). Los minutos de un jugador del
@@ -159,7 +160,7 @@ export default function GraficoPorPartido({ logo }) { // al cargar las fuentes c
         </fieldset>
         <fieldset>
           <legend>Filas (hasta 8)</legend>
-          <datalist id="por-partido-rivales">{equipos.map(e => <option key={e.id} value={e.nombre} />)}</datalist>
+          <datalist id="por-partido-rivales">{equipos.map(e => <option key={e.id} value={e.nombre} />)}<OpcionesLigas sin={equipos.map(e => e.nombre)} grupos={false} /></datalist>
           {datos.filas.map((f, i) => (
             <div key={i} className="graficos-fila">
               <label className="graficos-campo">Rival {i + 1}<input list="por-partido-rivales" value={f.rival} onChange={e => cambiarFila(i, { rival: e.target.value })} /></label>

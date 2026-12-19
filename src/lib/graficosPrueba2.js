@@ -88,13 +88,18 @@ export function dibujarUltimosN(g, datos, recursos) {
     const t = tamPorCap(g, 600, TEXTO, 34)
     lineaDestacada(g, datos.titulo.toUpperCase(), 540, 1065, `600 ${t}px ${TEXTO}`, `800 ${t}px ${TEXTO}`, '#ffffff', AMARILLO, '-1px')
   }
-  const res = (datos.resultados || []).slice(0, 20)
+  // Hasta 20: una o dos filas de cuadrados grandes. Más (el año entero): tres
+  // o cuatro filas de cuadrados más pequeños.
+  const res = (datos.resultados || []).slice(0, 60)
   const n = res.length
-  const filas = n > 8 ? [res.slice(0, Math.ceil(n / 2)), res.slice(Math.ceil(n / 2))] : [res]
-  const lado = 60, paso = 81
-  const tl = tamPorCap(g, 900, TEXTO, 25)
+  const nf = n > 45 ? 4 : n > 20 ? 3 : n > 8 ? 2 : 1
+  const porFila = Math.ceil(n / nf)
+  const filas = Array.from({ length: nf }, (_, f) => res.slice(f * porFila, (f + 1) * porFila))
+  const grande = nf <= 2
+  const paso = grande ? 81 : Math.min(66, Math.floor(1000 / porFila)), lado = grande ? 60 : Math.round(paso * 0.78)
+  const tl = tamPorCap(g, 900, TEXTO, grande ? 25 : lado * 0.4)
   filas.forEach((fila, f) => {
-    const cy = (filas.length === 1 ? 1160 : 1137 + f * 81)
+    const cy = grande ? (filas.length === 1 ? 1160 : 1137 + f * 81) : 1180 - ((nf - 1) * paso) / 2 + f * paso
     const x0 = 540 - ((fila.length - 1) * paso) / 2
     fila.forEach((r, i) => {
       const cx = x0 + i * paso
@@ -104,8 +109,9 @@ export function dibujarUltimosN(g, datos, recursos) {
       g.fillStyle = borde
       g.beginPath(); g.roundRect(cx - lado / 2, cy - lado / 2, lado, lado, 2); g.fill()
       g.fillStyle = dentro
-      g.fillRect(cx - lado / 2 + 5, cy - lado / 2 + 5, lado - 10, lado - 10)
-      texto(g, r, cx, cy + 12.5, `900 ${tl}px ${TEXTO}`, '#ffffff', 'center')
+      const b = grande ? 5 : 4
+      g.fillRect(cx - lado / 2 + b, cy - lado / 2 + b, lado - 2 * b, lado - 2 * b)
+      texto(g, r, cx, cy + (grande ? 12.5 : lado * 0.2), `900 ${tl}px ${TEXTO}`, '#ffffff', 'center')
     })
   })
   if (datos.nota) {
@@ -263,17 +269,24 @@ export function dibujarTuit(g, datos, recursos) {
 export function dibujarFilaResultados(g, datos, recursos) {
   g.save()
   base(g, datos, recursos, ALTO, 0.45, 0.88)
-  const lista = (datos.partidos || []).slice(0, 5)
+  // Hasta 5 en una fila; de 6 a 10, en dos filas más pequeñas.
+  const lista = (datos.partidos || []).slice(0, 10)
   const n = lista.length
-  const paso = 209.5
-  const x0 = 540 - ((n - 1) * paso) / 2
-  const ts = tamPorCap(g, 800, TEXTO, 30)
-  lista.forEach((p, i) => {
-    const cx = x0 + i * paso, cy = 1170
-    imagen(g, recursos.escudos?.[i], cx, cy, 140)
-    insignia(g, cx + 42, cy + 44, 29, p.resultado)
-    const rzLocal = p.local === 'Real Zaragoza'
-    marcador(g, p.golesLocal, p.golesVisitante, cx, 1318, `800 ${ts}px ${TEXTO}`, rzLocal ? AMARILLO : '#ffffff', rzLocal ? '#ffffff' : AMARILLO, 0.28, ts)
+  const filas = n > 5 ? [lista.slice(0, Math.ceil(n / 2)), lista.slice(Math.ceil(n / 2))] : [lista]
+  const k = filas.length > 1 ? 0.68 : 1
+  const paso = 209.5 * k
+  const ts = tamPorCap(g, 800, TEXTO, 30 * k)
+  let idx = 0
+  filas.forEach((fila, f) => {
+    const cy = filas.length > 1 ? 1000 + f * 165 : 1170
+    const x0 = 540 - ((fila.length - 1) * paso) / 2
+    fila.forEach((p, i) => {
+      const cx = x0 + i * paso
+      imagen(g, recursos.escudos?.[idx++], cx, cy, 140 * k)
+      insignia(g, cx + 42 * k, cy + 44 * k, 29 * k, p.resultado)
+      const rzLocal = p.local === 'Real Zaragoza'
+      marcador(g, p.golesLocal, p.golesVisitante, cx, cy + 148 * k, `800 ${ts}px ${TEXTO}`, rzLocal ? AMARILLO : '#ffffff', rzLocal ? '#ffffff' : AMARILLO, 0.28, ts)
+    })
   })
   g.restore()
 }

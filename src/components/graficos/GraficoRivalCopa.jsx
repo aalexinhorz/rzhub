@@ -6,6 +6,7 @@ import { useProximosPartidos } from '../../lib/graficosPartidos'
 import { leerLocal, useEquiposGraficos, useFotoArrastrable, useGuardarLocal } from '../../lib/graficosHooks'
 import AccionesGrafico from './AccionesGrafico'
 import { CampoFoto } from './comunes'
+import { OpcionesLigas } from './CamposPrueba'
 
 // Plantilla "Rival en Copa": el rival de la siguiente eliminatoria con su
 // escudo en grande y la foto a la derecha. Si el partido ya está en la web
@@ -78,7 +79,7 @@ export default function GraficoRivalCopa({ logo }) { // al cargar las fuentes ca
           <label className="graficos-campo">
             Rival
             <input value={datos.rival} list="rival-copa-equipos" placeholder={auto.rival || 'CD Tudelano'} onChange={e => { setEscudoManual(null); cambiar({ rival: e.target.value }) }} />
-            <datalist id="rival-copa-equipos">{equipos.map(e => <option key={e.id} value={e.nombre} />)}</datalist>
+            <datalist id="rival-copa-equipos">{equipos.map(e => <option key={e.id} value={e.nombre} />)}<OpcionesLigas sin={equipos.map(e => e.nombre)} grupos={false} /></datalist>
           </label>
           <span className="graficos-foto-jugador">
             <label className="graficos-mini-boton">
