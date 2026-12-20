@@ -85,11 +85,17 @@ export function textoAjustado(g, t, x, y, peso, familia, tam, ancho, color, alin
 export const trozos = t => String(t || '').split('*').map((p, i) => ({ t: p, destacado: i % 2 === 1 })).filter(p => p.t)
 
 // Una línea con trozos destacados, centrada en cx.
-export function lineaDestacada(g, t, cx, y, fuente, fuenteDestacada, color, colorDestacado, espaciado = '0px') {
+// maxW (opcional): si la línea es más ancha, se reduce entera hasta caber.
+export function lineaDestacada(g, t, cx, y, fuente, fuenteDestacada, color, colorDestacado, espaciado = '0px', maxW = 0) {
   const ps = trozos(t)
   const anchos = ps.map(p => { g.font = p.destacado ? fuenteDestacada : fuente; if ('letterSpacing' in g) g.letterSpacing = espaciado; const a = g.measureText(p.t).width; if ('letterSpacing' in g) g.letterSpacing = '0px'; return a })
-  let x = cx - anchos.reduce((s, a) => s + a, 0) / 2
-  ps.forEach((p, i) => { texto(g, p.t, x, y, p.destacado ? fuenteDestacada : fuente, p.destacado ? colorDestacado : color, 'left', espaciado); x += anchos[i] })
+  const total = anchos.reduce((s, a) => s + a, 0)
+  const k = maxW && total > maxW ? maxW / total : 1
+  g.save()
+  g.translate(cx, y); g.scale(k, k)
+  let x = -total / 2
+  ps.forEach((p, i) => { texto(g, p.t, x, 0, p.destacado ? fuenteDestacada : fuente, p.destacado ? colorDestacado : color, 'left', espaciado); x += anchos[i] })
+  g.restore()
 }
 
 // Crédito de la foto en vertical, pegado al borde derecho.

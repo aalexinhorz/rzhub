@@ -40,7 +40,7 @@ export function dibujarDueloCifras(g, datos, recursos) {
     else veloHorizontal(g, 650, 100, top, z.h, o, datos.fondo)
     g.restore()
 
-    if (l.arriba) lineaDestacada(g, l.arriba.toUpperCase(), cx, top + 107, `500 ${tamArriba}px ${TEXTO}`, `800 ${tamArriba}px ${TEXTO}`, '#ffffff', AMARILLO, '1.5px')
+    if (l.arriba) lineaDestacada(g, l.arriba.toUpperCase(), cx, top + 107, `500 ${tamArriba}px ${TEXTO}`, `800 ${tamArriba}px ${TEXTO}`, '#ffffff', AMARILLO, '1.5px', 460)
     if (l.cifra !== undefined && l.cifra !== '') {
       const gr = g.createLinearGradient(0, top + 145, 0, top + 389)
       gr.addColorStop(0, '#ffe24d')

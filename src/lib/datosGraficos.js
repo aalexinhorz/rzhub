@@ -213,17 +213,24 @@ async function cargar() {
   // sin fichas de jugadores); si un partido no los tiene, los de la porra.
   const idDeNombre = n => (players || []).find(p => sinTildes(p.name) === sinTildes(n) || sinTildes(p.short_name) === sinTildes(n))?.id
   const golesPorPartido = Object.fromEntries((golesFs || []).filter(x => Array.isArray(x.goleadores)).map(x => [x.porra_partido_id, x.goleadores]))
-  const golesCopa = {}, asistCopa = {}
+  const golesCopa = {}, asistCopa = {}, golesLiga = {}, asistLiga = {}
   for (const p of partidos || []) {
-    if (!p.competicion) continue
+    const [gl, as] = p.competicion ? [golesCopa, asistCopa] : [golesLiga, asistLiga]
     const fs = golesPorPartido[p.id]
     if (fs) {
       for (const g of fs) {
         if (g.propia) continue
-        if (g.player_id) golesCopa[g.player_id] = (golesCopa[g.player_id] || 0) + 1
-        if (g.asistente_id) asistCopa[g.asistente_id] = (asistCopa[g.asistente_id] || 0) + 1
+        if (g.player_id) gl[g.player_id] = (gl[g.player_id] || 0) + 1
+        if (g.asistente_id) as[g.asistente_id] = (as[g.asistente_id] || 0) + 1
       }
-    } else for (const g of p.goleadores || []) { const id = idDeNombre(g); if (id) golesCopa[id] = (golesCopa[id] || 0) + 1 }
+    } else for (const g of p.goleadores || []) { const id = idDeNombre(g); if (id) gl[id] = (gl[id] || 0) + 1 }
+  }
+  // AupaZaragoza tarda horas (o días) en meter el último partido: en liga,
+  // goles y asistencias = lo más alto entre AupaZaragoza y el resumen de
+  // Flashscore de cada partido.
+  for (const a of aupa || []) {
+    a.goles = Math.max(Number(a.goles) || 0, golesLiga[a.player_id] || 0)
+    a.asistencias = Math.max(Number(a.asistencias) || 0, asistLiga[a.player_id] || 0)
   }
 
   const conjunto = filtro => {
