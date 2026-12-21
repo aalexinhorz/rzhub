@@ -33,7 +33,11 @@ export function dibujarTopTabla(g, datos, recursos) {
   fondoLiso(g, ANCHO, ALTO, datos.fondo)
   fotoEn(g, recursos.foto, ZONA_FOTO, datos.ajusteFoto, datos.fondo)
   const o = Math.max(0, Math.min(100, datos.velo ?? 70)) / 100
-  veloVertical(g, 0, ANCHO, ALTO * 0.5, ALTO * 0.95, o, datos.fondo)
+  // El velo sube con la tabla: casi opaco ya a la altura de la cabecera,
+  // tenga 1 o 5 filas (antes era fijo y con 4-5 la cabecera quedaba sin fondo).
+  const nFilas = Math.min(5, (datos.filas || []).length)
+  const yCab = ABAJO - nFilas * ALTO_FILA - 60
+  veloVertical(g, 0, ANCHO, Math.min(ALTO * 0.5, yCab - 420), Math.min(ALTO * 0.95, yCab + 40), o, datos.fondo)
   logoArriba(g, recursos.logo, 40, 34, 64)
 
   const tipo = { ...TIPO_TABLA, ...(datos.tipo || {}) }
