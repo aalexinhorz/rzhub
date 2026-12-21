@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { supabase } from '../hooks/useAuth'
 import './NoticiasHome.css'
+import { noticiaLegible } from '../lib/noticiaTweet'
 
 // Mismo mapa que Noticias.jsx/NoticiaDetalle.jsx — si se toca ahí,
 // tocarlo también aquí.
@@ -34,7 +35,7 @@ export default function NoticiasHome() {
       .eq('publicada', true)
       .order('created_at', { ascending: false })
       .limit(4)
-      .then(({ data }) => setNoticias(data || []))
+      .then(({ data }) => setNoticias((data || []).map(noticiaLegible)))
   }, [])
 
   if (noticias.length === 0) return null

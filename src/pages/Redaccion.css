@@ -70,3 +70,9 @@ select.redac-input { appearance: auto; }
 .redac-slug { display: flex; align-items: center; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.12); background: #03101f; padding: 0 14px; }
 .redac-slug em { font-style: normal; color: #7e93bf; font-size: 14px; white-space: nowrap; }
 .redac-slug input { flex: 1; min-width: 0; padding: 12px 0; border: 0; background: transparent; color: #fff; font: 15px Archivo, sans-serif; outline: none; }
+
+/* Barra de formato del contenido y vista previa. */
+.redac-formato { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 8px; }
+.redac-formato button { padding: 6px 12px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.14); background: rgba(255, 255, 255, 0.05); color: #fff; font-size: 13px; font-weight: 700; cursor: pointer; }
+.redac-formato button:hover, .redac-formato button.es-activo { border-color: #ffc800; color: #ffc800; }
+.redac-previa { min-height: 320px; padding: 18px 20px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.14); background: #03101f; }

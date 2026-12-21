@@ -1,6 +1,8 @@
 import { useState, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import useAuth from '../hooks/useAuth'
+import CuerpoArticulo from '../components/CuerpoArticulo'
+import '../pages/NoticiaDetalle.css'
 import { supabase } from '../hooks/useAuth'
 import SEO from '../components/SEO'
 import './Redaccion.css'
@@ -47,6 +49,11 @@ export default function Redaccion() {
   // Partido al que va unida una previa o una crónica (sale en su Vestuario Blanquillo).
   const [partidoId, setPartidoId] = useState('')
   const [partidos, setPartidos] = useState([])
+  // Barra de formato del contenido (negrita, cita, subtítulo, imagen) y vista previa.
+  const cuerpoRef = useRef(null)
+  const imagenCuerpoRef = useRef(null)
+  const [vistaPrevia, setVistaPrevia] = useState(false)
+  const [subiendoCuerpo, setSubiendoCuerpo] = useState(false)
 
   useEffect(() => {
     if (loading) return
@@ -150,8 +157,45 @@ export default function Redaccion() {
     return urlData.publicUrl
   }
 
+  // Pone **…** alrededor de lo seleccionado (o deja el cursor dentro).
+  function envolver(marca) {
+    const ta = cuerpoRef.current
+    if (!ta) return
+    const { selectionStart: a, selectionEnd: b } = ta
+    const sel = contenido.slice(a, b) || 'texto'
+    const nuevo = contenido.slice(0, a) + marca + sel + marca + contenido.slice(b)
+    setContenido(nuevo)
+    requestAnimationFrame(() => { ta.focus(); ta.setSelectionRange(a + marca.length, a + marca.length + sel.length) })
+  }
+  // Pone "> " o "## " al principio de la línea (o líneas) del cursor.
+  function alInicio(prefijo) {
+    const ta = cuerpoRef.current
+    if (!ta) return
+    const { selectionStart: a, selectionEnd: b } = ta
+    const ini = contenido.lastIndexOf('\n', a - 1) + 1
+    const trozo = contenido.slice(ini, b).split('\n').map(l => (l.startsWith(prefijo) ? l.slice(prefijo.length) : prefijo + l.replace(/^(> |## )/, ''))).join('\n')
+    setContenido(contenido.slice(0, ini) + trozo + contenido.slice(b))
+    requestAnimationFrame(() => ta.focus())
+  }
+  // Sube una imagen y la mete en su propia línea donde esté el cursor.
+  async function imagenEnCuerpo(e) {
+    const f = e.target.files?.[0]
+    e.target.value = ''
+    if (!f) return
+    setSubiendoCuerpo(true)
+    const path = `${user.id}/cuerpo-${Date.now()}.${f.name.split('.').pop()}`
+    const { error } = await supabase.storage.from('noticias-imagenes').upload(path, f, { upsert: true })
+    setSubiendoCuerpo(false)
+    if (error) { setMensaje('Error al subir imagen: ' + error.message); return }
+    const url = supabase.storage.from('noticias-imagenes').getPublicUrl(path).data.publicUrl
+    const pos = cuerpoRef.current?.selectionStart ?? contenido.length
+    const linea = `\n\n![](${url})\n\n`
+    setContenido((contenido.slice(0, pos) + linea + contenido.slice(pos)).replace(/\n{3,}/g, '\n\n'))
+  }
+
   async function guardar(pub) {
     if (!titulo.trim()) { setMensaje('El título es obligatorio'); return }
+    if (pub && CON_PARTIDO.includes(categoria) && !partidoId) { setMensaje(`Elige el partido de la ${categoria.toLowerCase()}: es obligatorio para que salga en su Vestuario Blanquillo`); return }
     setGuardando(true)
     setMensaje('')
 
@@ -323,10 +367,21 @@ export default function Redaccion() {
                 <textarea className="redac-input" value={excerpt} onChange={e => setExcerpt(e.target.value)} placeholder="Resumen corto que sale en la portada y en el Vestuario Blanquillo…" rows={3} />
               </label>
 
-              <label className="redac-campo">
+              <div className="redac-campo">
                 <span>Contenido</span>
-                <textarea className="redac-input redac-input--cuerpo" value={contenido} onChange={e => setContenido(e.target.value)} placeholder="Escribe aquí el artículo completo…" rows={16} />
-              </label>
+                <div className="redac-formato">
+                  <button type="button" onClick={() => envolver('**')} title="Negrita: selecciona el texto y pulsa"><b>N</b> Negrita</button>
+                  <button type="button" onClick={() => alInicio('> ')} title="Cita destacada (la línea entera)">❝ Cita</button>
+                  <button type="button" onClick={() => alInicio('## ')} title="Subtítulo (la línea entera)">H Subtítulo</button>
+                  <button type="button" onClick={() => imagenCuerpoRef.current.click()} disabled={subiendoCuerpo}>{subiendoCuerpo ? 'Subiendo…' : '🖼 Imagen'}</button>
+                  <button type="button" className={vistaPrevia ? 'es-activo' : ''} onClick={() => setVistaPrevia(v => !v)}>👁 Vista previa</button>
+                </div>
+                <input ref={imagenCuerpoRef} type="file" accept="image/*" onChange={imagenEnCuerpo} hidden />
+                {vistaPrevia
+                  ? <div className="redac-previa"><CuerpoArticulo texto={contenido} /></div>
+                  : <textarea ref={cuerpoRef} className="redac-input redac-input--cuerpo" value={contenido} onChange={e => setContenido(e.target.value)} placeholder="Escribe aquí el artículo completo…" rows={16} />}
+                <p className="redac-nota">Deja una línea en blanco entre párrafos. Selecciona texto y pulsa <b>Negrita</b>; <b>Cita</b> y <b>Subtítulo</b> afectan a la línea donde está el cursor; <b>Imagen</b> la sube y la mete ahí (escribe un pie entre los corchetes si quieres: ![Foto: Real Zaragoza](…)).</p>
+              </div>
 
               <div className="redac-acciones">
                 <button type="button" className="redac-boton redac-boton--sec" onClick={() => guardar(false)} disabled={guardando || subiendoImagen}>Guardar borrador</button>

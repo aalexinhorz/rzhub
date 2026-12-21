@@ -5,6 +5,7 @@ import Footer from '../components/Footer'
 import PorraCTA from '../components/PorraCTA'
 import { supabase } from '../hooks/useAuth'
 import './Noticias.css'
+import { noticiaLegible } from '../lib/noticiaTweet'
 
 // Colores por categoría — las que ya usan los redactores en Redaccion.jsx
 // (Real Zaragoza, Mercado, Análisis, Opinión, Previa, Crónica) más
@@ -73,7 +74,7 @@ export default function Noticias() {
       .select('*')
       .eq('publicada', true)
       .order('created_at', { ascending: false })
-      .then(({ data }) => { setNoticias(data || []); setLoading(false) })
+      .then(({ data }) => { setNoticias((data || []).map(noticiaLegible)); setLoading(false) })
   }, [])
 
   const categorias = ['Todas', ...new Set(noticias.map(n => n.categoria).filter(Boolean))]
