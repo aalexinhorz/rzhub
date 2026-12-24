@@ -5,6 +5,7 @@ export const DURACION_PARTIDO_MS = 2.5 * 3600_000
 // El Vestuario Blanquillo sigue mostrando el último resultado hasta que
 // faltan 4 días (96 h) para el siguiente saque inicial (pedido expreso).
 export const HORAS_ANTES_SIGUIENTE = 96
+export const DIAS_MAX_ULTIMO = 4
 
 export const fechaMadrid = d => new Date(d).toLocaleDateString('en-CA', { timeZone: 'Europe/Madrid' })
 
@@ -49,6 +50,9 @@ export function elegirPartidoActual({ proximo, ultimo }, ahora = Date.now()) {
   if (!proximo) return ultimo || null
   const saqueProximo = new Date(proximo.kickoff).getTime()
   if (ahora >= saqueProximo) return proximo
-  if (ultimo && ultimo.kickoff !== proximo.kickoff && ahora < saqueProximo - HORAS_ANTES_SIGUIENTE * 3600_000) return ultimo
+  // Con parones largos (Navidad), el resultado no se queda más de 4 días:
+  // luego ya se pasa al siguiente aunque falten más de 96 h.
+  const topeUltimo = ultimo ? new Date(ultimo.kickoff).getTime() + DIAS_MAX_ULTIMO * 86400_000 : 0
+  if (ultimo && ultimo.kickoff !== proximo.kickoff && ahora < saqueProximo - HORAS_ANTES_SIGUIENTE * 3600_000 && ahora < topeUltimo) return ultimo
   return proximo
 }

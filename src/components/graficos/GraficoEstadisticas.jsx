@@ -43,12 +43,45 @@ function valorStat(v, porcentaje) {
 const fechaCorta = f => `${f.slice(8, 10)}/${f.slice(5, 7)}`
 
 // Estadísticas individuales de Flashscore (tabla stats_jugador_partido):
-// se elige jugador y partido y se marcan hasta 4.
+// se elige jugador y uno o varios partidos (sumados) y se marcan hasta 4.
+
+// Suma de varios partidos de un jugador en una fila como las de la tabla:
+// cuentas sumadas, "4/6 (67%)" sumando aciertos e intentos, xG con
+// decimales, rating medio y minutos totales.
+function agrupar(fs) {
+  if (fs.length === 1) return fs[0]
+  const orden = [], acc = {}
+  for (const f of fs) {
+    const vistas = new Set()
+    for (const st of f.stats || []) {
+      const k = `${st.seccion}|${st.etiqueta}`
+      if (vistas.has(k)) continue
+      vistas.add(k)
+      if (!acc[k]) { acc[k] = { seccion: st.seccion, etiqueta: st.etiqueta, n: 0, num: 0, den: 0, frac: false, dec: false, ok: true }; orden.push(k) }
+      const a = acc[k], t = String(st.valor ?? '').trim()
+      const fr = t.match(/^(-?\d+)\s*\/\s*(\d+)/)
+      if (fr) { a.frac = true; a.num += Number(fr[1]); a.den += Number(fr[2]) }
+      else if (/^-?\d+(\.\d+)?%?$/.test(t)) { if (t.includes('.')) a.dec = true; a.n += parseFloat(t) }
+      else a.ok = false
+    }
+  }
+  const stats = orden.map(k => acc[k]).filter(a => a.ok).map(a => ({
+    seccion: a.seccion, etiqueta: a.etiqueta,
+    valor: a.frac ? `${a.num}/${a.den} (${a.den ? Math.round((a.num / a.den) * 100) : 0}%)` : a.dec ? (Math.round(a.n * 100) / 100).toFixed(2) : String(Math.round(a.n)),
+  }))
+  const notas = fs.map(f => Number(f.rating)).filter(Boolean)
+  return {
+    ...fs[0], id: 'grupo', stats,
+    minutos: fs.reduce((t, f) => t + (f.minutos || 0), 0),
+    rating: notas.length ? (notas.reduce((a, b) => a + b, 0) / notas.length).toFixed(1) : null,
+    grupo: fs.length,
+  }
+}
 function DesdeFlashscore({ onAplicar }) {
   const [filas, setFilas] = useState(null)
   const [nombres, setNombres] = useState({})
   const [jugador, setJugador] = useState('')
-  const [partidoId, setPartidoId] = useState('')
+  const [partidoIds, setPartidoIds] = useState([])
   const [marcadas, setMarcadas] = useState([])
   const [porcentaje, setPorcentaje] = useState(false)
 
@@ -70,32 +103,36 @@ function DesdeFlashscore({ onAplicar }) {
     return [...vistos].sort((a, b) => a[1].localeCompare(b[1], 'es'))
   }, [filas, nombres]) // eslint-disable-line react-hooks/exhaustive-deps
   const partidos = (filas || []).filter(f => claveDe(f) === jugador)
-  const fila = partidos.find(f => String(f.id) === partidoId)
+  const elegidosF = partidos.filter(f => partidoIds.includes(String(f.id)))
+  const fila = elegidosF.length ? agrupar(elegidosF) : null
   const lista = fila ? [
-    ...(fila.rating ? [{ seccion: 'Partido', etiqueta: 'Rating Flashscore', valor: String(fila.rating) }] : []),
+    ...(fila.rating ? [{ seccion: 'Partido', etiqueta: fila.grupo ? 'Rating medio Flashscore' : 'Rating Flashscore', valor: String(fila.rating) }] : []),
     { seccion: 'Partido', etiqueta: 'Minutos jugados', valor: `${fila.minutos}'` },
+    ...(fila.grupo ? [{ seccion: 'Partido', etiqueta: 'Partidos', valor: String(fila.grupo) }] : []),
     ...(fila.stats || []),
   ] : []
   const clave = s => `${s.seccion}|${s.etiqueta}`
 
   const aplicar = (f, claves, pct) => {
-    const elegidas = claves.map(k => [...(f.rating ? [{ seccion: 'Partido', etiqueta: 'Rating Flashscore', valor: String(f.rating) }] : []), { seccion: 'Partido', etiqueta: 'Minutos jugados', valor: `${f.minutos}'` }, ...(f.stats || [])].find(s => clave(s) === k)).filter(Boolean)
+    const todas = [...(f.rating ? [{ seccion: 'Partido', etiqueta: f.grupo ? 'Rating medio Flashscore' : 'Rating Flashscore', valor: String(f.rating) }] : []), { seccion: 'Partido', etiqueta: 'Minutos jugados', valor: `${f.minutos}'` }, ...(f.grupo ? [{ seccion: 'Partido', etiqueta: 'Partidos', valor: String(f.grupo) }] : []), ...(f.stats || [])]
+    const elegidas = claves.map(k => todas.find(s => clave(s) === k)).filter(Boolean)
     const nombre = nombreDe(f)
     const partes = nombre.split(/\s+/)
     onAplicar({
       nombre: partes.length > 1 ? partes[0] : '',
       apellido: partes.length > 1 ? partes.slice(1).join(' ') : nombre,
-      partido: f,
+      partido: f.grupo ? null : f,
       stats: elegidas.map(s => ({ valor: valorStat(s.valor, pct), etiqueta: s.etiqueta.replace(' (xG)', '').replace(' (xA)', '').replace(' (xGOT)', '') })),
     })
   }
 
-  const elegirPartido = id => {
-    setPartidoId(id)
-    setMarcadas([])
-    const f = partidos.find(x => String(x.id) === id)
-    if (f) aplicar(f, [], porcentaje)
+  // Marcar o desmarcar partidos (las estadísticas marcadas se mantienen si siguen existiendo).
+  const elegirPartidos = ids => {
+    setPartidoIds(ids)
+    const fs = partidos.filter(x => ids.includes(String(x.id)))
+    if (fs.length) aplicar(agrupar(fs), marcadas, porcentaje)
   }
+  const alternarPartido = id => elegirPartidos(partidoIds.includes(id) ? partidoIds.filter(x => x !== id) : [...partidoIds, id])
   const marcar = k => {
     const nuevas = marcadas.includes(k) ? marcadas.filter(x => x !== k) : marcadas.length < 4 ? [...marcadas, k] : marcadas
     setMarcadas(nuevas)
@@ -117,26 +154,33 @@ function DesdeFlashscore({ onAplicar }) {
           <div className="graficos-fila">
             <label className="graficos-campo">
               Jugador
-              <select value={jugador} onChange={e => { setJugador(e.target.value); setPartidoId(''); setMarcadas([]) }}>
+              <select value={jugador} onChange={e => { setJugador(e.target.value); setPartidoIds([]); setMarcadas([]) }}>
                 <option value="">— Elige —</option>
                 {jugadores.map(([k, n]) => <option key={k} value={k}>{n}</option>)}
               </select>
             </label>
-            <label className="graficos-campo">
-              Partido
-              <select value={partidoId} disabled={!jugador} onChange={e => elegirPartido(e.target.value)}>
-                <option value="">— Elige —</option>
-                {partidos.map(f => (
-                  <option key={f.id} value={f.id}>
-                    {`${fechaCorta(f.fecha)} · ${f.sede === 'local' ? `Real Zaragoza ${f.goles_zaragoza}-${f.goles_rival} ${f.rival}` : `${f.rival} ${f.goles_rival}-${f.goles_zaragoza} Real Zaragoza`} (${f.minutos}')`}
-                  </option>
-                ))}
-              </select>
-            </label>
           </div>
+          {jugador && (
+            <div className="graficos-campo">
+              <span>Partidos <small>({partidoIds.length} marcados · con varios se suman)</small></span>
+              <div className="graficos-fila">
+                <button type="button" className="graficos-volver" onClick={() => elegirPartidos(partidos.map(f => String(f.id)))}>Todos</button>
+                <button type="button" className="graficos-volver" onClick={() => elegirPartidos(partidos.slice(0, 5).map(f => String(f.id)))}>Últimos 5</button>
+                <button type="button" className="graficos-volver" onClick={() => { setPartidoIds([]); setMarcadas([]) }}>Ninguno</button>
+              </div>
+              <div className="graficos-lista-partidos">
+                {partidos.map(f => (
+                  <label key={f.id} className="graficos-check">
+                    <input type="checkbox" checked={partidoIds.includes(String(f.id))} onChange={() => alternarPartido(String(f.id))} />
+                    {` ${fechaCorta(f.fecha)} · ${f.sede === 'local' ? `Real Zaragoza ${f.goles_zaragoza}-${f.goles_rival} ${f.rival}` : `${f.rival} ${f.goles_rival}-${f.goles_zaragoza} Real Zaragoza`} (${f.minutos}')`}
+                  </label>
+                ))}
+              </div>
+            </div>
+          )}
           {fila && (
             <>
-              <p className="graficos-nota">Marca hasta 4 ({marcadas.length}/4): salen en el orden en que las marques. {fila.posicion ? `${fila.posicion} · ` : ''}{fila.minutos}' jugados.</p>
+              <p className="graficos-nota">Marca hasta 4 ({marcadas.length}/4): salen en el orden en que las marques. {fila.grupo ? `${fila.grupo} partidos sumados · ` : fila.posicion ? `${fila.posicion} · ` : ''}{fila.minutos}' jugados.</p>
               <label className="graficos-check">
                 <input type="checkbox" checked={porcentaje} onChange={e => cambiarPorcentaje(e.target.checked)} />
                 Poner el porcentaje en vez de «aciertos/intentos»
@@ -258,6 +302,8 @@ export default function GraficoEstadisticas({ logo, fuentesListas }) {
   // se queda el que había (antes se borraba y, como el escudo no cambiaba, no
   // se volvía a calcular y el recuadro salía con el amarillo de reserva).
   const aplicarFlashscore = ({ nombre, apellido, partido, stats }) => setDatos(d => {
+    // Varios partidos sumados: sin la franja del partido (no hay uno solo).
+    if (!partido) return { ...d, nombre, apellido, mostrarPartido: false, stats: [...stats.map(s => ({ ...STAT_VACIA, ...s })), STAT_VACIA, STAT_VACIA, STAT_VACIA, STAT_VACIA].slice(0, 4) }
     const local = partido.sede === 'local' ? 'Real Zaragoza' : partido.rival
     const visitante = partido.sede === 'local' ? partido.rival : 'Real Zaragoza'
     const color = (equipo, antes, colorAntes) => (equipo === 'Real Zaragoza' ? COLOR_ZARAGOZA : equipo === antes ? colorAntes : null)
