@@ -35,7 +35,9 @@ export default function GraficoTopTabla({ logo, fuentesListas }) {
   const n = Math.min(5, Math.max(1, Number(datos.cuantos) || 3))
   const iRZ = tabla.findIndex(t => t.equipo === RZ)
   const inicio = datos.desde === 'rz' && iRZ >= 0 ? Math.max(0, Math.min(tabla.length - n, iRZ - Math.floor(n / 2))) : 0
-  const sel = tabla.slice(inicio, inicio + n)
+  // "Elegir": los equipos que se marquen (estén donde estén), en el orden de la tabla.
+  const elegidos = datos.elegidos || []
+  const sel = datos.desde === 'elegir' ? tabla.filter(t => elegidos.includes(t.equipo)).slice(0, 5) : tabla.slice(inicio, inicio + n)
   const escudos = useEscudos(sel.map(t => t.equipo))
   // Color de cada equipo sacado de su escudo (el Real Zaragoza, azul).
   const auto = Object.fromEntries(sel.map((t, i) => [t.equipo, t.equipo === RZ ? AZUL_RZ : colorDe(escudos[i])]))
@@ -49,6 +51,7 @@ export default function GraficoTopTabla({ logo, fuentesListas }) {
 
   const setNombre = (eq, v) => setDatos(d => ({ ...d, nombres: { ...(d.nombres || {}), [eq]: v } }))
   const marcar = eq => setDatos(d => { const m = d.marcados || []; return { ...d, marcados: m.includes(eq) ? m.filter(x => x !== eq) : [...m, eq] } })
+  const elegir = eq => setDatos(d => { const m = d.elegidos || []; return { ...d, elegidos: m.includes(eq) ? m.filter(x => x !== eq) : m.length >= 5 ? m : [...m, eq] } })
   const setColor = (eq, v) => setDatos(d => ({ ...d, colores: { ...(d.colores || {}), [eq]: v } }))
   return (
     <div className="graficos-cuerpo">
@@ -60,9 +63,19 @@ export default function GraficoTopTabla({ logo, fuentesListas }) {
         <fieldset>
           <legend>Clasificación</legend>
           <div className="graficos-fila">
-            <label className="graficos-campo">Cuántos<select value={n} onChange={e => cambiar({ cuantos: Number(e.target.value) })}>{[1, 2, 3, 4, 5].map(k => <option key={k} value={k}>{k}</option>)}</select></label>
-            <label className="graficos-campo">Qué filas<select value={datos.desde} onChange={e => cambiar({ desde: e.target.value })}><option value="arriba">Los primeros</option><option value="rz">Alrededor del Real Zaragoza</option></select></label>
+            {datos.desde !== 'elegir' && <label className="graficos-campo">Cuántos<select value={n} onChange={e => cambiar({ cuantos: Number(e.target.value) })}>{[1, 2, 3, 4, 5].map(k => <option key={k} value={k}>{k}</option>)}</select></label>}
+            <label className="graficos-campo">Qué filas<select value={datos.desde} onChange={e => cambiar({ desde: e.target.value })}><option value="arriba">Los primeros</option><option value="rz">Alrededor del Real Zaragoza</option><option value="elegir">Elegir equipos</option></select></label>
           </div>
+          {datos.desde === 'elegir' && (
+            <div className="graficos-lista-partidos">
+              {tabla.map(t => (
+                <label key={t.equipo} className="graficos-check">
+                  <input type="checkbox" checked={elegidos.includes(t.equipo)} disabled={!elegidos.includes(t.equipo) && elegidos.length >= 5} onChange={() => elegir(t.equipo)} /> {t.pos}.º {corto(t.equipo)}
+                </label>
+              ))}
+              <p className="graficos-nota">Marca los que quieras (hasta 5), estén donde estén: salen con su puesto real, en el orden de la tabla.</p>
+            </div>
+          )}
           <label className="graficos-campo">Competición (cabecera)<input value={datos.competicion} onChange={e => cambiar({ competicion: e.target.value })} /></label>
           {sel.map(t => (
             <div key={t.equipo} className="graficos-fila">

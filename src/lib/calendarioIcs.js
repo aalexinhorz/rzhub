@@ -1,5 +1,5 @@
 // Partidos del calendario público (/calendario.ics): { fecha, hora (null si
-// no está confirmada), rival, enCasa, etiqueta (J17, COPA, AMISTOSO) }.
+// no está confirmada), rival, enCasa, etiqueta (J17, COPA, AMISTOSO), lugar }.
 import { extractRival, isAway } from './ics'
 
 function etiquetaDe(summary) {
@@ -30,7 +30,8 @@ export function partidosDelIcs(texto) {
       fecha = `${valor.slice(0, 4)}-${valor.slice(4, 6)}-${valor.slice(6, 8)}` // TZID=Europe/Madrid
       hora = `${valor.slice(9, 11)}:${valor.slice(11, 13)}`
     }
-    out.push({ fecha, hora, rival: extractRival(summary), enCasa: !isAway(summary), etiqueta: etiquetaDe(summary) })
+    const lugar = (bloque.match(/LOCATION:([^\r\n]+)/) || [])[1]?.replace(/\\,/g, ',').trim() || ''
+    out.push({ fecha, hora, rival: extractRival(summary), enCasa: !isAway(summary), etiqueta: etiquetaDe(summary), lugar })
   }
   return out
 }
